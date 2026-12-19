@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.26.0",
+  "softwareVersion": "2.26.1",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -1427,6 +1427,36 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .hero-banner.slim:not(.expanded) .hero-caption{display:none}
 @media(max-width:360px){.dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+/* ── Feeding form + Quick Water checklist (.fd-*, .qw-*) ── */
+.fd-more{margin-top:var(--space-xs);border-top:1px solid var(--border-subtle);padding-top:var(--space-sm)}
+.fd-more>summary{display:flex;align-items:center;gap:var(--space-sm);min-height:44px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text-primary);list-style:none}
+.fd-more>summary::-webkit-details-marker{display:none}
+.fd-more>summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:2px;transition:transform var(--duration) var(--ease)}
+.fd-more[open]>summary::before{transform:rotate(45deg)}
+.fd-more-hint{font-weight:400;font-size:.78rem;color:var(--text-secondary)}
+.fd-more-body{padding-top:var(--space-sm)}
+.fd-err{margin-top:var(--space-xs);font-size:.78rem;color:#e05c3a}
+.form-row.fd-pair{grid-template-columns:1fr 1fr}
+[data-theme="light"] .fd-err{color:#b8391c}
+.fd-repeat{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);width:100%;min-height:44px;margin:-4px 0 var(--space-lg);padding:var(--space-sm) var(--space-md);border:1px dashed rgba(0,200,192,.45);border-radius:var(--radius-sm);background:rgba(0,200,192,.05);color:var(--text-secondary);font-size:.82rem;text-align:left;cursor:pointer;transition:border-color var(--duration) var(--ease)}
+.fd-repeat strong{color:var(--text-primary);font-weight:600}
+.fd-repeat small{flex-shrink:0;font-size:.75rem;color:var(--text-secondary)}
+.fd-repeat:hover{border-color:var(--cyan)}
+.qw-lead{font-size:.85rem;color:var(--text-secondary);margin-bottom:var(--space-md)}
+.qw-env{margin-bottom:var(--space-md)}
+.qw-env-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);min-height:36px}
+.qw-env-name{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary)}
+.qw-all{border:0;background:none;padding:.4rem 0;color:var(--cyan);font-size:.8rem;font-weight:600;cursor:pointer}
+[data-theme="light"] .qw-all{color:#00756f}
+.qw-row{display:flex;align-items:center;gap:var(--space-md);min-height:52px;padding:var(--space-xs) var(--space-sm);border-bottom:1px solid var(--border-subtle);cursor:pointer}
+.qw-row:last-child{border-bottom:0}
+.qw-row:has(.qw-cb:checked){background:rgba(0,200,192,.07)}
+.qw-cb{width:22px;height:22px;flex-shrink:0;accent-color:var(--cyan);cursor:pointer}
+.qw-txt{display:flex;flex-direction:column;min-width:0}
+.qw-name{font-size:.92rem;font-weight:600;color:var(--text-primary);overflow-wrap:anywhere}
+.qw-last{font-size:.78rem;color:var(--text-secondary)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
 /* ── Phone navigation: bottom bar + Log/More sheets (.mnav-*) ── */
 .mnav{display:none}
 .mnav-grp{margin-bottom:var(--space-lg)}
@@ -1461,6 +1491,8 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
   .modal-overlay.mnav-sheet .modal{max-width:none;max-height:85vh;border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding-bottom:env(safe-area-inset-bottom,0px);animation:mnavUp .28s cubic-bezier(.2,.8,.2,1)}
   .modal-overlay.mnav-sheet .modal-body{padding:var(--space-md) var(--space-lg) var(--space-lg)}
   .modal-overlay.mnav-sheet .modal-footer:empty{display:none}
+  /* Header is already sticky; pin the actions too so Save is always in reach. */
+  .modal-footer{position:sticky;bottom:0;background:var(--bg-secondary);z-index:1}
   /* F5: toolbars stop being a sticky stack of full-width rows */
   .toolbar{position:static;flex-direction:row;align-items:center;margin-top:0;padding:0 0 var(--space-md);background:none}
   .toolbar .search-input{flex:1 1 100%;order:-1;min-width:0}
@@ -1731,7 +1763,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.26.0';
+const APP_VERSION = '2.26.1';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -4789,60 +4821,104 @@ const Feeding={
     }
     document.getElementById('panel-feeding').innerHTML=h;
   },
+  /* Log Feeding. The fields used every time stay visible (plant, date,
+     product, amounts); pH, EC, environment and notes fold into More details.
+     Environment follows the chosen plant unless you change it. Saving stays
+     on the current screen and offers Undo. */
   openAddModal(preselect){
     const mothers=Store.mothersArray();
     const envs=Store.environmentsArray();
-    const isMother=preselect&&preselect.startsWith('m_');
-    const isEnv=preselect&&preselect.startsWith('env_');
+    /* Look the id up rather than trusting a prefix: user plants are m_…,
+       demo plants mom_…, imports can be anything. */
+    const pm=preselect&&Store.getById('mothers',preselect)?preselect:'';
+    const pe=pm?(Store.getById('mothers',pm).environmentId||''):(preselect&&Store.getById('environments',preselect)?preselect:'');
     let h='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">Plant</label><select class="form-select" id="f_feedMother">';
-    h+='<option value="">None</option>';
-    mothers.forEach(m=>{h+='<option value="'+m.id+'"'+(isMother&&preselect===m.id?' selected':'')+'>'+U.esc(U.pn(m))+'</option>'});
-    h+='</select></div>';
-    h+='<div class="form-group"><label class="form-label">Environment</label><select class="form-select" id="f_feedEnv">';
-    h+='<option value="">None</option>';
-    envs.forEach(e=>{h+='<option value="'+e.id+'"'+(isEnv&&preselect===e.id?' selected':'')+'>'+U.esc(e.name)+'</option>'});
-    h+='</select></div></div>';
-    h+='<div class="form-group"><label class="form-label">Nutrient / Product Name</label><input class="form-input" id="f_nutrientName" placeholder="e.g. Flora Trio, CalMag, plain water"></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_feedMother">Plant</label><select class="form-select" id="f_feedMother" onchange="Feeding._onFeedPlant()">';
+    h+='<option value="">Choose a plant</option>';
+    mothers.forEach(m=>{h+='<option value="'+m.id+'"'+(pm===m.id?' selected':'')+'>'+U.esc(U.pn(m))+'</option>'});
+    h+='</select><div class="fd-err" id="fdErr" role="alert" hidden>Choose a plant, or an environment under More details.</div></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_feedDate">Date</label><input class="form-input" id="f_feedDate" type="date" max="'+U.today()+'" value="'+U.today()+'"></div></div>';
+    h+='<div id="fdRepeat"></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_nutrientName">Nutrient / product</label><input class="form-input" id="f_nutrientName" placeholder="e.g. Flora Trio, CalMag, plain water"></div>';
     h+='<div style="margin-bottom:var(--space-md)"><button type="button" class="btn btn-outline btn-sm" onclick="Feeding._openCatalog()">&#129514; Browse Nutrient Catalog</button></div>';
-    h+='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">Amount</label><input class="form-input" id="f_nutrientAmount" type="number" step="0.1"></div>';
-    h+='<div class="form-group"><label class="form-label">Unit</label><select class="form-select" id="f_nutrientUnit"><option value="ml/gal">ml/gal</option><option value="tsp/gal">tsp/gal</option><option value="g/L">g/L</option><option value="ml/L">ml/L</option></select></div></div>';
-    h+='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">Water Volume</label><input class="form-input" id="f_waterVol" type="number" step="0.1"></div>';
-    h+='<div class="form-group"><label class="form-label">Water Unit</label><select class="form-select" id="f_waterUnit"><option value="gal">Gallons</option><option value="L">Liters</option></select></div></div>';
-    h+='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">pH In</label><input class="form-input" id="f_phIn" type="number" step="0.1"></div>';
-    h+='<div class="form-group"><label class="form-label">pH Out (runoff)</label><input class="form-input" id="f_phOut" type="number" step="0.1"></div></div>';
-    h+='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">EC/PPM In</label><input class="form-input" id="f_ecIn" type="number" step="1"></div>';
-    h+='<div class="form-group"><label class="form-label">EC/PPM Out</label><input class="form-input" id="f_ecOut" type="number" step="1"></div></div>';
-    h+='<div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="f_feedNotes"></textarea></div>';
+    h+='<div class="form-row fd-pair">';
+    h+='<div class="form-group"><label class="form-label" for="f_nutrientAmount">Amount</label><input class="form-input" id="f_nutrientAmount" type="number" step="0.1" inputmode="decimal"></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_nutrientUnit">Unit</label><select class="form-select" id="f_nutrientUnit"><option value="ml/gal">ml/gal</option><option value="tsp/gal">tsp/gal</option><option value="g/L">g/L</option><option value="ml/L">ml/L</option></select></div></div>';
+    h+='<div class="form-row fd-pair">';
+    h+='<div class="form-group"><label class="form-label" for="f_waterVol">Water volume</label><input class="form-input" id="f_waterVol" type="number" step="0.1" inputmode="decimal"></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_waterUnit">Water unit</label><select class="form-select" id="f_waterUnit"><option value="gal">Gallons</option><option value="L">Liters</option></select></div></div>';
+    h+='<details class="fd-more"><summary>More details <span class="fd-more-hint" id="fdMoreHint"></span></summary><div class="fd-more-body">';
+    h+='<div class="form-row fd-pair">';
+    h+='<div class="form-group"><label class="form-label" for="f_phIn">pH in</label><input class="form-input" id="f_phIn" type="number" step="0.1" inputmode="decimal"></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_phOut">pH out (runoff)</label><input class="form-input" id="f_phOut" type="number" step="0.1" inputmode="decimal"></div></div>';
+    h+='<div class="form-row fd-pair">';
+    h+='<div class="form-group"><label class="form-label" for="f_ecIn">EC/PPM in</label><input class="form-input" id="f_ecIn" type="number" step="1" inputmode="numeric"></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_ecOut">EC/PPM out</label><input class="form-input" id="f_ecOut" type="number" step="1" inputmode="numeric"></div></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_feedEnv">Environment</label><select class="form-select" id="f_feedEnv" onchange="this.dataset.touched=\'1\';Feeding._feedHint()">';
+    h+='<option value="">None</option>';
+    envs.forEach(e=>{h+='<option value="'+e.id+'"'+(pe===e.id?' selected':'')+'>'+U.esc(e.name)+'</option>'});
+    h+='</select></div>';
+    h+='<div class="form-group"><label class="form-label" for="f_feedNotes">Notes</label><textarea class="form-textarea" id="f_feedNotes"></textarea></div>';
+    h+='</div></details>';
     Modal.open('Log Feeding',h,'<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="saveFeed">Save</button>');
+    Feeding._onFeedPlant();
     document.getElementById('saveFeed').addEventListener('click',()=>{
+      const g=k=>document.getElementById(k);
+      const num=(k,int)=>{const v=g(k).value;if(v==='') return null;const n=int?parseInt(v,10):parseFloat(v);return isNaN(n)?null:n};
+      const mid=g('f_feedMother').value,eid=g('f_feedEnv').value;
+      if(!mid&&!eid){g('fdErr').hidden=false;g('f_feedMother').focus();return}
+      let d=g('f_feedDate').value||U.today();
+      if(d>U.today()) d=U.today();
+      /* Today keeps the real time; a back-dated entry lands at local noon. */
+      const ts=d===U.today()?Date.now():U.parseDate(d).getTime()+12*36e5;
       const id=U.id('fd');
       const entry={
         id:id,
-        motherId:document.getElementById('f_feedMother').value,
-        environmentId:document.getElementById('f_feedEnv').value,
-        timestamp:Date.now(),
-        nutrientName:document.getElementById('f_nutrientName').value.trim(),
-        nutrientAmount:document.getElementById('f_nutrientAmount').value?parseFloat(document.getElementById('f_nutrientAmount').value):null,
-        nutrientUnit:document.getElementById('f_nutrientUnit').value,
-        waterVolume:document.getElementById('f_waterVol').value?parseFloat(document.getElementById('f_waterVol').value):null,
-        waterUnit:document.getElementById('f_waterUnit').value,
-        phIn:document.getElementById('f_phIn').value?parseFloat(document.getElementById('f_phIn').value):null,
-        phOut:document.getElementById('f_phOut').value?parseFloat(document.getElementById('f_phOut').value):null,
-        ecPpmIn:document.getElementById('f_ecIn').value?parseInt(document.getElementById('f_ecIn').value):null,
-        ecPpmOut:document.getElementById('f_ecOut').value?parseInt(document.getElementById('f_ecOut').value):null,
-        notes:document.getElementById('f_feedNotes').value.trim()
+        motherId:mid,
+        environmentId:eid,
+        timestamp:ts,
+        nutrientName:g('f_nutrientName').value.trim(),
+        nutrientAmount:num('f_nutrientAmount'),
+        nutrientUnit:g('f_nutrientUnit').value,
+        waterVolume:num('f_waterVol'),
+        waterUnit:g('f_waterUnit').value,
+        phIn:num('f_phIn'),
+        phOut:num('f_phOut'),
+        ecPpmIn:num('f_ecIn',true),
+        ecPpmOut:num('f_ecOut',true),
+        notes:g('f_feedNotes').value.trim()
       };
       Store.set('feedings',id,entry);
-      const name=entry.nutrientName||'Water Only';
-      Store.addActivity('feeding_logged','Logged feeding: '+name,id);
-      Modal.close();Toast.show('Feeding logged!');
-      Router.switchTo('feeding');
+      const m=mid?Store.getById('mothers',mid):null;
+      Store.addActivity('feeding_logged','Logged feeding: '+(entry.nutrientName||'Water Only')+(m?' for '+U.pn(m):''),id);
+      Modal.close();
+      Toast.show('Feeding logged'+(m?' for '+U.pn(m):''),'success',{undo:()=>{Store.remove('feedings',id);Toast.show('Feeding removed','info')}});
     });
+  },
+  _onFeedPlant(){
+    const sel=document.getElementById('f_feedMother'),env=document.getElementById('f_feedEnv');if(!sel) return;
+    const m=sel.value?Store.getById('mothers',sel.value):null;
+    if(m&&env&&!env.dataset.touched) env.value=m.environmentId||'';
+    if(m){const e=document.getElementById('fdErr');if(e) e.hidden=true}
+    const last=m?Store.feedingsForMother(m.id).find(f=>f.nutrientName&&f.nutrientName!=='Water Only'):null;
+    const r=document.getElementById('fdRepeat');
+    if(r) r.innerHTML=last?'<button type="button" class="fd-repeat" onclick="Feeding._repeatLast(\''+last.id+'\')"><span>Same as last time: <strong>'+U.esc(Feeding._feedSummary(last))+'</strong></span><small>'+U.esc(U.relTime(last.timestamp))+'</small></button>':'';
+    Feeding._feedHint();
+  },
+  _feedSummary(f){return [f.nutrientName,f.nutrientAmount!=null?f.nutrientAmount+' '+(f.nutrientUnit||''):'',f.waterVolume!=null?f.waterVolume+' '+(f.waterUnit||''):''].filter(Boolean).join(', ')},
+  _repeatLast(id){
+    const f=Store.getById('feedings',id);if(!f) return;
+    /* A unit from older or imported data may not be in the list; add it so
+       the repeat really matches last time instead of silently changing it. */
+    const set=(k,v)=>{const el=document.getElementById(k);if(!el||v==null||v==='') return;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===String(v))) el.add(new Option(String(v),String(v)));el.value=v};
+    set('f_nutrientName',f.nutrientName);set('f_nutrientAmount',f.nutrientAmount);set('f_nutrientUnit',f.nutrientUnit);set('f_waterVol',f.waterVolume);set('f_waterUnit',f.waterUnit);
+    const r=document.getElementById('fdRepeat');if(r) r.innerHTML='';
+    const n=document.getElementById('f_nutrientAmount');if(n) n.focus();
+  },
+  _feedHint(){
+    const env=document.getElementById('f_feedEnv'),hint=document.getElementById('fdMoreHint');if(!env||!hint) return;
+    const e=env.value?Store.getById('environments',env.value):null;
+    hint.textContent='pH, EC, notes'+(e?', '+e.name:'');
   },
 
   /* ── Nutrient Catalog Picker ── */
@@ -4914,49 +4990,70 @@ const Feeding={
     Toast.show('Product selected: '+c.name,'info');
   },
 
-  /* ── Quick Water Log ── */
-  openQuickWater(){
+  /* ── Quick Water: tick the plants you watered (grouped by tent), then one
+     button. Volume, pH, source and notes are optional, fold away, and apply
+     to each plant. Unit and source are remembered for next time. ── */
+  openQuickWater(preselect){
     const mothers=Store.mothersArray();
-    const envs=Store.environmentsArray();
-    let h='<p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:var(--space-md)">Log a plain water event quickly.</p>';
-    h+='<div class="form-row"><div class="form-group"><label class="form-label">Plant</label><select class="form-select" id="qw_mother"><option value="">— None —</option>';
-    mothers.forEach(m=>{h+='<option value="'+m.id+'">'+U.esc(U.pn(m))+'</option>'});
-    h+='</select></div>';
-    h+='<div class="form-group"><label class="form-label">Environment</label><select class="form-select" id="qw_env"><option value="">— None —</option>';
-    envs.forEach(e=>{h+='<option value="'+e.id+'">'+U.esc(e.name)+'</option>'});
-    h+='</select></div></div>';
-    h+='<div class="form-row"><div class="form-group"><label class="form-label">Volume</label><input class="form-input" id="qw_vol" type="number" step="0.1" min="0" placeholder="e.g. 1"></div>';
-    h+='<div class="form-group"><label class="form-label">Unit</label><select class="form-select" id="qw_unit"><option value="gal">Gallons</option><option value="L">Liters</option><option value="ml">ml</option><option value="oz">fl oz</option></select></div></div>';
-    h+='<div class="form-row"><div class="form-group"><label class="form-label">pH In</label><input class="form-input" id="qw_phIn" type="number" step="0.1" min="0" max="14"></div>';
-    h+='<div class="form-group"><label class="form-label">pH Out</label><input class="form-input" id="qw_phOut" type="number" step="0.1" min="0" max="14"></div></div>';
-    h+='<div class="form-group"><label class="form-label">Water Source</label><select class="form-select" id="qw_source"><option value="Tap">Tap</option><option value="Filtered">Filtered</option><option value="Rain">Rain</option><option value="RO">RO</option><option value="Well">Well</option></select></div>';
-    h+='<div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" id="qw_notes" rows="2"></textarea></div>';
-    Modal.open('&#128167; Quick Water','<div>'+h+'</div>','<button class="btn btn-primary" onclick="Feeding.saveQuickWater()">Log Water</button><button class="btn btn-outline" onclick="Modal.close()">Cancel</button>');
+    if(!mothers.length){
+      Modal.open('Quick Water','<p class="qw-lead">Add a plant first, then you can log watering for it here.</p>','<button class="btn btn-ghost" onclick="Modal.close()">Close</button><button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add Mother</button>');
+      return;
+    }
+    const pre=typeof preselect==='string'?preselect:'';
+    const envs=Store.environmentsArray(),groups=[];
+    envs.forEach(e=>{const ps=mothers.filter(m=>m.environmentId===e.id);if(ps.length) groups.push({name:e.name,ps:ps})});
+    const loose=mothers.filter(m=>!m.environmentId||!envs.some(e=>e.id===m.environmentId));
+    if(loose.length) groups.push({name:groups.length?'No environment':'Your plants',ps:loose});
+    const last=m=>{const f=Store.feedingsForMother(m.id)[0];return f?(f.nutrientName==='Water Only'?'Watered ':'Fed ')+U.relTime(f.timestamp).toLowerCase():'No water or feed logged'};
+    const pref=Store.setting('qwPrefs')||{};
+    const opt=(arr,cur)=>arr.map(o=>'<option value="'+o[0]+'"'+(cur===o[0]?' selected':'')+'>'+o[1]+'</option>').join('');
+    let h='<p class="qw-lead">Tick the plants you watered.</p>';
+    groups.forEach((g,gi)=>{
+      h+='<div class="qw-env" role="group" aria-labelledby="qwg'+gi+'"><div class="qw-env-head"><span class="qw-env-name" id="qwg'+gi+'">'+U.esc(g.name)+'</span>';
+      if(g.ps.length>1) h+='<button type="button" class="qw-all" data-g="'+gi+'" onclick="Feeding._qwAll('+gi+')">Select all</button>';
+      h+='</div>';
+      g.ps.forEach(m=>{h+='<label class="qw-row"><input type="checkbox" class="qw-cb" value="'+m.id+'" data-g="'+gi+'"'+(pre===m.id?' checked':'')+' onchange="Feeding._qwSync()"><span class="qw-txt"><span class="qw-name">'+U.esc(U.pn(m))+'</span><span class="qw-last">'+U.esc(last(m))+'</span></span></label>'});
+      h+='</div>';
+    });
+    h+='<details class="fd-more"><summary>More details <span class="fd-more-hint">volume, pH, source, notes</span></summary><div class="fd-more-body">';
+    h+='<div class="form-row fd-pair"><div class="form-group"><label class="form-label" for="qw_vol">Volume (each plant)</label><input class="form-input" id="qw_vol" type="number" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 1"></div>';
+    h+='<div class="form-group"><label class="form-label" for="qw_unit">Unit</label><select class="form-select" id="qw_unit">'+opt([['gal','Gallons'],['L','Liters'],['ml','ml'],['oz','fl oz']],pref.unit||'gal')+'</select></div></div>';
+    h+='<div class="form-row fd-pair"><div class="form-group"><label class="form-label" for="qw_phIn">pH</label><input class="form-input" id="qw_phIn" type="number" step="0.1" min="0" max="14" inputmode="decimal"></div>';
+    h+='<div class="form-group"><label class="form-label" for="qw_source">Source</label><select class="form-select" id="qw_source">'+opt([['Tap','Tap'],['Filtered','Filtered'],['Rain','Rain'],['RO','RO'],['Well','Well']],pref.source||'Tap')+'</select></div></div>';
+    h+='<div class="form-group"><label class="form-label" for="qw_notes">Notes</label><textarea class="form-input" id="qw_notes" rows="2"></textarea></div>';
+    h+='</div></details>';
+    Modal.open('Quick Water',h,'<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="qwSave" onclick="Feeding.saveQuickWater()">Water</button>');
+    Feeding._qwSync();
+  },
+  _qwSync(){
+    const cbs=[...document.querySelectorAll('#modalBody .qw-cb')],n=cbs.filter(c=>c.checked).length,b=document.getElementById('qwSave');
+    if(b){b.disabled=!n;b.textContent=n?'Water '+n+' plant'+(n>1?'s':''):'Choose plants'}
+    document.querySelectorAll('#modalBody .qw-all').forEach(a=>{const g=cbs.filter(c=>c.dataset.g===a.dataset.g);a.textContent=g.every(c=>c.checked)?'Clear':'Select all'});
+  },
+  _qwAll(gi){
+    const g=[...document.querySelectorAll('#modalBody .qw-cb[data-g="'+gi+'"]')];
+    const on=!g.every(c=>c.checked);g.forEach(c=>{c.checked=on});
+    this._qwSync();
   },
   saveQuickWater(){
-    const mid=document.getElementById('qw_mother').value;
-    const eid=document.getElementById('qw_env').value;
-    if(!mid&&!eid){Toast.show('Select a plant or environment','error');return}
-    const entry={
-      id:U.id(),
-      motherId:mid,
-      environmentId:eid,
-      nutrientName:'Water Only',
-      nutrientAmount:null,
-      nutrientUnit:'',
-      waterVolume:parseFloat(document.getElementById('qw_vol').value)||null,
-      waterUnit:document.getElementById('qw_unit').value,
-      phIn:parseFloat(document.getElementById('qw_phIn').value)||null,
-      phOut:parseFloat(document.getElementById('qw_phOut').value)||null,
-      waterSource:document.getElementById('qw_source').value,
-      notes:document.getElementById('qw_notes').value.trim(),
-      timestamp:Date.now()
-    };
-    Store.set('feedings',entry.id,entry);
-    const m=mid?Store.getById('mothers',mid):null;
-    Store.addActivity('feeding','Quick water logged'+(m?' for '+U.pn(m):''));
-    Toast.show('Water logged!','success');
+    const ids=[...document.querySelectorAll('#modalBody .qw-cb:checked')].map(c=>c.value).filter(id=>Store.getById('mothers',id));
+    if(!ids.length) return;
+    const g=k=>document.getElementById(k);
+    const vol=parseFloat(g('qw_vol').value),ph=parseFloat(g('qw_phIn').value);
+    const unit=g('qw_unit').value,source=g('qw_source').value,notes=g('qw_notes').value.trim(),ts=Date.now();
+    Store._data.settings.qwPrefs={unit:unit,source:source};
+    /* One write and one re-render for the whole batch. */
+    const made=[];
+    ids.forEach(mid=>{
+      const m=Store.getById('mothers',mid),id=U.id('fd');made.push(id);
+      Store._data.feedings[id]={id:id,motherId:mid,environmentId:m.environmentId||'',nutrientName:'Water Only',nutrientAmount:null,nutrientUnit:'',waterVolume:isNaN(vol)?null:vol,waterUnit:unit,phIn:isNaN(ph)?null:ph,phOut:null,waterSource:source,notes:notes,timestamp:ts,updatedAt:ts};
+    });
+    const first=Store.getById('mothers',ids[0]);
+    const label=ids.length>1?ids.length+' plants':U.pn(first);
+    Store.addActivity('feeding','Watered '+label);
+    Store.save();Store.notify();
     Modal.close();
+    Toast.show('Watered '+label,'success',{undo:()=>{made.forEach(id=>{delete Store._data.feedings[id]});Store.save();Store.notify();Toast.show('Watering removed','info')}});
   }
 };
 window.Feeding=Feeding;
@@ -8596,6 +8693,12 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.26.1':[
+      '<b>Water a whole tent in two taps</b>: Quick Water is now a checklist of your plants grouped by tent, each showing when it was last watered or fed. Tap <b>Select all</b>, then <b>Water</b>. Volume, pH, and source are optional, and your unit and source are remembered',
+      '<b>Shorter feeding form</b>: Log Feeding shows the fields you use every time, adds a <b>Date</b> so you can log yesterday\'s feed, and folds pH, EC, and notes under More details. The environment follows the plant, and <b>Same as last time</b> refills your last feed in one tap',
+      '<b>Stay where you are</b>: logging water or a feed no longer jumps you to the Feeding tab, and both offer Undo',
+      '<b>Feed buttons pick the plant</b>: + Feed on a demo plant used to open the form with no plant selected. On phones, Save now stays pinned at the bottom of every form',
+    ],
     '2.26.0':[
       '<b>Today comes first</b>: the dashboard opens on what needs you, with overdue and due-today tasks you can tick off right there, plants due for feeding, and IPM re-treatments. The ten tiles are now one row you can tap, and once you have plants the banner shrinks to a slim strip',
       '<b>Bottom bar on phones</b>: Today, Plants, and Clones are one thumb tap away. <b>Log</b> opens quick logging (water, feeding, photo, clone batch and more) and <b>More</b> holds every other screen',

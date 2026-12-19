@@ -527,7 +527,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.26.0: Complete Feature Reference</div>
+  <div class="hero-byline">v2.26.1: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -961,19 +961,18 @@ kbd {
   <div class="phase-body">
     <p>Log every feeding and watering event with detailed nutrient tracking.</p>
     <span class="detail-label">Feeding Entry Fields</span>
+    <p>The form shows the fields you fill in every time and folds the rest away:</p>
     <ul>
-      <li><strong>Plant &amp; Environment</strong>, link the feeding to a plant and environment.</li>
-      <li><strong>Products</strong>, add one or more nutrient products with amounts and units. The built-in catalog includes 75+ products from major brands: General Hydroponics, Fox Farm, Advanced Nutrients, Botanicare, Canna, Down To Earth, Athena, Gaia Green, Neptune's Harvest, and KNF inputs.</li>
-      <li><strong>Volume &amp; Unit</strong>, total solution volume in gallons or liters.</li>
-      <li><strong>pH In / pH Out</strong>, track pH drift. The card highlights drift greater than 0.5.</li>
-      <li><strong>EC/PPM</strong>, electrical conductivity measurement.</li>
-      <li><strong>Water Source</strong>, Tap, Filtered, Rain, RO, or Well.</li>
-      <li><strong>Notes</strong>, any observations.</li>
+      <li><strong>Plant &amp; Date</strong>, which plant you fed and when. The date defaults to today; pick an earlier day to log a feed you missed.</li>
+      <li><strong>Nutrient / Product</strong>, with amount and unit. Type any product name, or tap <strong>Browse Nutrient Catalog</strong> to pick from 75+ products from major brands: General Hydroponics, Fox Farm, Advanced Nutrients, Botanicare, Canna, Down To Earth, Athena, Gaia Green, Neptune's Harvest, and KNF inputs. Picking from the catalog fills in its usual amount.</li>
+      <li><strong>Water Volume</strong>, in gallons or liters.</li>
+      <li><strong>More details</strong>: pH in and out (the card highlights drift greater than 0.5), EC/PPM in and out, the environment (filled in from the plant), and notes.</li>
     </ul>
+    <p>If the plant has been fed before, a <strong>Same as last time</strong> button fills in the last product, amount, and water volume in one tap. Saving keeps you on the screen you were on, with an Undo in case you logged the wrong plant.</p>
     <span class="detail-label">Quick Water</span>
-    <p>The <strong>Quick Water</strong> button (on the Feeding toolbar and Dashboard) opens a streamlined form for plain water events. It captures plant, environment, volume, pH in/out, water source, and notes, skipping the full nutrient product selector.</p>
-    <span class="detail-label">Custom Products</span>
-    <p>If a nutrient isn't in the catalog, tap <strong>+ Add Custom Product</strong> to save your own. Custom products persist in your data and appear in the product picker going forward.</p>
+    <p><strong>Quick Water</strong> (on the Feeding toolbar, the Dashboard, and the phone <strong>Log</strong> button) is a checklist of your plants grouped by tent, each showing when it was last watered or fed. Tick the plants you watered, or use <strong>Select all</strong> for a whole tent, then tap <strong>Water</strong>. Volume (per plant), pH, water source (Tap, Filtered, Rain, RO, or Well), and notes are optional under More details; your unit and source are remembered for next time. Each plant gets its own water entry, and Undo removes the whole batch.</p>
+    <span class="detail-label">Products Not in the Catalog</span>
+    <p>If a nutrient isn't in the catalog, just type its name in the product field. It's saved with the feeding, and <strong>Same as last time</strong> will offer it again for that plant.</p>
   </div>
 </div>
 

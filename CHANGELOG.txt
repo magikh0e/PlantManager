@@ -3,6 +3,50 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.26.1 — 2026-12-18
+--------------------
+FEATURE: Quick Water is a checklist
+
+  Quick Water used to be an eight-field form for one plant at a time, with
+  the plant picker defaulting to None and an error toast that covered the
+  Log Water button. It is now a checklist of your plants grouped by tent,
+  each showing when it was last watered or fed. Select all waters a whole
+  tent; the button reads "Water 4 plants" and stays disabled until you tick
+  one. Volume (per plant), pH, source, and notes are optional under More
+  details, and unit and source are remembered. Each plant gets its own entry
+  with its environment, and Undo removes the whole batch.
+
+POLISH: Shorter Log Feeding form
+
+  Seven visible fields instead of twelve, plus a new Date field (defaults to
+  today; earlier dates save at noon that day). pH, EC, environment, and notes
+  fold under More details. The environment fills in from the plant unless
+  you change it, and a "Same as last time" button refills the plant's last
+  product, amount, and water volume. A missing plant shows a message under
+  the field instead of a toast.
+
+POLISH: Logging stays put
+
+  Saving a feeding used to jump to the Feeding tab. Feeding and Quick Water
+  now keep you where you were and offer Undo.
+
+FIX: + Feed didn't select demo plants
+
+  The feeding form only recognised plant ids beginning with m_, so + Feed on
+  any demo plant (mom_ ids) opened with no plant selected. It now looks the
+  plant up directly.
+
+POLISH: Phone forms
+
+  Short value-and-unit pairs stay side by side on phones, and the Save /
+  Cancel bar stays pinned at the bottom of every form.
+
+DOCS: Help guide
+
+  Feeding and Quick Water sections rewritten for the new forms. Removed a
+  reference to a "+ Add Custom Product" button that doesn't exist; any name
+  typed in the product field works.
+
 v2.26.0 — 2026-12-18
 --------------------
 FEATURE: Today comes first on the dashboard
