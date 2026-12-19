@@ -527,7 +527,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.25.3: Complete Feature Reference</div>
+  <div class="hero-byline">v2.26.0: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -631,6 +631,7 @@ kbd {
 
     <span class="detail-label">Grouped Tab Navigation</span>
     <p>Below the header, the tab nav is organized into five sections: <strong>Dashboard</strong> (single tab) plus four dropdown groups: <strong>Plants</strong> (Plants / Clones / Strains), <strong>Care</strong> (Tasks / Feeding / IPM), <strong>Records</strong> (Journal / Harvest / Calendar), and <strong>Insights</strong> (Environs / Readings / Analytics). Click a group to reveal its sub-tabs. The parent group highlights cyan whenever any of its children is the active tab, so you always know where you are.</p>
+    <p>On phones (640px wide and narrower) a bottom bar takes over: <strong>Today</strong>, <strong>Plants</strong>, <strong>Clones</strong>, <strong>Log</strong> (quick actions for water, feeding, photos, clone batches and more), and <strong>More</strong> (every other screen, plus search and the tools menu). Today shows a badge for due and overdue tasks, and More shows a dot when there are IPM issues or environment alerts.</p>
 
     <span class="detail-label">Tab Badges</span>
     <p>Three of the tab-group buttons can show a small numeric pill badge when there&rsquo;s something needing attention, visible at a glance from any tab, no need to open each one to check:</p>
@@ -764,10 +765,10 @@ kbd {
   </div>
   <div class="phase-body">
     <p>The Dashboard is your home screen. It's where you see the whole garden at once.</p>
-    <span class="detail-label">Stat Cards</span>
-    <p>The top row shows live stat cards: <strong>Mother Plants</strong>, <strong>Flowering Count</strong>, <strong>Active Clones</strong>, <strong>Environments</strong>, <strong>Tasks Due</strong>, <strong>Health Overview</strong>, <strong>Active IPM Issues</strong>, <strong>Environment Alerts</strong>, <strong>Strains</strong>, <strong>Total Yield</strong>, plus <strong>Weather</strong> and <strong>Moon Phase</strong> widgets.</p>
-    <span class="detail-label">Action-Required Layout</span>
-    <p>The dashboard prioritizes what needs your attention. When alerts exist (overdue tasks, environment alerts, feeding alerts, IPM reapplications, low seed stock), they appear under an <strong>&#9888; Action Required</strong> heading directly below the stats grid, above the inline cards and Quick Actions, so you see what needs doing before you scroll through chrome. When no alerts exist, this section is hidden entirely.</p>
+    <span class="detail-label">Today</span>
+    <p>The dashboard opens on <strong>Today</strong>: overdue and due-today tasks with a checkbox so you can finish them right there, plants due for feeding (with a <strong>+ Feed</strong> button), and IPM treatments due for reapplication. When nothing is due, it tells you what's next.</p>
+    <span class="detail-label">Garden at a Glance</span>
+    <p>Under Today is one row of counts: <strong>Mothers</strong>, <strong>Rooting</strong> (cuttings still rooting), <strong>Flowering</strong>, <strong>Issues</strong> (active IPM), and <strong>Yield</strong>. Tap any of them to jump to that screen. Environment alerts and low seed stock get their own <strong>Alerts</strong> section, with the <strong>Weather</strong> and <strong>Moon Phase</strong> cards below. Once you have plants, the banner image shrinks to a slim strip; the button in its corner opens it full size.</p>
 
     <span class="detail-label">Demo Data Banner</span>
     <p>If you loaded the demo fixture (via the Setup Wizard, the Command Palette, or a <code>?demo</code> URL), a banner appears between the hero and stats grid with three actions: <strong>Clear demo data</strong> (surgical removal of tagged records), <strong>+ Add my plant</strong> (start tracking real grows alongside the demo), or <strong>Keep mixed</strong> (hide the banner; reversible via Command Palette &rarr; <em>Show Demo Banner</em>). See the <a href="#getting-started">Getting Started</a> section for the full demo lifecycle.</p>
@@ -1055,7 +1056,7 @@ kbd {
     <span class="detail-label">Active vs Resolved</span>
     <p>Issues start as <strong>Active</strong> and can be marked <strong>Resolved</strong> when the problem is handled. Use the status filter to view only active or resolved issues.</p>
     <span class="detail-label">Dashboard Integration</span>
-    <p>Active IPM issues show as a count on the Dashboard stat cards. The number helps you keep an eye on unresolved pest pressure.</p>
+    <p>Active IPM issues show in the <strong>Issues</strong> count on the Dashboard, and on phones as a dot on the <strong>More</strong> button. The number helps you keep an eye on unresolved pest pressure.</p>
   </div>
 </div>
 

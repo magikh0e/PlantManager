@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.25.3",
+  "softwareVersion": "2.26.0",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -1395,6 +1395,91 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .ph-rank-1{background:rgba(240,180,41,.15);color:var(--gold)}
 .ph-rank-2{background:rgba(192,192,192,.1);color:var(--text-secondary)}
 .ph-rank-3{background:rgba(205,127,50,.1);color:#cd7f32}
+
+/* ── Dashboard: Today first, one KPI row, slim hero (.dash-*) ── */
+.dash-sec{margin-bottom:var(--space-xl)}
+.dash-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-md);margin-bottom:var(--space-sm)}
+.dash-sec-title{font-size:1.2rem;font-weight:700;color:var(--text-primary);letter-spacing:-.01em;line-height:1.2}
+.dash-sec-title.sm{font-size:1rem}
+.dash-sec-meta{font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.dash-sub{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);margin:var(--space-md) 0 var(--space-xs)}
+.dash-list{display:flex;flex-direction:column;gap:var(--space-xs)}
+.dash-row{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--bg-card);font-size:.88rem}
+.dash-row.warn{border-color:rgba(232,114,26,.4);background:rgba(232,114,26,.07)}
+.dash-row.bad{border-color:rgba(224,92,58,.45);background:rgba(224,92,58,.07)}
+.dash-row-main{flex:1;min-width:0}
+.dash-row-main strong{display:block;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-row-sub{display:block;font-size:.78rem;color:var(--text-secondary)}
+.dash-row .btn{flex-shrink:0}
+.dash-clear{padding:var(--space-md);border:1px dashed var(--border-subtle);border-radius:var(--radius);color:var(--text-secondary);font-size:.9rem;display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap}
+.dash-clear strong{color:var(--text-primary)}
+.dash-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-sm);margin-bottom:var(--space-xl)}
+.dash-kpi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:var(--space-sm) var(--space-xs);border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--bg-card);color:var(--text-primary);font-variant-numeric:tabular-nums;transition:border-color var(--duration) var(--ease)}
+.dash-kpi:hover{border-color:rgba(0,200,192,.4)}
+.dash-kpi b{font-size:1.3rem;font-weight:700;line-height:1.1}
+.dash-kpi span{font-size:.72rem;color:var(--text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-kpi.warn b{color:var(--orange)}
+.dash-kpi b small{font-size:.62em;font-weight:600;margin-left:1px}
+[data-theme="light"] .dash-kpi.warn b{color:#b45309}
+.dash-cond{margin-bottom:var(--space-xl)}
+.hero-banner.slim{margin-bottom:var(--space-lg)}
+.hero-banner.slim:not(.expanded) img{height:120px;object-position:center 30%}
+.hero-banner.slim:not(.expanded) .hero-caption{display:none}
+@media(max-width:360px){.dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ── Phone navigation: bottom bar + Log/More sheets (.mnav-*) ── */
+.mnav{display:none}
+.mnav-grp{margin-bottom:var(--space-lg)}
+.mnav-grp:last-child{margin-bottom:0}
+.mnav-grp-t{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:var(--space-xs)}
+.mnav-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);width:100%;min-height:48px;padding:0 var(--space-xs);border:0;border-bottom:1px solid var(--border-subtle);background:none;color:var(--text-primary);font-size:.95rem;text-align:left;cursor:pointer}
+.mnav-row:last-child{border-bottom:0}
+.mnav-row.active{color:var(--cyan);font-weight:600}
+.mnav-count{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#b8391c;color:#fff;font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.mnav-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm)}
+.mnav-act{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:var(--space-sm) var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--bg-card);color:var(--text-primary);font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;transition:border-color var(--duration) var(--ease)}
+.mnav-act small{font-size:.75rem;font-weight:400;color:var(--text-secondary)}
+.mnav-act:hover,.mnav-act:active{border-color:var(--cyan)}
+[data-theme="light"] .mnav-row.active{color:#00756f}
+@keyframes mnavUp{from{transform:translateY(32px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes mnavFade{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){
+  :root{--mnav-h:60px}
+  .tab-nav{display:none}
+  .main{padding-top:calc(var(--header-h) + var(--space-md));padding-bottom:calc(var(--mnav-h) + env(safe-area-inset-bottom,0px) + 88px)}
+  .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:190;height:calc(var(--mnav-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg-secondary);border-top:1px solid var(--border-subtle)}
+  .mnav-btn{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--text-secondary);font-size:.75rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mnav-btn svg{width:22px;height:22px}
+  .mnav-btn.active{color:var(--cyan)}
+  .mnav-btn.active::before{content:'';position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:0 0 2px 2px;background:currentColor}
+  [data-theme="light"] .mnav-btn.active{color:#00756f}
+  .mnav-badge{position:absolute;top:5px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#b8391c;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+  .mnav-dot{position:absolute;top:9px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#b8391c;box-shadow:0 0 0 2px var(--bg-secondary)}
+  .mnav-badge[hidden],.mnav-dot[hidden]{display:none}
+  .toast-container{left:var(--space-md);right:var(--space-md);bottom:calc(var(--mnav-h) + env(safe-area-inset-bottom,0px) + var(--space-sm))}
+  .modal-overlay.mnav-sheet{align-items:flex-end;padding:0}
+  .modal-overlay.mnav-sheet .modal{max-width:none;max-height:85vh;border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding-bottom:env(safe-area-inset-bottom,0px);animation:mnavUp .28s cubic-bezier(.2,.8,.2,1)}
+  .modal-overlay.mnav-sheet .modal-body{padding:var(--space-md) var(--space-lg) var(--space-lg)}
+  .modal-overlay.mnav-sheet .modal-footer:empty{display:none}
+  /* F5: toolbars stop being a sticky stack of full-width rows */
+  .toolbar{position:static;flex-direction:row;align-items:center;margin-top:0;padding:0 0 var(--space-md);background:none}
+  .toolbar .search-input{flex:1 1 100%;order:-1;min-width:0}
+  .toolbar .filter-select{flex:1 1 0;min-width:0}
+  .toolbar>.btn{flex:0 0 auto}
+  .tab-panel.active .toolbar>.btn-primary:first-child{position:fixed;right:var(--space-md);bottom:calc(var(--mnav-h) + env(safe-area-inset-bottom,0px) + var(--space-md));z-index:185;border-radius:999px;padding:.8rem 1.25rem;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .hero-banner.slim:not(.expanded) img{height:88px}
+  .dash-kpis{gap:6px}
+  .dash-kpi{padding:var(--space-sm) 2px}
+  .dash-kpi b{font-size:1.1rem}
+  .dash-kpi span{font-size:.68rem;letter-spacing:-.01em}
+  /* The demo banner's action row kept its one-line width and pushed the page
+     wider than the phone (the whole app rendered zoomed out). Let it wrap. */
+  .demo-banner-actions{flex:1 1 100%;min-width:0}
+  /* fadeUp's transform would make each panel the containing block for the
+     fixed Add button, so it would render off-screen until the entrance ends. */
+  .tab-panel{animation-name:mnavFade}
+  .demo-banner-text{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -1547,6 +1632,16 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
   </div>
 </nav>
 
+<!-- Phone navigation (<=640px): one thumb tap to the daily screens. The top
+     tab-nav is hidden at that width, so only one Primary nav is ever exposed. -->
+<nav class="mnav" id="mobileNav" aria-label="Primary">
+  <button type="button" class="mnav-btn active" data-mnav="dashboard" aria-current="page" onclick="MobileNav.go('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15.5l2 2 4-4"/></svg>Today<span class="mnav-badge" id="mnavBadge-today" hidden></span></button>
+  <button type="button" class="mnav-btn" data-mnav="plants" onclick="MobileNav.go('plants')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22V12"/><path d="M12 12C9 12 6 9 7 4c4 0 5 4 5 8z"/><path d="M12 12c3 0 6-3 5-8-4 0-5 4-5 8z"/></svg>Plants</button>
+  <button type="button" class="mnav-btn" data-mnav="clones" onclick="MobileNav.go('clones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>Clones</button>
+  <button type="button" class="mnav-btn" data-mnav="log" aria-haspopup="dialog" onclick="MobileNav.openLog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Log</button>
+  <button type="button" class="mnav-btn" data-mnav="more" aria-haspopup="dialog" onclick="MobileNav.openMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>More<span class="mnav-dot" id="mnavDot-more" hidden></span></button>
+</nav>
+
 <!-- Main Content -->
 <main class="main" id="mainContent" role="main">
   <div class="container">
@@ -1636,7 +1731,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.25.3';
+const APP_VERSION = '2.26.0';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -2519,6 +2614,7 @@ const TabBadges={
     this._set('care',careCount,careCount>5?'bg-warn':'');
     this._set('plants',plantsCount,'');
     this._set('insights',insightsCount,'bg-warn');
+    if(window.MobileNav) window.MobileNav.syncBadges(careCount,plantsCount,insightsCount);
   },
   _set(group,n,extraClass){
     const el=document.getElementById('tabBadge-'+group);
@@ -2668,6 +2764,7 @@ const Modal={
     if(!document.getElementById('modalOverlay').classList.contains('open')){
       this._prevFocus=document.activeElement;
     }
+    document.getElementById('modalOverlay').classList.remove('mnav-sheet');
     document.getElementById('modalTitle').innerHTML=title;
     document.getElementById('modalBody').innerHTML=bodyHtml;
     document.getElementById('modalFooter').innerHTML=footerHtml||'';
@@ -2762,6 +2859,7 @@ const Router={
     const renderers={dashboard:Dashboard,plants:Plants,environments:Environments,clones:Clones,tasks:Tasks,feeding:Feeding,journal:Journal,ipm:IPM,harvest:Harvest,strains:Strains,analytics:Analytics,calendar:Calendar,environment:Environment};
     if(renderers[tab]) renderers[tab].render();
     if(tab==='dashboard') Dashboard._startTipTimer(); else Dashboard._stopTipTimer();
+    if(window.MobileNav) window.MobileNav.syncActive(tab);
   }
 };
 
@@ -2991,6 +3089,83 @@ const CommandPalette={
 window.CommandPalette=CommandPalette;
 
 /* ═══════════════════════════════════════════════
+   MOBILE NAV: phone bottom bar (Today · Plants · Clones · Log · More)
+   ═══════════════════════════════════════════════
+   Shown only at <=640px (CSS hides the top tab-nav there). Today, Plants and
+   Clones switch tabs in one tap; Log and More open as bottom sheets on the
+   shared Modal, so focus trap, Esc and backdrop-close match every dialog.
+   go(tab) is also the global "navigate" used by inline onclicks (Router
+   itself isn't on window). */
+const MobileNav={
+  _counts:{care:0,ipm:0,env:0},
+  _more:[
+    ['Care',[['tasks','Tasks','care'],['feeding','Feeding'],['ipm','IPM','ipm']]],
+    ['Records',[['journal','Journal'],['harvest','Harvest'],['calendar','Calendar']]],
+    ['Garden',[['strains','Strains'],['environments','Environments'],['environment','Readings','env'],['analytics','Analytics']]]
+  ],
+  _log:[
+    ['Water','Quick water log','Feeding.openQuickWater()'],
+    ['Feeding','Nutrients, pH, EC','Feeding.openAddModal()'],
+    ['Photo','Journal entry','Journal.openAddModal()'],
+    ['Clone batch','Cuttings taken','Clones.openAddModal()'],
+    ['Task','Schedule care','Tasks.openAddModal()'],
+    ['IPM issue','Pest or disease','IPM.openAddModal()'],
+    ['Reading','Temp, RH, pH','Environment.openLogModal()'],
+    ['Harvest','Wet and dry weight','Harvest.openAddModal()']
+  ],
+  _isOpen(){return document.getElementById('modalOverlay').classList.contains('open')},
+  go(tab){if(this._isOpen()) Modal.close();Router.switchTo(tab);window.scrollTo({top:0,left:0,behavior:'instant'})},
+  syncActive(tab){
+    const key=['dashboard','plants','clones'].includes(tab)?tab:'more';
+    document.querySelectorAll('#mobileNav .mnav-btn').forEach(b=>{
+      const on=b.dataset.mnav===key;
+      b.classList.toggle('active',on);
+      if(on&&key!=='more') b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+    });
+  },
+  syncBadges(care,ipm,env){
+    care=care||0;ipm=ipm||0;env=env||0;
+    this._counts={care:care,ipm:ipm,env:env};
+    const b=document.getElementById('mnavBadge-today');
+    if(b){b.hidden=!care;b.textContent=care>99?'99+':String(care)}
+    const tb=document.querySelector('#mobileNav [data-mnav="dashboard"]');
+    if(tb) tb.setAttribute('aria-label',care?'Today, '+care+' task'+(care>1?'s':'')+' due or overdue':'Today');
+    const d=document.getElementById('mnavDot-more');
+    if(d) d.hidden=!(ipm+env);
+    const parts=[];
+    if(ipm) parts.push(ipm+' IPM issue'+(ipm>1?'s':''));
+    if(env) parts.push(env+' environment alert'+(env>1?'s':''));
+    const mb=document.querySelector('#mobileNav [data-mnav="more"]');
+    if(mb) mb.setAttribute('aria-label',parts.length?'More, '+parts.join(', '):'More');
+  },
+  _sheet(title,body){Modal.open(title,body,'');document.getElementById('modalOverlay').classList.add('mnav-sheet')},
+  openLog(){
+    let h='<div class="mnav-grid">';
+    this._log.forEach(a=>{h+='<button type="button" class="mnav-act" onclick="'+a[2]+'">'+a[0]+'<small>'+a[1]+'</small></button>'});
+    this._sheet('Log',h+'</div>');
+  },
+  openMore(){
+    const cur=Router._current,c=this._counts;
+    let h='';
+    this._more.forEach(g=>{
+      h+='<div class="mnav-grp"><div class="mnav-grp-t">'+g[0]+'</div>';
+      g[1].forEach(it=>{
+        const n=it[2]?c[it[2]]:0,on=cur===it[0];
+        h+='<button type="button" class="mnav-row'+(on?' active':'')+'"'+(on?' aria-current="page"':'')+' onclick="MobileNav.go(\''+it[0]+'\')"><span>'+it[1]+'</span>'+(n?'<span class="mnav-count">'+n+'</span>':'')+'</button>';
+      });
+      h+='</div>';
+    });
+    h+='<div class="mnav-grp"><div class="mnav-grp-t">App</div>';
+    h+='<button type="button" class="mnav-row" onclick="MobileNav._palette()"><span>Search and commands</span></button>';
+    h+='<button type="button" class="mnav-row" onclick="MobileNav._tools()"><span>Tools and settings</span></button></div>';
+    this._sheet('More',h);
+  },
+  _palette(){Modal.close();CommandPalette.open()},
+  _tools(){Modal.close();setTimeout(()=>{window.scrollTo(0,0);const b=document.getElementById('settingsBtn');if(b) b.click()},0)}
+};
+window.MobileNav=MobileNav;
+
+/* ═══════════════════════════════════════════════
    DASHBOARD
    ═══════════════════════════════════════════════ */
 const Dashboard={
@@ -3093,6 +3268,40 @@ const Dashboard={
     try{localStorage.removeItem('trm_tipsDismissed')}catch(e){}
     this.render();
   },
+  _todayHtml(overdue,dueToday,feedAlerts,ipmReapply,allTasks){
+    const due=overdue.concat(dueToday);
+    const n=due.length+feedAlerts.length+ipmReapply.length;
+    const date=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    let h='<section class="dash-sec" aria-labelledby="dashTodayH"><div class="dash-sec-head"><h2 class="dash-sec-title" id="dashTodayH">Today</h2><span class="dash-sec-meta">'+date+(n?' &middot; '+n+' to do':'')+'</span></div>';
+    if(!n){
+      const next=allTasks.find(t=>t.nextDueDate>U.today());
+      h+='<div class="dash-clear"><span>'+(next?'Nothing due today. Next up: <strong>'+U.esc(next.description)+'</strong>, '+U.dueLabel(next.nextDueDate).toLowerCase()+'.':'Nothing due today.')+'</span><button class="btn btn-ghost btn-sm" onclick="Tasks.openAddModal()">+ Add task</button></div>';
+    }
+    if(due.length){
+      h+='<div class="task-list">';
+      due.forEach(t=>{
+        const m=t.motherId?Store.getById('mothers',t.motherId):null;
+        const late=U.daysUntil(t.nextDueDate)<0;
+        h+='<div class="card task-card"><div class="task-check"><label><input type="checkbox" aria-label="Mark done: '+U.esc(t.description)+'" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark">&#10003;</span></label></div>';
+        h+='<div class="task-body"><div class="task-title">'+taskIcon(t.taskType)+' '+U.esc(t.description)+'</div>';
+        h+='<div class="task-sub">'+(m?'<span>'+U.esc(U.pn(m))+'</span>':'')+'<span class="task-due '+(late?'overdue':'today')+'">'+U.dueLabel(t.nextDueDate)+'</span>';
+        if(t.scheduleType==='recurring') h+='<span class="task-recurring-badge">Every '+t.intervalDays+'d</span>';
+        h+='</div></div></div>';
+      });
+      h+='</div>';
+    }
+    if(feedAlerts.length){
+      h+='<div class="dash-sub">Due for feeding</div><div class="dash-list">';
+      feedAlerts.forEach(a=>{h+='<div class="dash-row"><div class="dash-row-main"><strong>'+U.esc(a.strain)+'</strong><span class="dash-row-sub">'+(a.days==='never'?'No feedings logged yet':'Last fed '+U.esc(a.days))+'</span></div><button class="btn btn-outline btn-sm" onclick="Feeding.openAddModal(\''+a.id+'\')">+ Feed</button></div>'});
+      h+='</div>';
+    }
+    if(ipmReapply.length){
+      h+='<div class="dash-sub">IPM reapplication</div><div class="dash-list">';
+      ipmReapply.forEach(a=>{h+='<div class="dash-row bad"><div class="dash-row-main"><strong>'+U.esc(a.plant)+'</strong><span class="dash-row-sub">'+U.esc(a.pest)+' treatment overdue by '+a.days+'d</span></div><button class="btn btn-outline btn-sm" onclick="MobileNav.go(\'ipm\')">Open IPM</button></div>'});
+      h+='</div>';
+    }
+    return h+'</section>';
+  },
   render(){
     if(SetupWizard._step===2){document.getElementById('panel-dashboard').innerHTML=SetupWizard.render();return}
     if(SetupWizard.shouldShow()&&SetupWizard._step<2){document.getElementById('panel-dashboard').innerHTML=SetupWizard.render();return}
@@ -3112,7 +3321,10 @@ const Dashboard={
        healthCounts.stressed>0?'Some Stressed':'All Good'):'—';
 
     let h='';
-    if(HeroToggle.isVisible()){h+='<div class="hero-banner'+(HeroToggle.isExpanded()?' expanded':'')+'"><button type="button" class="pol-hero-toggle" onclick="HeroToggle.toggleExpanded()" title="Toggle full image" aria-label="Toggle full hero image">'+HeroToggle._toggleIconSvg()+'</button><img src="/img/PlantManagerLogo.webp" alt="A Tiki Golem Master named Kānehiwa stands in a misty, futuristic Polynesian lab, gesturing at a glowing holographic projection of a cannabis plant and its golden root zone. The scene is framed by hand-carved Koa wood with the text BUILDING THE MICROBIAL FORTRESS and features a tropical waterfall sunrise in the background." title="Tropical Roots Maui: Kānehiwa Plant Tracker Interface" width="1200" height="723" loading="eager" fetchpriority="high" decoding="async"><div class="hero-caption">Kānehiwa monitors real-time biological data and the Microbial Fortress through the sanctuary\'s holographic Plant Tracker interface.</div></div>';}
+    /* After first run (any plants) the hero shrinks to a slim brand strip so
+       today's work leads the screen; its corner toggle still opens it full. */
+    const firstRun=!mothers.length;
+    if(HeroToggle.isVisible()){h+='<div class="hero-banner'+(firstRun?'':' slim')+(HeroToggle.isExpanded()?' expanded':'')+'"><button type="button" class="pol-hero-toggle" onclick="HeroToggle.toggleExpanded()" title="Toggle full image" aria-label="Toggle full hero image">'+HeroToggle._toggleIconSvg()+'</button><img src="/img/PlantManagerLogo.webp" alt="A Tiki Golem Master named Kānehiwa stands in a misty, futuristic Polynesian lab, gesturing at a glowing holographic projection of a cannabis plant and its golden root zone. The scene is framed by hand-carved Koa wood with the text BUILDING THE MICROBIAL FORTRESS and features a tropical waterfall sunrise in the background." title="Tropical Roots Maui: Kānehiwa Plant Tracker Interface" width="1200" height="723" loading="eager" fetchpriority="high" decoding="async"><div class="hero-caption">Kānehiwa monitors real-time biological data and the Microbial Fortress through the sanctuary\'s holographic Plant Tracker interface.</div></div>';}
 
     /* Demo-data banner — visible only when demo records are present AND the
        user hasn't dismissed the banner. Three actions: clear the demo
@@ -3131,88 +3343,35 @@ const Dashboard={
       h+='</div></div>';
     }
 
-    h+='<div class="stats-grid">';
-    h+='<div class="card stat-card"><div class="stat-icon">'+this._svg.plant+'</div><div class="stat-value">'+mothers.length+'</div><div class="stat-label">Mother Plants</div></div>';
-    const floweringCount=mothers.filter(m=>m.growthStage==='flowering').length;
-    h+='<div class="card stat-card pink"><div class="stat-icon">'+this._svg.flower+'</div><div class="stat-value">'+floweringCount+'</div><div class="stat-label">Flowering</div></div>';
-    h+='<div class="card stat-card gold"><div class="stat-icon">'+this._svg.scissors+'</div><div class="stat-value">'+activeClones.length+'</div><div class="stat-label">Active Clones</div></div>';
-    h+='<div class="card stat-card green"><div class="stat-icon">'+this._svg.tent+'</div><div class="stat-value">'+envCount+'</div><div class="stat-label">Environments</div></div>';
-    h+='<div class="card stat-card orange"><div class="stat-icon">'+this._svg.check+'</div><div class="stat-value">'+(dueToday.length+overdue.length)+'</div><div class="stat-label">Tasks Due</div></div>';
-    h+='<div class="card stat-card"><div class="stat-icon">'+this._svg.heart+'</div><div class="stat-value" style="font-size:1.1rem">'+worstHealth+'</div><div class="stat-label">Health Overview</div></div>';
-    h+='<div class="card stat-card'+(activeIpm>0?' orange':'')+'"><div class="stat-icon">'+this._svg.shield+'</div><div class="stat-value">'+activeIpm+'</div><div class="stat-label">Active Issues</div></div>';
     const envAlerts=Dashboard._envAlerts();
-    h+='<div class="card stat-card'+(envAlerts.length?' orange':'')+'"><div class="stat-icon">'+this._svg.warning+'</div><div class="stat-value">'+envAlerts.length+'</div><div class="stat-label">Env Alerts</div></div>';
-    h+='<div class="card stat-card"><div class="stat-icon">'+this._svg.dna+'</div><div class="stat-value">'+Store.strainsArray().length+'</div><div class="stat-label">Strains</div></div>';
-    const totalYield=Store.totalYield();
-    const yieldDisplay=totalYield>=28.35?(totalYield/28.35).toFixed(1)+'oz':totalYield.toFixed(1)+'g';
-    h+='<div class="card stat-card green"><div class="stat-icon">'+this._svg.yield+'</div><div class="stat-value">'+yieldDisplay+'</div><div class="stat-label">Total Yield</div></div>';
-    h+=Weather.dashboardWidget();
-    h+=Moon.dashboardWidget();
-    h+='</div>';
-
-    /* Action-required alerts — surfaced immediately after KPI stats so the user
-       sees what needs attention before scrolling through chrome. */
     const feedAlerts=Dashboard._feedAlerts();
     const ipmReapply=Dashboard._ipmReapplyAlerts();
     const seedAlerts=Dashboard._seedAlerts();
-    const _hasAlerts=overdue.length||envAlerts.length||feedAlerts.length||ipmReapply.length||seedAlerts.length;
-    if(_hasAlerts){
-      h+='<div class="section-title" style="margin-top:var(--space-lg)">&#9888; Action Required</div>';
+
+    /* 1. Today: everything that needs a hand now, with inline checks. */
+    if(!firstRun||allTasks.length) h+=Dashboard._todayHtml(overdue,dueToday,feedAlerts,ipmReapply,allTasks);
+
+    /* 2. One row of tappable KPIs (was 10 tiles above the tasks). */
+    const rooting=allClones.filter(c=>['cutting','callusing','rooting'].includes(c.rootingStatus)).reduce((s,c)=>s+Clones._n(c).p,0);
+    const floweringCount=mothers.filter(m=>m.growthStage==='flowering').length;
+    const totalYield=Store.totalYield();
+    const yieldDisplay=totalYield>=28.35?(totalYield/28.35).toFixed(1)+'<small>oz</small>':totalYield.toFixed(1)+'<small>g</small>';
+    h+='<div class="dash-kpis">';
+    [[mothers.length,'Mothers','plants',''],[rooting,'Rooting','clones',''],[floweringCount,'Flowering','plants',''],[activeIpm,'Issues','ipm',activeIpm?' warn':''],[yieldDisplay,'Yield','harvest','']].forEach(k=>{
+      h+='<button type="button" class="dash-kpi'+k[3]+'" onclick="MobileNav.go(\''+k[2]+'\')"><b>'+k[0]+'</b><span>'+k[1]+'</span></button>';
+    });
+    h+='</div>';
+
+    /* 3. Garden alerts that aren't a to-do: out-of-range readings, low seed. */
+    if(envAlerts.length||seedAlerts.length){
+      h+='<section class="dash-sec" aria-labelledby="dashAlertsH"><div class="dash-sec-head"><h2 class="dash-sec-title sm" id="dashAlertsH">Alerts</h2></div><div class="dash-list">';
+      envAlerts.forEach(a=>{h+='<div class="dash-row warn"><div class="dash-row-main"><strong>'+U.esc(a.env)+'</strong><span class="dash-row-sub">'+U.esc(a.msg)+'</span></div></div>'});
+      seedAlerts.forEach(a=>{h+='<div class="dash-row warn"><div class="dash-row-main"><strong>'+U.esc(a.strain)+'</strong><span class="dash-row-sub">Only '+a.count+' seed'+(a.count!==1?'s':'')+' left</span></div></div>'});
+      h+='</div></section>';
     }
-    if(overdue.length){
-      h+='<div class="section-title" style="color:#e05c3a">&#9888; Overdue Tasks</div>';
-      h+='<div class="task-list" style="margin-bottom:var(--space-lg)">';
-      overdue.forEach(t=>{
-        const m=t.motherId?Store.getById('mothers',t.motherId):null;
-        h+='<div class="card task-card"><div class="task-check"><label><input type="checkbox" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark">&#10003;</span></label></div>';
-        h+='<div class="task-body"><div class="task-title">'+taskIcon(t.taskType)+' '+U.esc(t.description)+'</div>';
-        h+='<div class="task-sub">'+(m?'<span>'+U.esc(U.pn(m))+'</span>':'')+'<span class="task-due overdue">'+U.dueLabel(t.nextDueDate)+'</span>';
-        if(t.scheduleType==='recurring') h+='<span class="task-recurring-badge">Every '+t.intervalDays+'d</span>';
-        h+='</div></div></div>';
-      });
-      h+='</div>';
-    }
-    if(envAlerts.length){
-      h+='<div class="section-title" style="color:var(--orange)">&#9888; Environment Alerts</div>';
-      h+='<div class="env-alert-list" style="margin-bottom:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-xs)">';
-      envAlerts.forEach(a=>{
-        h+='<div class="card" style="padding:var(--space-sm) var(--space-md);border-left:3px solid var(--orange);font-size:.85rem">';
-        h+='<strong>'+U.esc(a.env)+'</strong> &mdash; '+U.esc(a.msg);
-        h+='</div>';
-      });
-      h+='</div>';
-    }
-    if(feedAlerts.length){
-      h+='<div class="section-title" style="color:var(--orange)">&#127869; Feeding Alerts</div>';
-      h+='<div class="env-alert-list" style="margin-bottom:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-xs)">';
-      feedAlerts.forEach(a=>{
-        h+='<div class="pol-feed-alert">';
-        h+='<div class="pol-fa-text"><strong>'+U.esc(a.strain)+'</strong><span class="pol-fa-days">last fed '+a.days+'</span></div>';
-        h+='<button class="pol-fa-cta" onclick="Feeding.openAddModal(\''+a.id+'\')">+ Feed</button>';
-        h+='</div>';
-      });
-      h+='</div>';
-    }
-    if(ipmReapply.length){
-      h+='<div class="section-title" style="color:#e05c3a">&#9888; IPM Reapplication Overdue</div>';
-      h+='<div class="env-alert-list" style="margin-bottom:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-xs)">';
-      ipmReapply.forEach(a=>{
-        h+='<div class="card" style="padding:var(--space-sm) var(--space-md);border-left:3px solid #e05c3a;font-size:.85rem">';
-        h+='<strong>'+U.esc(a.plant)+'</strong> &mdash; '+U.esc(a.pest)+' treatment overdue by '+a.days+'d';
-        h+='</div>';
-      });
-      h+='</div>';
-    }
-    if(seedAlerts.length){
-      h+='<div class="section-title" style="color:var(--orange)">&#127793; Low Seed Stock</div>';
-      h+='<div class="env-alert-list" style="margin-bottom:var(--space-lg);display:flex;flex-direction:column;gap:var(--space-xs)">';
-      seedAlerts.forEach(a=>{
-        h+='<div class="card" style="padding:var(--space-sm) var(--space-md);border-left:3px solid var(--orange);font-size:.85rem">';
-        h+='<strong>'+U.esc(a.strain)+'</strong> &mdash; only '+a.count+' seed'+(a.count!==1?'s':'')+' left';
-        h+='</div>';
-      });
-      h+='</div>';
-    }
+
+    /* 4. Conditions: weather (if set up) and moon phase. */
+    h+='<div class="stats-grid dash-cond">'+Weather.dashboardWidget()+Moon.dashboardWidget()+'</div>';
 
     h+=HarvestForecast.dashboardCard();
     h+=SprayRotation.dashboardCard();
@@ -8437,6 +8596,12 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.26.0':[
+      '<b>Today comes first</b>: the dashboard opens on what needs you, with overdue and due-today tasks you can tick off right there, plants due for feeding, and IPM re-treatments. The ten tiles are now one row you can tap, and once you have plants the banner shrinks to a slim strip',
+      '<b>Bottom bar on phones</b>: Today, Plants, and Clones are one thumb tap away. <b>Log</b> opens quick logging (water, feeding, photo, clone batch and more) and <b>More</b> holds every other screen',
+      '<b>Room to see your plants</b>: on phones the toolbars scroll away with the page instead of pinning under the header, and each tab\'s main Add button floats in the corner',
+      '<b>Fits small screens</b>: with demo data loaded, the app no longer renders zoomed out on phones',
+    ],
     '2.25.3':[
       '<b>Clones tab fixed</b>: clone batches from the demo garden (and some imports) were missing a field, which blanked the whole tab. They all show again, and one damaged record can no longer hide the rest',
       '<b>Dates follow your clock</b>: in the evening the app could think it was already tomorrow, so tasks due today showed as "Overdue · In 0d". Due labels now read Today, Tomorrow, In 3d, or 2d overdue, in your own timezone',

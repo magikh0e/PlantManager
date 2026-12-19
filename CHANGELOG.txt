@@ -3,6 +3,52 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.26.0 — 2026-12-18
+--------------------
+FEATURE: Today comes first on the dashboard
+
+  The dashboard used to open on the hero image, ten KPI tiles and the moon
+  card, with today's work about two phone screens down. It now leads with a
+  Today list: overdue and due-today tasks with a checkbox to complete them in
+  place, plants due for feeding (with a Feed button), and IPM treatments due
+  for reapplication. When nothing is due it names your next task. Due-today
+  tasks weren't shown on the dashboard at all before.
+
+POLISH: One row of KPIs and a slim hero
+
+  The ten tiles are now one row of five you can tap: Mothers, Rooting
+  (cuttings still rooting), Flowering, Issues, and Yield, each opening its
+  screen. Environment and low-seed alerts have their own Alerts section, with
+  weather and moon below. Once you have plants, the Kānehiwa hero shrinks to
+  a slim strip; its corner button still opens the full image.
+
+FEATURE: Bottom navigation on phones
+
+  At phone widths (640px and below) a bottom bar replaces the top tabs:
+  Today, Plants, Clones, Log, and More. Today shows a badge for due and
+  overdue tasks, and More shows a dot for IPM issues or environment alerts.
+  Log opens a sheet of eight quick actions (water, feeding, photo, clone
+  batch, task, IPM issue, reading, harvest). More lists every other screen
+  with live counts, plus search and the tools menu. Tablets and desktops keep
+  the top navigation.
+
+POLISH: Toolbars give the screen back on phones
+
+  The Plants toolbar used to stack into about 260px of full-width rows pinned
+  under the header. On phones toolbars now scroll with the page (search on
+  one line, filters on the next), and each tab's main Add button floats in
+  the corner above the bottom bar.
+
+FIX: App rendered zoomed out on phones with demo data
+
+  The demo banner's buttons kept to one line and pushed the page 16px wider
+  than a 375px screen, so phones shrank the whole app to fit. They wrap now.
+
+DOCS: Help guide
+
+  Navigation and Dashboard sections describe the phone bottom bar, the Today
+  list, and the new KPI row.
+
 v2.25.3 — 2026-12-18
 --------------------
 FIX: Clones tab went blank with demo data
