@@ -527,7 +527,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.28.0: Complete Feature Reference</div>
+  <div class="hero-byline">v2.28.1: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -631,7 +631,7 @@ kbd {
 
     <span class="detail-label">Grouped Tab Navigation</span>
     <p>Below the header, the tab nav is organized into five sections: <strong>Dashboard</strong> (single tab) plus four dropdown groups: <strong>Plants</strong> (Plants / Clones / Strains), <strong>Care</strong> (Tasks / Feeding / IPM), <strong>Records</strong> (Journal / Harvest / Calendar), and <strong>Insights</strong> (Environs / Readings / Analytics). Click a group to reveal its sub-tabs. The parent group highlights cyan whenever any of its children is the active tab, so you always know where you are.</p>
-    <p>On phones (640px wide and narrower) a bottom bar takes over: <strong>Today</strong>, <strong>Plants</strong>, <strong>Clones</strong>, <strong>Log</strong> (quick actions for water, feeding, photos, clone batches and more), and <strong>More</strong> (every other screen, plus search, the tools menu, and Weather, Moon phase, and Cloud sync, which leave the header on phones to make room). Today shows a badge for due and overdue tasks, and More shows a dot when there are IPM issues or environment alerts.</p>
+    <p>On phones (640px wide and narrower) a bottom bar takes over: <strong>Today</strong>, <strong>Plants</strong>, <strong>Clones</strong>, <strong>Log</strong> (quick actions for water, feeding, photos, clone batches and more), and <strong>More</strong> (every other screen, plus search, the tools menu, and Weather, Moon phase, and Cloud sync, which leave the header on phones to make room). Today shows a badge with the number of things on the Today list (due and overdue tasks, plants due for feeding, and IPM treatments due again), and More shows a dot when there are IPM issues or environment alerts.</p>
     <p>The Android back gesture (or your browser&rsquo;s Back button) closes the open sheet or dialog first, then steps back through the tabs you visited, so it only leaves the app from the screen you started on.</p>
 
     <span class="detail-label">Tab Badges</span>
@@ -803,6 +803,7 @@ kbd {
     <p>The Plants tab is where you manage your mother plants. Each card shows the plant&rsquo;s photo (or, without one, its initial on a color of its own), its nickname as the title with the strain underneath, a health badge, type, breeder, age, environment, growth stage, flowering dates, and clone rooting rate.</p>
     <span class="detail-label">Plant Detail</span>
     <p>Tap a plant&rsquo;s name or photo, or its row in Table view, to open its detail. Up top are big <strong>Water</strong>, <strong>Feed</strong>, and <strong>Cut clones</strong> buttons. Below them: when it was last watered or fed, when you last took cuttings, its rooting rate, its newest clone batches and how far along they are, and its open tasks. Photo, Health check, Timeline, Lineage, and Archive sit underneath, and <strong>Edit</strong> is at the bottom; the less-used tools (IPM log, harvest, trichomes, training, dry-back, breeding, QR tag, compare, plant report, identify an issue) are under <strong>More tools</strong>. On phones the detail slides up from the bottom of the screen.</p>
+    <p>When you start an action from the detail (Water, Feed, Cut clones, Edit, Timeline, and so on), the detail opens again once you save or cancel, showing the updated facts, for example <em>Watered just now</em>. Closing the detail itself, or archiving the plant, doesn&rsquo;t bring it back.</p>
     <p>On phones the Plants tab lists each plant as a compact row: photo, nickname, strain, stage, and when it was last watered or fed, with a health warning first if something&rsquo;s wrong. Each row has a <strong>Water</strong> button; tap anywhere else on the row to open the plant&rsquo;s detail.</p>
     <span class="detail-label">Adding a Plant</span>
     <p>Tap <strong>+ Add plant</strong> and fill in the form. You can pick a strain from your Strain Library (which auto-fills strain, type, and breeder) or enter details manually. Fields include: strain name, strain type (indica/sativa/hybrid), breeder, genetics, source (seed/clone/tissue culture), date acquired, environment, growth stage, health status, photo, and notes.</p>
@@ -919,7 +920,7 @@ kbd {
     <p>The top of the tab shows batches, total clones, rooting rate, and how many cuttings are actively rooting. Each batch card shows a color-coded progress bar (green = rooted, red = failed, gray = pending).</p>
     <p>The rooting rate counts only cuttings that have finished: rooted &divide; (rooted + failed). Cuttings still rooting aren&rsquo;t counted as failures, so a new batch shows a dash until results come in. The same rate appears on each mother&rsquo;s card and detail, in Analytics, and in reports.</p>
     <span class="detail-label">Keep One as a Mother</span>
-    <p>On a batch with rooted cuttings, <strong>Keep one as a mother</strong> opens the plant form already filled in: the same strain, source set to Clone, this mother as the parent (so it shows up in Lineage), vegetative stage, and the same environment. Give it a nickname and save; the batch then shows how many plants it has given you.</p>
+    <p>On a batch with rooted cuttings, <strong>Keep one as a mother</strong> opens the plant form already filled in: the same strain, source set to Clone, this mother as the parent (so it shows up in Lineage), vegetative stage, and the parent&rsquo;s tent (if the parent has moved to flower, the tent where most of your mothers live). The cursor starts in Nickname: give it one and save; the batch then shows how many plants it has given you.</p>
     <span class="detail-label">Clone QR Tags</span>
     <p>Tap the <strong>&#127991; Tag</strong> button on any clone card to generate a printable QR label. Clone tags include the mother plant reference, strain with generation label, cutting date, rooted/failed/total counts, rooting rate, and rooting status. Print all clone tags at once from the gear menu via <strong>Clone Tags</strong>. The QR payload uses the TRM-C format and can be decoded with the QR Lookup tool.</p>
   </div>
@@ -945,7 +946,7 @@ kbd {
     <span class="detail-label">One-Time vs Recurring</span>
     <p>One-time tasks disappear after completion. Recurring tasks automatically re-schedule at your chosen interval (e.g., every 3 days). Completing a recurring task advances the due date to the next interval.</p>
     <span class="detail-label">Task Sections</span>
-    <p>Tasks are organized into sections: <strong>Overdue</strong> (red), <strong>Due Today</strong> (gold), <strong>Upcoming</strong> (default), and <strong>Recently Completed</strong> (faded). Tap the circular checkbox to complete a task.</p>
+    <p>Tasks are organized into sections: <strong>Overdue</strong> (red), <strong>Due Today</strong> (gold), <strong>Upcoming</strong> (default), and <strong>Recently Completed</strong> (faded). Tap the circular checkbox to complete a task. The toast that follows has an <strong>Undo</strong>, which puts the task and its due date back if you ticked the wrong one.</p>
     <span class="detail-label">Filters</span>
     <p>Filter by plant or by task type to focus on what matters.</p>
   </div>
@@ -1624,7 +1625,7 @@ kbd {
 
     <span class="detail-label">Screen Reader Support</span>
     <p>Icon-only buttons (gear, weather, moon, cloud-sync, theme-toggle, modal-close, backup-nudge) all carry <code>aria-label</code> attributes describing their purpose. The toast container has <code>role=&quot;status&quot;</code> with <code>aria-live=&quot;polite&quot;</code> so success and error messages get announced. The settings menu has <code>aria-haspopup</code> and <code>aria-expanded</code> that update as it opens and closes. Top-level landmarks use semantic <code>&lt;header role=&quot;banner&quot;&gt;</code>, <code>&lt;nav role=&quot;navigation&quot;&gt;</code>, and <code>&lt;main role=&quot;main&quot;&gt;</code>.</p>
-    <p>Task checkboxes on Today and the Tasks tab can be reached with <kbd>Tab</kbd> and ticked with <kbd>Space</kbd>, and each is named after its task. Every form field is linked to its label, so screen readers announce what each one is. In the light theme the accent colors are deepened to meet WCAG AA contrast, and interface labels are at least 12px.</p>
+    <p>Task checkboxes on Today and the Tasks tab can be reached with <kbd>Tab</kbd> and ticked with <kbd>Space</kbd>, and each is named after its task. Every form field is linked to its label, so screen readers announce what each one is. When a required field is empty, the message appears right under that field, the field is marked invalid for screen readers, and focus moves to it; the message clears as you type. In the light theme the accent colors are deepened to meet WCAG AA contrast, and interface labels are at least 12px.</p>
 
     <span class="detail-label">Modals &amp; Dialogs</span>
     <p>All modal dialogs in the app (forms, confirms, calculators, the photo lightbox, command palette, About, Changelog viewer) carry <code>role=&quot;dialog&quot;</code>, <code>aria-modal=&quot;true&quot;</code>, and <code>aria-labelledby</code> pointing at the modal title so screen readers announce them correctly. A <strong>focus trap</strong> keeps <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> cycling inside the open modal so keyboard users can&rsquo;t accidentally tab out into background content. On open, focus moves to the first form field (or the first action button if there are no fields); on close, focus is <strong>restored to whatever element opened the modal</strong>, so keyboard users continue right where they left off instead of being dumped at the top of the page.</p>

@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.28.0",
+  "softwareVersion": "2.28.1",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -372,7 +372,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .qa-section.open .qa-section-items{display:flex}
 
 /* ── Demo Banner ── */
-.demo-banner{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md) var(--space-lg);margin-bottom:var(--space-lg);background:linear-gradient(135deg,rgba(240,180,41,.10),rgba(74,158,82,.05));border:1px solid rgba(240,180,41,.30);border-left:3px solid var(--gold);border-radius:var(--radius);color:var(--text-primary);flex-wrap:wrap}
+.demo-banner{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md) var(--space-lg);margin-bottom:var(--space-lg);background:linear-gradient(135deg,rgba(240,180,41,.10),rgba(74,158,82,.05));border:1px solid rgba(240,180,41,.30);border-radius:var(--radius);color:var(--text-primary);flex-wrap:wrap}
 .demo-banner-icon{font-size:1.5rem;flex-shrink:0}
 .demo-banner-text{flex:1;min-width:240px;font-size:.85rem;line-height:1.45}
 .demo-banner-text strong{color:var(--text-primary);font-weight:700}
@@ -381,7 +381,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .demo-banner-actions .btn{padding:.45rem .9rem;font-size:.75rem;min-height:0}
 
 /* ── Tip Banner ── */
-.tip-banner{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md) var(--space-lg);margin-bottom:var(--space-xl);background:var(--bg-card);border:1px solid var(--border-subtle);border-left:3px solid var(--cyan);border-radius:var(--radius);font-size:.82rem;color:var(--text-secondary);line-height:1.5}
+.tip-banner{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md) var(--space-lg);margin-bottom:var(--space-xl);background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius);font-size:.82rem;color:var(--text-secondary);line-height:1.5}
 .tip-banner .tip-icon{font-size:1.3rem;flex-shrink:0}
 .tip-banner .tip-text{flex:1;transition:opacity .3s var(--ease)}
 .tip-banner .tip-text.fading{opacity:0}
@@ -988,7 +988,6 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .arc-note{margin-top:var(--space-lg);padding:var(--space-sm) var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);font-size:.8rem;color:var(--text-secondary)}
 .arc-link{background:none;border:0;padding:.25rem 0;color:var(--cyan);font-size:.8rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .arc-link:hover{color:var(--text-primary)}
-[data-theme="light"] .arc-link{color:#00756f}
 
 /* ── Polish: inline feed CTA on alerts ── */
 .pol-feed-alert{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-md);border-left:3px solid var(--orange);font-size:.85rem;background:var(--bg-card);border-radius:var(--radius);transition:border-left-color .2s ease}
@@ -1430,7 +1429,6 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .dash-kpi.warn b{color:var(--orange)}
 .dash-kpi small{font-size:.75rem;color:var(--text-secondary);white-space:nowrap}
 .dash-kpi b small{font-size:.62em;font-weight:600;margin-left:1px}
-[data-theme="light"] .dash-kpi.warn b{color:#b45309}
 .dash-cond{margin-bottom:var(--space-xl)}
 .hero-banner.slim{margin-bottom:var(--space-lg)}
 .hero-banner.slim:not(.expanded) img{height:120px;object-position:center 30%}
@@ -1457,7 +1455,6 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .qw-env-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);min-height:36px}
 .qw-env-name{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary)}
 .qw-all{border:0;background:none;padding:.4rem 0;color:var(--cyan);font-size:.8rem;font-weight:600;cursor:pointer}
-[data-theme="light"] .qw-all{color:#00756f}
 .qw-row{display:flex;align-items:center;gap:var(--space-md);min-height:52px;padding:var(--space-xs) var(--space-sm);border-bottom:1px solid var(--border-subtle);cursor:pointer}
 .qw-row:last-child{border-bottom:0}
 .qw-row:has(.qw-cb:checked){background:rgba(0,200,192,.07)}
@@ -1479,7 +1476,6 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .pn-strain{font-size:.8rem;color:var(--text-secondary);margin-top:2px}
 .pc-sub,.pc-quick{display:none}
 .pc-warn{color:var(--orange);text-transform:capitalize}
-[data-theme="light"] .pc-warn{color:#b45309}
 .pd-tools{margin-top:var(--space-md)}
 .pd-id{flex:1;min-width:0}
 .pd-strain{font-size:.92rem;font-weight:600;color:var(--text-primary);overflow-wrap:anywhere}
@@ -1492,11 +1488,9 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .pd-facts dt{font-size:.8rem;color:var(--text-secondary)}
 .pd-facts dd{margin:0;font-size:.85rem;font-weight:600;color:var(--text-primary);text-align:right;font-variant-numeric:tabular-nums}
 .pd-warn{color:var(--orange)}
-[data-theme="light"] .pd-warn{color:#b45309}
 .pd-sec{margin-bottom:var(--space-lg)}
 .pd-sec-head{display:flex;align-items:center;justify-content:space-between;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:var(--space-xs)}
 .pd-link{border:0;background:none;padding:.4rem 0;color:var(--cyan);font-size:.8rem;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer}
-[data-theme="light"] .pd-link{color:#00756f}
 .pd-row{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);width:100%;min-height:44px;padding:var(--space-xs) 0;border:0;border-bottom:1px solid var(--border-subtle);background:none;color:var(--text-primary);font-size:.85rem;text-align:left;cursor:pointer}
 .pd-row-static{cursor:default}
 .pd-row>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1505,14 +1499,11 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .pd-more{display:flex;flex-wrap:wrap;gap:var(--space-xs)}
 .cl-clock{font-size:.78rem;color:var(--text-secondary);margin:2px 0 var(--space-xs);font-variant-numeric:tabular-nums}
 .cl-clock.late{color:var(--orange)}
-[data-theme="light"] .cl-clock.late{color:#b45309}
 .cl-kept{font-size:.75rem;color:var(--leaf);margin-bottom:var(--space-xs)}
-[data-theme="light"] .cl-kept{color:#2d6e35}
 .clone-card .clone-actions{flex-wrap:wrap}
 .cl-steps{display:inline-flex;gap:var(--space-md);margin-left:auto}
 .cl-ok{color:var(--leaf)}
 .cl-bad{color:#e05c3a}
-[data-theme="light"] .cl-ok{color:#2d6e35}
 [data-theme="light"] .cl-bad{color:#b8391c}
 
 /* ── What's New: notes for every version since the last visit (.wn-*) ── */
@@ -1544,7 +1535,6 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .mnav-act{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:var(--space-sm) var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--bg-card);color:var(--text-primary);font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;transition:border-color var(--duration) var(--ease)}
 .mnav-act small{font-size:.75rem;font-weight:400;color:var(--text-secondary)}
 .mnav-act:hover,.mnav-act:active{border-color:var(--cyan)}
-[data-theme="light"] .mnav-row.active{color:#00756f}
 @keyframes mnavUp{from{transform:translateY(32px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes mnavFade{from{opacity:0}to{opacity:1}}
 @media(max-width:640px){
@@ -1556,7 +1546,6 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
   .mnav-btn svg{width:22px;height:22px}
   .mnav-btn.active{color:var(--cyan)}
   .mnav-btn.active::before{content:'';position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:0 0 2px 2px;background:currentColor}
-  [data-theme="light"] .mnav-btn.active{color:#00756f}
   .mnav-badge{position:absolute;top:5px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#b8391c;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
   .mnav-dot{position:absolute;top:9px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#b8391c;box-shadow:0 0 0 2px var(--bg-secondary)}
   .mnav-badge[hidden],.mnav-dot[hidden]{display:none}
@@ -1581,6 +1570,13 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
   /* The demo banner's action row kept its one-line width and pushed the page
      wider than the phone (the whole app rendered zoomed out). Let it wrap. */
   .demo-banner-actions{flex:1 1 100%;min-width:0}
+  /* F22: the base .analytics-grid rule (minmax(460px,1fr)) sits later in the
+     sheet than the old phone override, so phones kept a 460px column and the
+     whole app scrolled sideways. Cap it at the screen here; a card with a
+     wide table scrolls that table instead. */
+  .analytics-grid{grid-template-columns:minmax(0,1fr)}
+  .analytics-grid>*{min-width:0}
+  .analytics-grid .chart-card{overflow-x:auto}
   /* F2: header keeps logo, title, backup, theme, settings; the rest is in
      More › App. The title truncates rather than sliding under the icons. */
   .header{padding:0 var(--space-md)}
@@ -1871,7 +1867,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.28.0';
+const APP_VERSION = '2.28.1';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -1976,7 +1972,7 @@ const U = {
   },
   pn(m){
     if(!m) return '';
-    if(m.nickname) return m.strainName+' \u2014 '+m.nickname;
+    if(m.nickname) return m.strainName+' \u00b7 '+m.nickname;
     if(m.plantNumber) return m.strainName+' #'+m.plantNumber;
     return m.strainName;
   },
@@ -2757,7 +2753,11 @@ const TabBadges={
     this._set('care',careCount,careCount>5?'bg-warn':'');
     this._set('plants',plantsCount,'');
     this._set('insights',insightsCount,'bg-warn');
-    if(window.MobileNav) window.MobileNav.syncBadges(careCount,plantsCount,insightsCount);
+    /* Today lists due tasks, plants due for feeding and IPM re-treatments;
+       its badge counts the same things so "5 to do" and the badge agree. */
+    let todayCount=careCount;
+    try{todayCount+=Dashboard._feedAlerts().length+Dashboard._ipmReapplyAlerts().length}catch(e){}
+    if(window.MobileNav) window.MobileNav.syncBadges(careCount,plantsCount,insightsCount,todayCount);
   },
   _set(group,n,extraClass){
     const el=document.getElementById('tabBadge-'+group);
@@ -2907,6 +2907,10 @@ const Modal={
     if(!document.getElementById('modalOverlay').classList.contains('open')){
       this._prevFocus=document.activeElement;
       if(window.BackNav) BackNav.layerOpened('modal');
+    }else if(window.Plants&&Plants._sheetId){
+      /* Something opened from a plant's sheet (Water, Feed, Edit...). When
+         it closes, bring the sheet back with fresh facts. */
+      Plants._returnTo=Plants._sheetId;Plants._sheetId=null;
     }
     document.getElementById('modalOverlay').classList.remove('mnav-sheet');
     document.body.classList.add('pm-modal-open');
@@ -2927,6 +2931,21 @@ const Modal={
   /* Most forms were written without for/id pairs, so screen readers heard
      nameless fields. Tie each .form-label to its control; a label over
      several controls names the group instead. */
+  /* Inline form error: the message sits under the field, the field gets
+     aria-invalid + aria-describedby, and both clear as soon as it changes.
+     Replaces toast-only validation that showed one error at a time over the
+     Save button. Pass focus=false for every error after the first. */
+  fieldError(id,msg,focus){
+    const f=document.getElementById(id);if(!f){Toast.show(msg,'error');return}
+    const g=f.closest('.form-group')||f.parentElement;
+    let e=document.getElementById('err_'+id);
+    if(!e){e=document.createElement('div');e.className='fd-err';e.id='err_'+id;e.setAttribute('role','alert');g.appendChild(e)}
+    e.textContent=msg;e.hidden=false;
+    f.setAttribute('aria-invalid','true');f.setAttribute('aria-describedby',e.id);
+    const clear=()=>{e.hidden=true;f.removeAttribute('aria-invalid');f.removeEventListener('input',clear);f.removeEventListener('change',clear)};
+    f.addEventListener('input',clear);f.addEventListener('change',clear);
+    if(focus!==false){f.focus();try{f.scrollIntoView({block:'center',behavior:'instant'})}catch(err){}}
+  },
   _fid:0,
   _linkLabels(root){
     root.querySelectorAll('label.form-label:not([for])').forEach(l=>{
@@ -2947,6 +2966,10 @@ const Modal={
     document.getElementById('modalOverlay').classList.remove('open');
     document.body.classList.remove('pm-modal-open');
     if(wasOpen&&window.BackNav) BackNav.layerClosed('modal');
+    if(wasOpen&&window.Plants){
+      const r=Plants._returnTo;Plants._returnTo=null;Plants._sheetId=null;
+      if(r) setTimeout(()=>{if(!document.getElementById('modalOverlay').classList.contains('open')) Plants.openDetail(r)},0);
+    }
     /* Return focus to whatever opened us, so keyboard users don't get dumped at <body>. */
     const prev=this._prevFocus;this._prevFocus=null;
     if(prev&&typeof prev.focus==='function'&&document.contains(prev)){
@@ -3312,13 +3335,13 @@ const MobileNav={
       if(on&&key!=='more') b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
   },
-  syncBadges(care,ipm,env){
-    care=care||0;ipm=ipm||0;env=env||0;
+  syncBadges(care,ipm,env,today){
+    care=care||0;ipm=ipm||0;env=env||0;today=today==null?care:today;
     this._counts={care:care,ipm:ipm,env:env};
     const b=document.getElementById('mnavBadge-today');
-    if(b){b.hidden=!care;b.textContent=care>99?'99+':String(care)}
+    if(b){b.hidden=!today;b.textContent=today>99?'99+':String(today)}
     const tb=document.querySelector('#mobileNav [data-mnav="dashboard"]');
-    if(tb) tb.setAttribute('aria-label',care?'Today, '+care+' task'+(care>1?'s':'')+' due or overdue':'Today');
+    if(tb) tb.setAttribute('aria-label',today?'Today, '+today+' to do':'Today');
     const d=document.getElementById('mnavDot-more');
     if(d) d.hidden=!(ipm+env);
     const parts=[];
@@ -4030,6 +4053,7 @@ const Plants={
     h+='</div></details></div>';
     Modal.open(U.esc(title),h,'<button class="btn btn-ghost" onclick="Modal.close()">Close</button><button class="btn btn-outline" onclick="Plants.openEditModal(\''+id+'\')">Edit</button>');
     document.getElementById('modalOverlay').classList.add('mnav-sheet');
+    Plants._sheetId=id;
   },
   _batchesFor(id){Clones._filterMother=id;Clones._filterStatus='all';MobileNav.go('clones')},
   showArchived(){this._filter='archived';this._selectMode=false;this._selected=[];if(Router._current!=='plants') Router.switchTo('plants');else this.render()},
@@ -4172,7 +4196,7 @@ const Plants={
   },
   _readForm(){
     const name=document.getElementById('f_strainName').value.trim();
-    if(!name){Toast.show('Strain name is required.','error');return null}
+    if(!name){Modal.fieldError('f_strainName','Enter a strain name.');return null}
     return{
       strainName:name,
       nickname:document.getElementById('f_nickname').value.trim(),
@@ -4251,6 +4275,9 @@ const Plants={
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="savePlant">Save</button>'
     );
     StrainAC.attach('f_strainName');
+    /* Keeping a cutting: strain and lineage are filled in, so the one thing
+       to type is its nickname. */
+    if(pf) setTimeout(()=>{const n=document.getElementById('f_nickname');if(n) n.focus()},150);
     document.getElementById('savePlant').addEventListener('click',()=>{
       const data=Plants._readForm();if(!data) return;
       const id=U.id('m');
@@ -4300,13 +4327,14 @@ const Plants={
      ['retired','Retired / cloned out','Mother retired after taking cuttings'],
      ['died','Died','Lost to pests, disease, or environment'],
      ['culled','Culled','Removed on purpose (male, runt, etc.)']].forEach(r=>{
-      h+='<button class="btn btn-outline" style="justify-content:flex-start;text-align:left" onclick="Plants._doArchive(\''+r[0]+'\')"><strong>'+r[1]+'</strong><span style="font-size:.72rem;color:var(--text-tertiary);margin-left:.5rem">'+r[2]+'</span></button>';
+      h+='<button class="btn btn-outline" style="flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal" onclick="Plants._doArchive(\''+r[0]+'\')"><strong>'+r[1]+'</strong><span style="font-size:.75rem;font-weight:400;color:var(--text-secondary)">'+r[2]+'</span></button>';
     });
     h+='</div>';
     h+='<p style="font-size:.75rem;color:var(--text-tertiary);margin-top:var(--space-md)">History is kept and you can restore '+(one?'it':'them')+' from Plants &rsaquo; Archived.'+(tasks?' '+tasks+' open task'+(tasks>1?'s':'')+' will pause until then.':'')+'</p>';
     Modal.open(ids.length>1?'Archive '+ids.length+' plants':'Archive plant',h,'<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button>');
   },
   _doArchive(reason){
+    Plants._returnTo=null; /* the archived plant's sheet shouldn't reopen */
     const ids=(this._archiveIds||[]).filter(id=>Store.getById('mothers',id));this._archiveIds=null;
     Modal.close();if(!ids.length) return;
     const batch=ids.length>1,at=Date.now(),prev={};
@@ -4426,7 +4454,7 @@ const Environments={
   },
   _readForm(){
     const name=document.getElementById('f_envName').value.trim();
-    if(!name){Toast.show('Environment name is required.','error');return null}
+    if(!name){Modal.fieldError('f_envName','Enter a name for this tent or room.');return null}
     const pf=function(id){const v=document.getElementById(id).value.trim();return v?parseFloat(v):null};
     return{
       name:name,
@@ -4620,8 +4648,11 @@ const Clones={
   _readForm(){
     const mid=document.getElementById('f_motherId').value;
     const count=parseInt(document.getElementById('f_countTaken').value)||0;
-    if(!mid){Toast.show('Select a mother plant.','error');return null}
-    if(count<1){Toast.show('Count must be at least 1.','error');return null}
+    /* Show every problem at once; focus the first. */
+    let bad=0;
+    if(!mid){Modal.fieldError('f_motherId','Choose the mother you cut from.',!bad++)}
+    if(count<1){Modal.fieldError('f_countTaken','Enter how many cuttings you took (1 or more).',!bad++)}
+    if(bad) return null;
     const sEl=document.getElementById('f_successCount'),fEl=document.getElementById('f_failureCount'),stEl=document.getElementById('f_rootingStatus');
     const success=sEl?Math.min(parseInt(sEl.value)||0,count):0;
     const failure=fEl?Math.min(parseInt(fEl.value)||0,count-success):0;
@@ -4700,7 +4731,9 @@ const Clones={
     Plants.openAddModal({
       strainName:p?p.strainName:'',strainId:p?(p.strainId||''):'',strainType:p?p.strainType:'hybrid',breeder:p?(p.breeder||''):'',
       source:'clone',parentMotherId:p&&!p.archived?p.id:'',dateAcquired:U.today(),growthStage:'vegetative',healthStatus:'healthy',
-      environmentId:p?(p.environmentId||''):'',
+      /* The parent's tent if it's a mother tent (veg/mature); otherwise the
+         tent most of your mothers live in, never the flower room by default. */
+      environmentId:(()=>{if(p&&Plants._canCut(p)&&p.environmentId) return p.environmentId;const c={};Store.mothersArray().filter(x=>Plants._canCut(x)&&x.environmentId).forEach(x=>{c[x.environmentId]=(c[x.environmentId]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''})(),
       notes:'Kept from a clone batch cut '+U.formatDate(c.cloneDate)+(p?' from '+U.pnShort(p):'')+'.'
     },id);
   }
@@ -4822,7 +4855,7 @@ const Tasks={
   },
   _readForm(){
     const desc=document.getElementById('f_taskDesc').value.trim();
-    if(!desc){Toast.show('Description is required.','error');return null}
+    if(!desc){Modal.fieldError('f_taskDesc','Describe the task, for example "Water moms".');return null}
     return{
       motherId:document.getElementById('f_taskMother').value,
       taskType:document.getElementById('f_taskType').value,
@@ -4875,6 +4908,7 @@ const Tasks={
     if(el){el.classList.add('sliding-out');setTimeout(()=>_finish(),350)}
     else _finish();
     function _finish(){
+      const prev={enabled:t.enabled,nextDueDate:t.nextDueDate,lastCompletedAt:t.lastCompletedAt};
       const tcId=U.id('tc');
       Store.set('taskCompletions',tcId,{id:tcId,taskId:taskId,motherId:t.motherId,completedAt:Date.now(),notes:''});
       if(t.scheduleType==='recurring'){
@@ -4889,7 +4923,16 @@ const Tasks={
       Store.addActivity('task_completed','Completed: '+t.description,taskId);
       /* Haptic "tick" on mobile so finishing a task feels physical. */
       try{if(navigator.vibrate) navigator.vibrate(15);}catch(err){}
-      Toast.show('Task completed!');
+      /* A slipped thumb shouldn't cost a task: Undo restores its due date and
+         removes the completion record. */
+      Toast.show('Task completed','success',{undo:()=>{
+        const cur=Store.getById('tasks',taskId);if(!cur) return;
+        cur.enabled=prev.enabled;cur.nextDueDate=prev.nextDueDate;
+        if(prev.lastCompletedAt==null) delete cur.lastCompletedAt; else cur.lastCompletedAt=prev.lastCompletedAt;
+        Store.remove('taskCompletions',tcId);
+        Store.set('tasks',taskId,cur);
+        Toast.show('Task restored','info');
+      }});
     }
   }
 };
@@ -7268,7 +7311,7 @@ const Strains={
 
   _readForm(){
     const name=document.getElementById('f_strainName').value.trim();
-    if(!name){Toast.show('Strain name is required','error');return null}
+    if(!name){Modal.fieldError('f_strainName','Enter a strain name.');return null}
     return{
       name:name,
       type:document.getElementById('f_strainType').value,
@@ -9069,6 +9112,13 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.28.1':[
+      '<b>Undo a ticked task</b>: completing a task now shows an Undo, so a mis-tap on Today doesn\'t push the next due date out',
+      '<b>Back to the plant</b>: after Water, Feed, Cut clones, or Edit from a plant\'s sheet, the sheet opens again with the updated facts',
+      '<b>Errors where you\'re looking</b>: a missing field in the plant, clone, task, tent, or strain form is flagged right under that field instead of in a toast',
+      '<b>Today badge matches Today</b>: the phone badge counts plants due for feeding and IPM re-treatments too, so it agrees with the list',
+      '<b>Smaller fixes</b>: Analytics fits on phones, Keep one as a mother picks a mother tent and starts on Nickname, and plant names read "Strain · Nickname"',
+    ],
     '2.28.0':[
       '<b>Back works like an app</b>: on Android, the back gesture now closes the open sheet or dialog, then steps back through the tabs you visited, instead of leaving the app',
       '<b>Room on phones</b>: the header keeps just backup, theme, and settings (Weather, Moon phase, and Cloud sync moved to More), and plants show as compact rows with a Water button. Tap a row for everything else',

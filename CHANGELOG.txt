@@ -3,6 +3,59 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.28.1 — 2026-12-19
+--------------------
+FIX: Ticking a task couldn't be undone
+
+  Completing a task pushed its next due date out with no way back, so a
+  mis-tap on Today cost you the reminder. The toast now has an Undo that
+  restores the task and its due date and removes the completion.
+
+POLISH: Back to the plant after an action
+
+  Water, Feed, Cut clones, Edit, Timeline, and the other actions on a
+  plant's sheet used to close the sheet for good. After you save or
+  cancel, the sheet opens again with the updated facts ("Watered just
+  now"). Closing the sheet itself, or archiving the plant, doesn't bring
+  it back.
+
+POLISH: Form errors under the field
+
+  The plant, clone, task, environment, and strain forms reported a missing
+  field in a toast that covered Save, one problem at a time. Each problem
+  now shows under its own field in plain words, the field is marked
+  invalid for screen readers, focus moves to the first one, and the
+  message clears as you type.
+
+FIX: Today badge didn't match the Today list
+
+  The phone Today badge counted tasks only, while the list also shows
+  plants due for feeding and IPM re-treatments. Both count the same things
+  now.
+
+FIX: Analytics widened the app on phones
+
+  A later desktop rule overrode the phone layout, so Analytics kept a
+  460px column and the whole app scrolled sideways on a 375px screen. The
+  charts now fit, and the one wide table scrolls inside its own card.
+
+POLISH: Keep one as a mother
+
+  The new plant goes in the parent's tent when the parent is a mother (veg
+  or mature). If the parent has moved to flower, it goes in the tent where
+  most of your mothers live. The cursor starts in Nickname.
+
+POLISH: Smaller things
+
+  Plant names read "Maui Wowie · Pele" instead of using a dash. Archive
+  reason descriptions wrap inside their buttons on narrow screens. The
+  demo and tips banners lost their colored side stripes.
+
+DOCS: Help guide
+
+  Phone navigation, plant detail, Keep one as a mother, Tasks, and
+  accessibility sections updated.
+
 v2.28.0 — 2026-12-19
 --------------------
 FEATURE: Back button and gesture
