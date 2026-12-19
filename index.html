@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.26.1",
+  "softwareVersion": "2.27.0",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -347,6 +347,9 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .btn-outline{background:transparent;border:1px solid var(--cyan);color:var(--cyan)}
 .btn-outline:hover{background:rgba(0,200,192,.08)}
+/* Cyan text on the light surface is 1.7:1; the light theme uses the deep teal
+   (about 4.9:1) for outline buttons, matching its links. */
+[data-theme="light"] .btn-outline{color:#00756f;border-color:#00756f}
 .btn-ghost{background:transparent;border:1px solid var(--border-subtle);color:var(--text-secondary)}
 .btn-ghost:hover{border-color:var(--text-secondary);color:var(--text-primary)}
 .btn-danger{background:rgba(224,92,58,.1);border:1px solid rgba(224,92,58,.25);color:#e05c3a}
@@ -1457,6 +1460,59 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .qw-last{font-size:.78rem;color:var(--text-secondary)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
+/* ── Plant detail sheet + clone loop (.pd-*, .cl-*) ── */
+.pd-open{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pd-open:hover{color:var(--cyan)}
+.pd-head{display:flex;align-items:center;gap:var(--space-md);margin-bottom:var(--space-md)}
+.pd-photo{width:56px;height:56px;border-radius:var(--radius);object-fit:cover;flex-shrink:0}
+.pd-ph{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,hsl(var(--pn-h,170) 38% 34%),hsl(calc(var(--pn-h,170) + 40) 42% 24%));color:#fff;font-size:1.4rem;font-weight:800}
+.plant-card .plant-photo.pn-noimg{background:linear-gradient(135deg,hsl(var(--pn-h,170) 38% 34%),hsl(calc(var(--pn-h,170) + 40) 42% 24%))}
+.plant-card .plant-photo[onclick]{cursor:pointer}
+.pn-initial{font-size:4.5rem;font-weight:800;line-height:1;color:rgba(255,255,255,.92);letter-spacing:-.02em}
+.pn-strain{font-size:.8rem;color:var(--text-secondary);margin-top:2px}
+.pd-id{flex:1;min-width:0}
+.pd-strain{font-size:.92rem;font-weight:600;color:var(--text-primary);overflow-wrap:anywhere}
+.pd-meta{font-size:.8rem;color:var(--text-secondary)}
+.pd-health{flex-shrink:0;padding:.2rem .6rem;border-radius:999px;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.pd-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-sm);margin-bottom:var(--space-lg)}
+.pd-actions .btn{justify-content:center;min-height:52px;font-size:.88rem}
+.pd-facts{display:grid;grid-template-columns:1fr;gap:0;margin:0 0 var(--space-lg)}
+.pd-facts>div{display:flex;justify-content:space-between;gap:var(--space-md);padding:var(--space-sm) 0;border-bottom:1px solid var(--border-subtle)}
+.pd-facts dt{font-size:.8rem;color:var(--text-secondary)}
+.pd-facts dd{margin:0;font-size:.85rem;font-weight:600;color:var(--text-primary);text-align:right;font-variant-numeric:tabular-nums}
+.pd-warn{color:var(--orange)}
+[data-theme="light"] .pd-warn{color:#b45309}
+.pd-sec{margin-bottom:var(--space-lg)}
+.pd-sec-head{display:flex;align-items:center;justify-content:space-between;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:var(--space-xs)}
+.pd-link{border:0;background:none;padding:.4rem 0;color:var(--cyan);font-size:.8rem;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer}
+[data-theme="light"] .pd-link{color:#00756f}
+.pd-row{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);width:100%;min-height:44px;padding:var(--space-xs) 0;border:0;border-bottom:1px solid var(--border-subtle);background:none;color:var(--text-primary);font-size:.85rem;text-align:left;cursor:pointer}
+.pd-row-static{cursor:default}
+.pd-row>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-row-r{flex-shrink:0;font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.pd-none{font-size:.85rem;color:var(--text-secondary);padding:var(--space-xs) 0}
+.pd-more{display:flex;flex-wrap:wrap;gap:var(--space-xs)}
+.cl-clock{font-size:.78rem;color:var(--text-secondary);margin:2px 0 var(--space-xs);font-variant-numeric:tabular-nums}
+.cl-clock.late{color:var(--orange)}
+[data-theme="light"] .cl-clock.late{color:#b45309}
+.cl-kept{font-size:.75rem;color:var(--leaf);margin-bottom:var(--space-xs)}
+[data-theme="light"] .cl-kept{color:#2d6e35}
+.clone-card .clone-actions{flex-wrap:wrap}
+.cl-steps{display:inline-flex;gap:var(--space-md);margin-left:auto}
+.cl-ok{color:var(--leaf)}
+.cl-bad{color:#e05c3a}
+[data-theme="light"] .cl-ok{color:#2d6e35}
+[data-theme="light"] .cl-bad{color:#b8391c}
+
+/* ── What's New: notes for every version since the last visit (.wn-*) ── */
+.wn-lead{font-size:.85rem;color:var(--text-secondary);margin-bottom:var(--space-md)}
+.wn-ver{font-size:.85rem;color:var(--text-secondary);margin-bottom:var(--space-sm)}
+.wn-ver-multi{font-weight:700;color:var(--text-primary);margin-top:var(--space-lg)}
+.wn-ver-multi:first-of-type{margin-top:0}
+.wn-list{padding-left:var(--space-lg);margin:0;line-height:1.8}
+.wn-list li{font-size:.85rem;margin-bottom:var(--space-xs)}
+.wn-more{font-size:.8rem;color:var(--text-secondary);margin-top:var(--space-md)}
+
 /* ── Phone navigation: bottom bar + Log/More sheets (.mnav-*) ── */
 .mnav{display:none}
 .mnav-grp{margin-bottom:var(--space-lg)}
@@ -1763,7 +1819,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.26.1';
+const APP_VERSION = '2.27.0';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -2036,12 +2092,13 @@ const Store = {
   harvestsArray(){return Object.values(this._data.harvests).sort((a,b)=>(b.harvestDate||'').localeCompare(a.harvestDate||''))},
   harvestsForMother(mid){return this.harvestsArray().filter(h=>h.motherId===mid)},
   totalYield(){return this.harvestsArray().reduce((s,h)=>s+(parseFloat(h.dryWeight)||0),0)},
+  /* Rooting rate counts only cuttings that have resolved: rooted ÷ (rooted
+     + failed). Cuttings still rooting are pending, not failures, so a fresh
+     batch no longer reads 0%. null = nothing resolved yet. */
   cloneSuccessRate(mid){
-    const batches=this.clonesForMother(mid);
-    if(!batches.length) return null;
-    const taken=batches.reduce((s,b)=>s+b.countTaken,0);
-    const success=batches.reduce((s,b)=>s+b.successCount,0);
-    return taken?Math.round(success/taken*100):0;
+    let s=0,f=0;
+    this.clonesForMother(mid).forEach(c=>{const n=Clones._n(c);s+=n.s;f+=n.f});
+    return s+f?Math.round(s/(s+f)*100):null;
   },
   strainsArray(){return Object.values(this._data.strains).filter(s=>!s.archived).sort((a,b)=>a.name.localeCompare(b.name))},
   strainById(id){return(this._data.strains||{})[id]},
@@ -3050,7 +3107,7 @@ const CommandPalette={
     }
     const words=ql.split(/\s+/).filter(Boolean);
     const scored=[];
-    this._commands.forEach(cmd=>{
+    this._commands.concat(this._plantCmds()).forEach(cmd=>{
       const nameLower=cmd.name.toLowerCase();
       const kwLower=(cmd.keywords||'').toLowerCase();
       const sectLower=(cmd.section||'').toLowerCase();
@@ -3071,6 +3128,19 @@ const CommandPalette={
     scored.sort((a,b)=>b.score-a.score);
     this._results=scored.map(x=>x.cmd);
     this._selected=0;
+  },
+  /* Plants are searchable by nickname, strain, #number, breeder and tent;
+     picking one opens its detail sheet. Built per search so it's never stale. */
+  _plantCmds(){
+    const leaf='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12"/><path d="M12 12C9 12 6 9 7 4c4 0 5 4 5 8z"/><path d="M12 12c3 0 6-3 5-8-4 0-5 4-5 8z"/></svg>';
+    try{
+      return Store.mothersArray().map(m=>{
+        const env=m.environmentId?Store.getById('environments',m.environmentId):null;
+        return{name:m.nickname?m.nickname+' \u00b7 '+m.strainName:U.pnShort(m),section:'Plant',icon:leaf,
+          keywords:[m.strainName,m.nickname,m.plantNumber?'#'+m.plantNumber:'',m.breeder,env?env.name:'','plant mother'].filter(Boolean).join(' '),
+          run:()=>Plants.openDetail(m.id)};
+      });
+    }catch(e){return []}
   },
   move(dir){
     if(!this._results.length) return;
@@ -3628,14 +3698,18 @@ const Plants={
         const isSel=this._selected.includes(m.id);
         h+='<div class="card plant-card'+(this._selectMode?' in-select':'')+(m.growthStage?' stage-'+m.growthStage:'')+'">';
         if(this._selectMode) h+='<input type="checkbox" class="select-check"'+(isSel?' checked':'')+' onchange="Plants._toggleOne(\''+m.id+'\')">';
-        h+='<div class="plant-photo">';
+        /* No photo: the plant's initial on its own hue, so two plants of the
+           same strain don't share one identical leaf placeholder. */
+        h+='<div class="plant-photo'+(m.photo?'':' pn-noimg')+'"'+(m.photo?'':' style="--pn-h:'+Plants._hue(m)+'"')+(this._selectMode?'':' onclick="Plants.openDetail(\''+m.id+'\')"')+'>';
         if(m.photo) h+='<img src="'+U.esc(m.photo)+'" alt="'+U.esc(U.pn(m))+'" loading="lazy" decoding="async">';
-        else h+='&#127807;';
+        else h+='<span class="pn-initial" aria-hidden="true">'+U.esc(Plants._initial(m))+'</span>';
         if(m.healthStatus) h+='<span class="health-badge badge-'+m.healthStatus+'">'+m.healthStatus+'</span>';
         h+='</div>';
         h+='<div class="plant-info">';
-        h+='<div class="plant-name">'+U.esc(m.strainName)+'</div>';
-        if(m.nickname) h+='<div class="pnn-nickname">'+U.esc(m.nickname)+'</div>';
+        /* A nickname is how you tell your plants apart, so it leads; the
+           strain moves underneath. Numbered plants keep strain + #n. */
+        h+='<button type="button" class="plant-name pd-open" onclick="Plants.openDetail(\''+m.id+'\')" aria-label="Open '+U.esc(U.pn(m))+'">'+U.esc(m.nickname||m.strainName)+'</button>';
+        if(m.nickname) h+='<div class="pn-strain">'+U.esc(m.strainName)+(m.plantNumber?' #'+m.plantNumber:'')+'</div>';
         else if(m.plantNumber) h+='<div class="pnn-nickname">#'+m.plantNumber+'</div>';
         h+=HealthCheck.dotsHtml(m.id);
         h+='<div class="plant-meta">';
@@ -3656,8 +3730,12 @@ const Plants={
         h+='</div>';
         h+='<div class="plant-actions pol-actions">';
         // Primary actions (5)
+        /* Cut clones is the action a mother exists for, so it sits up front
+           whenever the plant is in a stage you'd take cuttings from. */
+        const canCut=Plants._canCut(m);
         h+='<button class="btn btn-feed btn-sm" onclick="Feeding.openAddModal(\''+m.id+'\')">+ Feed</button>';
-        h+='<button class="btn btn-ghost btn-sm" onclick="Plants.openEditModal(\''+m.id+'\')">Edit</button>';
+        if(canCut) h+='<button class="btn btn-outline btn-sm" onclick="Clones.openAddModal(\''+m.id+'\')">Cut clones</button>';
+        else h+='<button class="btn btn-ghost btn-sm" onclick="Plants.openEditModal(\''+m.id+'\')">Edit</button>';
         h+='<button class="btn btn-ghost btn-sm" onclick="Journal.openAddModal(\''+m.id+'\')">+ Photo</button>';
         h+='<button class="btn btn-ghost btn-sm" onclick="Tasks.openAddModal(\''+m.id+'\')">+ Task</button>';
         h+='<button class="btn btn-ghost btn-sm" onclick="HealthCheck.openForMother(\''+m.id+'\')">&#10084; Health</button>';
@@ -3665,7 +3743,8 @@ const Plants={
         h+='<div class="pol-more" onclick="event.stopPropagation();_polToggleMore(this)">';
         h+='<button class="pol-more-btn" type="button">More</button>';
         h+='<div class="pol-more-menu" onclick="event.stopPropagation()">';
-        h+='<button onclick="Clones.openAddModal(\''+m.id+'\')">&#9986; + Clone</button>';
+        if(canCut) h+='<button onclick="Plants.openEditModal(\''+m.id+'\')">Edit</button>';
+        else h+='<button onclick="Clones.openAddModal(\''+m.id+'\')">&#9986; + Clone</button>';
         h+='<button onclick="IPM.openAddModal(\''+m.id+'\')">&#128737; + IPM Log</button>';
         h+='<button onclick="PestID.open()">&#128270; Identify Issue</button>';
         h+='<button onclick="Harvest.openAddModal(\''+m.id+'\')">&#127806; + Harvest</button>';
@@ -3710,6 +3789,63 @@ const Plants={
     h+='</div>';
     return h;
   },
+  _canCut(m){return !m.growthStage||['vegetative','mature'].includes(m.growthStage)},
+  _hue(m){let h=0;const k=String(m.id||m.strainName||'');for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;return h%360},
+  _initial(m){const t=String(m.nickname||m.strainName||'?').trim();return (Array.from(t)[0]||'?').toUpperCase()},
+  /* Plant detail: one place for a mother's facts and daily actions. Bottom
+     sheet on phones (shared Modal), dialog on desktop. */
+  openDetail(id){
+    const m=Store.getById('mothers',id);if(!m) return;
+    const ago=ts=>U.relTime(ts).toLowerCase();
+    const env=m.environmentId?Store.getById('environments',m.environmentId):null;
+    const stage=m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'';
+    const title=m.nickname||(m.strainName+(m.plantNumber?' #'+m.plantNumber:''));
+    const feed=Store.feedingsForMother(id)[0];
+    const batches=Store.clonesForMother(id).slice().sort((a,b)=>String(b.cloneDate||'').localeCompare(String(a.cloneDate||'')));
+    let s=0,f=0,p=0;batches.forEach(c=>{const n=Clones._n(c);s+=n.s;f+=n.f;if(Clones._active(c)) p+=n.p});
+    const rate=Store.cloneSuccessRate(id);
+    const tasks=Store.activeTasksArray().filter(t=>t.motherId===id);
+    const ipm=Store.ipmForMother(id).filter(l=>!l.resolved).length;
+    const canCut=Plants._canCut(m);
+    let h='<div class="pd">';
+    h+='<div class="pd-head">';
+    h+=m.photo?'<img class="pd-photo" src="'+U.esc(m.photo)+'" alt="">':'<div class="pd-photo pd-ph" style="--pn-h:'+Plants._hue(m)+'" aria-hidden="true">'+U.esc(Plants._initial(m))+'</div>';
+    h+='<div class="pd-id"><div class="pd-strain">'+U.esc(m.nickname?m.strainName:(m.strainType||''))+(m.nickname&&m.strainType?' &middot; '+U.esc(m.strainType):'')+'</div>';
+    h+='<div class="pd-meta">'+[stage,env?U.esc(env.name):'',m.dateAcquired?U.age(m.dateAcquired)+' old':''].filter(Boolean).join(' &middot; ')+'</div></div>';
+    if(m.healthStatus) h+='<span class="health-badge badge-'+m.healthStatus+' pd-health">'+U.esc(m.healthStatus)+'</span>';
+    h+='</div>';
+    h+='<div class="pd-actions">';
+    h+='<button type="button" class="btn btn-primary" onclick="Feeding.openQuickWater(\''+id+'\')">Water</button>';
+    h+='<button type="button" class="btn btn-outline" onclick="Feeding.openAddModal(\''+id+'\')">Feed</button>';
+    h+='<button type="button" class="btn btn-outline" onclick="Clones.openAddModal(\''+id+'\')"'+(canCut?'':' title="This plant is '+U.esc(stage.toLowerCase())+'"')+'>Cut clones</button>';
+    h+='</div>';
+    h+='<dl class="pd-facts">';
+    h+='<div><dt>Last water or feed</dt><dd>'+(feed?(feed.nutrientName==='Water Only'?'Watered ':'Fed ')+ago(feed.timestamp):'Nothing logged yet')+'</dd></div>';
+    const last=batches[0],lastClock=last&&last.cloneDate&&/^\d{4}-\d{2}-\d{2}$/.test(last.cloneDate)?-U.daysUntil(last.cloneDate):null;
+    h+='<div><dt>Last cut</dt><dd>'+(last?(lastClock===null?'':(lastClock<=0?'Today':lastClock+'d ago')+' &middot; ')+Clones._n(last).t+' cuttings':'Never')+'</dd></div>';
+    h+='<div><dt>Rooting rate</dt><dd>'+(rate!==null?rate+'% &middot; '+s+' rooted, '+f+' failed':'No results yet')+(p?' &middot; '+p+' rooting':'')+'</dd></div>';
+    if(ipm) h+='<div><dt>IPM</dt><dd class="pd-warn">'+ipm+' open issue'+(ipm>1?'s':'')+'</dd></div>';
+    h+='</dl>';
+    if(batches.length){
+      h+='<div class="pd-sec"><div class="pd-sec-head"><span>Clone batches</span><button type="button" class="pd-link" onclick="Plants._batchesFor(\''+id+'\')">All '+batches.length+'</button></div>';
+      batches.slice(0,3).forEach(c=>{
+        const n=Clones._n(c),ck=Clones._active(c)?Clones._clock(c):null;
+        const right=ck?ck.txt:(n.s+n.f?n.s+' of '+n.t+' rooted':U.esc(c.rootingStatus||''));
+        h+='<button type="button" class="pd-row" onclick="Clones.openEditModal(\''+c.id+'\')"><span>'+U.formatDate(c.cloneDate)+' &middot; '+n.t+' cuttings</span><span class="pd-row-r'+(ck&&ck.late?' pd-warn':'')+'">'+right+'</span></button>';
+      });
+      h+='</div>';
+    }
+    h+='<div class="pd-sec"><div class="pd-sec-head"><span>Open tasks</span><button type="button" class="pd-link" onclick="Tasks.openAddModal(\''+id+'\')">+ Task</button></div>';
+    if(tasks.length) tasks.slice(0,4).forEach(t=>{const d=U.daysUntil(t.nextDueDate);h+='<div class="pd-row pd-row-static"><span>'+U.esc(t.description)+'</span><span class="pd-row-r'+(d<0?' pd-warn':'')+'">'+U.dueLabel(t.nextDueDate)+'</span></div>'});
+    else h+='<div class="pd-none">No open tasks.</div>';
+    h+='</div>';
+    h+='<div class="pd-more">';
+    [['+ Photo','Journal.openAddModal'],['Health check','HealthCheck.openForMother'],['Timeline','PlantTimeline.openForPlant'],['Lineage','Lineage.openForPlant'],['Archive','Plants.handleDelete']].forEach(b=>{h+='<button type="button" class="btn btn-ghost btn-sm" onclick="'+b[1]+'(\''+id+'\')">'+b[0]+'</button>'});
+    h+='</div></div>';
+    Modal.open(U.esc(title),h,'<button class="btn btn-ghost" onclick="Modal.close()">Close</button><button class="btn btn-outline" onclick="Plants.openEditModal(\''+id+'\')">Edit</button>');
+    document.getElementById('modalOverlay').classList.add('mnav-sheet');
+  },
+  _batchesFor(id){Clones._filterMother=id;Clones._filterStatus='all';MobileNav.go('clones')},
   showArchived(){this._filter='archived';this._selectMode=false;this._selected=[];if(Router._current!=='plants') Router.switchTo('plants');else this.render()},
   _taskCount(ids){return Store.tasksArray().filter(t=>t.enabled&&ids.includes(t.motherId)).length},
   restore(id){
@@ -3778,6 +3914,8 @@ const Plants={
     this._selected=[];this._selectMode=false;Modal.close();
   },
   _batchArchive(){if(this._selected.length) this._archivePicker(this._selected.slice(),true)},
+  /* Flowering start/end default to today (local date) when the stage changes. */
+  _onStage(v){const td=U.today(),fs=document.getElementById('f_flowerStart'),fe=document.getElementById('f_flowerEnd');if(!fs) return;if(v==='flowering'){if(!fs.value) fs.value=td}else if(fs.value&&fe&&!fe.value) fe.value=td},
   _onSourceChange(val){const g=document.getElementById('parentMotherGroup');if(g) g.style.display=val==='clone'?'block':'none'},
   _buildForm(m){
     m=m||{};
@@ -3809,7 +3947,7 @@ const Plants={
     h+='<div class="form-group"><label class="form-label">Health Status</label><select class="form-select" id="f_healthStatus">';
     ['thriving','healthy','stressed','sick','quarantine'].forEach(s=>{h+='<option value="'+s+'"'+(m.healthStatus===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'});
     h+='</select></div>';
-    h+='<div class="form-group"><label class="form-label">Growth Stage</label><select class="form-select" id="f_growthStage" onchange="var td=new Date().toISOString().split(\'T\')[0];if(this.value===\'flowering\'){var fs=document.getElementById(\'f_flowerStart\');if(!fs.value) fs.value=td}else{var fs=document.getElementById(\'f_flowerStart\');if(fs.value){var fe=document.getElementById(\'f_flowerEnd\');if(!fe.value) fe.value=td}}">';
+    h+='<div class="form-group"><label class="form-label">Growth Stage</label><select class="form-select" id="f_growthStage" onchange="Plants._onStage(this.value)">';
     ['seedling','vegetative','flowering','mature','declining'].forEach(s=>{h+='<option value="'+s+'"'+(m.growthStage===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'});
     h+='</select></div>';
     h+='</div>';
@@ -3919,9 +4057,11 @@ const Plants={
     document.getElementById('strainPickerGrid').innerHTML=h;
   },
 
-  openAddModal(){
+  openAddModal(prefill,fromBatch){
     Plants._photoData='';
-    Modal.open('Add Mother Plant',Plants._buildForm(),
+    /* prefill comes from "Keep one as a mother"; ignore stray event args. */
+    const pf=prefill&&typeof prefill==='object'&&!(prefill instanceof Event)?prefill:null;
+    Modal.open(pf?'Keep as a Mother':'Add Mother Plant',Plants._buildForm(pf||undefined),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="savePlant">Save</button>'
     );
     StrainAC.attach('f_strainName');
@@ -3934,6 +4074,7 @@ const Plants={
       data.plantNumber=sameStrain.length+1;
       if(sameStrain.length===1&&!sameStrain[0].plantNumber){sameStrain[0].plantNumber=1;Store.set('mothers',sameStrain[0].id,sameStrain[0])}
       Store.set('mothers',id,data);
+      if(fromBatch){const b=Store.getById('clones',fromBatch);if(b){b.keptMotherIds=(b.keptMotherIds||[]).concat(id);Store.set('clones',fromBatch,b)}}
       Store.addActivity('plant_added','Added mother: '+U.pn(data),id);
       GardenStats.incrementCount();
       Modal.close();Toast.show('Mother plant added!');
@@ -4163,6 +4304,15 @@ const Clones={
   /* Safe counts for one batch. Older demo data and some imports wrote
      failCount instead of failureCount, and any field can be missing. */
   _n(c){const t=Math.max(0,+c.countTaken||0),s=Math.max(0,+c.successCount||0),f=Math.max(0,+(c.failureCount!=null?c.failureCount:c.failCount)||0);return{t:t,s:s,f:f,p:Math.max(0,t-s-f)}},
+  /* Typical days to root by medium; drives "Day 9 · usually 10–14d". */
+  _window:{aerocloner:[7,12],rockwool:[10,14],rapid_rooter:[10,14],soil:[14,21],water:[14,21]},
+  _active(c){return ['cutting','callusing','rooting'].includes(c.rootingStatus)},
+  _clock(c){
+    if(!c.cloneDate||!/^\d{4}-\d{2}-\d{2}$/.test(c.cloneDate)) return null;
+    const day=Math.max(0,-U.daysUntil(c.cloneDate)),w=this._window[c.rootingMedium]||[10,14];
+    return{day:day,late:day>w[1],txt:(day?'Day '+day:'Cut today')+' \u00b7 usually '+w[0]+'\u2013'+w[1]+'d'};
+  },
+  _rate(n){const r=n.s+n.f;return r?Math.round(n.s/r*100)+'%':'\u2014'},
   render(){
     const mothers=Store.mothersArray();
     let batches=Store.clonesArray();
@@ -4172,7 +4322,9 @@ const Clones={
     const totalBatches=batches.length;
     const totalClones=batches.reduce((s,b)=>s+Clones._n(b).t,0);
     const totalSuccess=batches.reduce((s,b)=>s+Clones._n(b).s,0);
-    const avgRate=totalClones?Math.round(totalSuccess/totalClones*100):0;
+    const totalFailed=batches.reduce((s,b)=>s+Clones._n(b).f,0);
+    /* Same rule as the per-plant rate: pending cuttings aren't failures. */
+    const avgRate=totalSuccess+totalFailed?Math.round(totalSuccess/(totalSuccess+totalFailed)*100)+'%':'\u2014';
     const activeRooting=batches.filter(c=>['cutting','callusing','rooting'].includes(c.rootingStatus)).reduce((s,b)=>s+Clones._n(b).p,0);
 
     let h='<div class="toolbar">';
@@ -4191,7 +4343,7 @@ const Clones={
     h+='<div class="stats-grid" style="margin-bottom:var(--space-xl)">';
     h+='<div class="card stat-card"><div class="stat-value">'+totalBatches+'</div><div class="stat-label">Batches</div></div>';
     h+='<div class="card stat-card gold"><div class="stat-value">'+totalClones+'</div><div class="stat-label">Total Clones</div></div>';
-    h+='<div class="card stat-card green"><div class="stat-value">'+avgRate+'%</div><div class="stat-label">Avg Success</div></div>';
+    h+='<div class="card stat-card green"><div class="stat-value">'+avgRate+'</div><div class="stat-label">Rooting Rate</div></div>';
     h+='<div class="card stat-card orange"><div class="stat-value">'+activeRooting+'</div><div class="stat-label">Active Rooting</div></div>';
     h+='</div>';
 
@@ -4216,7 +4368,8 @@ const Clones={
   _card(c){
     const m=Store.getById('mothers',c.motherId);
     const n=Clones._n(c),pending=n.p;
-    const rate=n.t?Math.round(n.s/n.t*100):0;
+    const rate=Clones._rate(n);
+    const clock=Clones._active(c)?Clones._clock(c):null;
     const sPct=n.t?Math.min(100,n.s/n.t*100):0;
     const fPct=n.t?Math.min(100-sPct,n.f/n.t*100):0;
     const pPct=Math.max(0,100-sPct-fPct);
@@ -4226,20 +4379,24 @@ const Clones={
     h+='<div class="clone-main">';
     h+='<div class="clone-title">'+(m?U.esc(U.pn(m)):'Unknown Mother')+'</div>';
     h+='<div class="clone-subtitle">'+U.formatDate(c.cloneDate)+(medium?' &middot; '+U.esc(medium):'')+' &middot; <span class="badge-'+statusColor(status)+'" style="padding:.1rem .4rem;border-radius:3px;font-size:.6rem;font-weight:700">'+U.esc(status)+'</span></div>';
+    if(clock) h+='<div class="cl-clock'+(clock.late?' late':'')+'">'+clock.txt+(clock.late?' \u00b7 past the usual window':'')+'</div>';
+    const kept=(c.keptMotherIds||[]).filter(k=>Store.getById('mothers',k)).length;
+    if(kept) h+='<div class="cl-kept">Kept '+kept+' as '+(kept>1?'mothers':'a mother')+'</div>';
     h+='<div class="progress-bar"><div class="seg-success" style="width:'+sPct+'%"></div><div class="seg-fail" style="width:'+fPct+'%"></div><div class="seg-pending" style="width:'+pPct+'%"></div></div>';
     h+='</div>';
     h+='<div class="clone-counts">';
-    h+='<div class="clone-count success"><div class="count-val">'+n.s+'</div><div class="count-label">Success</div></div>';
+    h+='<div class="clone-count success"><div class="count-val">'+n.s+'</div><div class="count-label">Rooted</div></div>';
     h+='<div class="clone-count fail"><div class="count-val">'+n.f+'</div><div class="count-label">Failed</div></div>';
     h+='<div class="clone-count pending"><div class="count-val">'+pending+'</div><div class="count-label">Pending</div></div>';
-    h+='<div class="clone-count"><div class="count-val">'+rate+'%</div><div class="count-label">Rate</div></div>';
+    h+='<div class="clone-count" title="Rooted out of cuttings that have finished (rooted or failed)"><div class="count-val">'+rate+'</div><div class="count-label">Rate</div></div>';
     h+='</div>';
     h+='<div class="clone-actions">';
     h+='<button class="btn btn-ghost btn-sm" onclick="Clones.openEditModal(\''+c.id+'\')">Edit</button>';
     h+='<button class="btn btn-ghost btn-sm" onclick="QRTag.openCloneTag(\''+c.id+'\')">&#127991; Tag</button>';
+    if(n.s>0) h+='<button class="btn btn-ghost btn-sm" onclick="Clones.keepAsMother(\''+c.id+'\')">Keep one as a mother</button>';
     if(pending>0){
-      h+='<button class="btn btn-ghost btn-sm" style="color:var(--leaf)" onclick="Clones.quickUpdate(\''+c.id+'\',\'success\')">+1 &#10003;</button>';
-      h+='<button class="btn btn-ghost btn-sm" style="color:#e05c3a" onclick="Clones.quickUpdate(\''+c.id+'\',\'fail\')">+1 &#10007;</button>';
+      h+='<span class="cl-steps"><button class="btn btn-outline btn-sm cl-ok" onclick="Clones.quickUpdate(\''+c.id+'\',\'success\')">+1 rooted</button>';
+      h+='<button class="btn btn-outline btn-sm cl-bad" onclick="Clones.quickUpdate(\''+c.id+'\',\'fail\')">+1 failed</button></span>';
     }
     h+='</div></div></div>';
     return h;
@@ -4259,14 +4416,18 @@ const Clones={
     [['rockwool','Rockwool'],['rapid_rooter','Rapid Rooter'],['aerocloner','Aerocloner'],['soil','Soil'],['water','Water']].forEach(([v,l])=>{
       h+='<option value="'+v+'"'+(c.rootingMedium===v?' selected':'')+'>'+l+'</option>'});
     h+='</select></div>';
-    h+='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">Success Count</label><input class="form-input" id="f_successCount" type="number" min="0" value="'+(c.successCount||0)+'"></div>';
-    h+='<div class="form-group"><label class="form-label">Failure Count</label><input class="form-input" id="f_failureCount" type="number" min="0" value="'+(c.failureCount||0)+'"></div>';
-    h+='</div>';
-    h+='<div class="form-group"><label class="form-label">Rooting Status</label><select class="form-select" id="f_rootingStatus">';
-    ['cutting','callusing','rooting','rooted','transplanted','failed'].forEach(s=>{
-      h+='<option value="'+s+'"'+(c.rootingStatus===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'});
-    h+='</select></div>';
+    /* At cut time you only know what you took. Rooted / failed counts and
+       status belong to later visits, so they appear when editing a batch. */
+    if(c.id){
+      h+='<div class="form-row fd-pair">';
+      h+='<div class="form-group"><label class="form-label">Rooted</label><input class="form-input" id="f_successCount" type="number" min="0" inputmode="numeric" value="'+(c.successCount||0)+'"></div>';
+      h+='<div class="form-group"><label class="form-label">Failed</label><input class="form-input" id="f_failureCount" type="number" min="0" inputmode="numeric" value="'+(c.failureCount||0)+'"></div>';
+      h+='</div>';
+      h+='<div class="form-group"><label class="form-label">Rooting Status</label><select class="form-select" id="f_rootingStatus">';
+      ['cutting','callusing','rooting','rooted','transplanted','failed'].forEach(s=>{
+        h+='<option value="'+s+'"'+(c.rootingStatus===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>'});
+      h+='</select></div>';
+    }
     h+='<div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="f_cloneNotes">'+U.esc(c.notes||'')+'</textarea></div>';
     return h;
   },
@@ -4275,13 +4436,14 @@ const Clones={
     const count=parseInt(document.getElementById('f_countTaken').value)||0;
     if(!mid){Toast.show('Select a mother plant.','error');return null}
     if(count<1){Toast.show('Count must be at least 1.','error');return null}
-    const success=Math.min(parseInt(document.getElementById('f_successCount').value)||0,count);
-    const failure=Math.min(parseInt(document.getElementById('f_failureCount').value)||0,count-success);
+    const sEl=document.getElementById('f_successCount'),fEl=document.getElementById('f_failureCount'),stEl=document.getElementById('f_rootingStatus');
+    const success=sEl?Math.min(parseInt(sEl.value)||0,count):0;
+    const failure=fEl?Math.min(parseInt(fEl.value)||0,count-success):0;
     return{
-      motherId:mid,cloneDate:document.getElementById('f_cloneDate').value,
+      motherId:mid,cloneDate:document.getElementById('f_cloneDate').value||U.today(),
       countTaken:count,rootingMedium:document.getElementById('f_rootingMedium').value,
       successCount:success,failureCount:failure,
-      rootingStatus:document.getElementById('f_rootingStatus').value,
+      rootingStatus:stEl?stEl.value:'cutting',
       notes:document.getElementById('f_cloneNotes').value.trim()
     };
   },
@@ -4295,8 +4457,11 @@ const Clones={
       Store.set('clones',id,data);
       const m=Store.getById('mothers',data.motherId);
       Store.addActivity('clone_added','Took '+data.countTaken+' clones from '+(m?U.pn(m):'unknown'),id);
-      Modal.close();Toast.show('Clone batch logged!');
-      Router.switchTo('clones');
+      Modal.close();
+      /* Stay where the cut was logged from; offer a jump to the batch. */
+      const msg='Logged '+data.countTaken+' cutting'+(data.countTaken>1?'s':'')+(m?' from '+U.pn(m):'');
+      if(Router._current==='clones') Toast.show(msg);
+      else Toast.show(msg,'success',{actionLabel:'View',undo:()=>{Clones._filterMother='all';Clones._filterStatus='all';MobileNav.go('clones')}});
     });
   },
   openEditModal(id){
@@ -4306,7 +4471,10 @@ const Clones={
     );
     document.getElementById('saveClone').addEventListener('click',()=>{
       const data=Clones._readForm();if(!data) return;
-      const updated=Object.assign({},c,data);
+      const updated=Object.assign({},c,data);delete updated.failCount;
+      /* Counts now account for every cutting and the status wasn't changed
+         by hand: move the batch on, as the +1 buttons do. */
+      if(Clones._n(updated).p===0&&Clones._active(updated)&&updated.rootingStatus===c.rootingStatus) updated.rootingStatus=updated.successCount?'rooted':'failed';
       Store.set('clones',id,updated);
       Store.addActivity('clone_updated','Updated clone batch',id);
       Modal.close();Toast.show('Clone batch updated!');
@@ -4323,10 +4491,32 @@ const Clones={
   quickUpdate(id,type){
     const c=Store.getById('clones',id);if(!c) return;
     const n=Clones._n(c);
-    if(n.p<=0) return;
+    if(n.p<=0){Toast.show('Every cutting in this batch is already counted','info');return}
+    const prev={s:n.s,f:n.f,st:c.rootingStatus};
     c.countTaken=n.t;c.successCount=n.s+(type==='success'?1:0);c.failureCount=n.f+(type==='success'?0:1);delete c.failCount;
+    const left=n.p-1;
+    /* Last pending cutting counted: the batch is done, so it moves on by itself. */
+    if(!left&&Clones._active(c)) c.rootingStatus=c.successCount?'rooted':'failed';
+    else if(type==='success'&&['cutting','callusing'].includes(c.rootingStatus)) c.rootingStatus='rooting';
     Store.set('clones',id,c);
-    Toast.show(type==='success'?'+1 Success':'+1 Failed',type==='success'?'success':'error');
+    const msg=!left?(c.successCount?'Batch done: '+c.successCount+' of '+n.t+' rooted':'Batch done: none rooted'):(type==='success'?'+1 rooted':'+1 failed')+', '+left+' still rooting';
+    Toast.show(msg,type==='success'?'success':'info',{undo:()=>{
+      const cur=Store.getById('clones',id);if(!cur) return;
+      cur.successCount=prev.s;cur.failureCount=prev.f;cur.rootingStatus=prev.st;
+      Store.set('clones',id,cur);
+    }});
+  },
+  /* Pot up a rooted cutting as a new mother: Add Mother opens prefilled with
+     the parent's strain and lineage, and the batch remembers the plant. */
+  keepAsMother(id){
+    const c=Store.getById('clones',id);if(!c) return;
+    const p=Store.getById('mothers',c.motherId);
+    Plants.openAddModal({
+      strainName:p?p.strainName:'',strainId:p?(p.strainId||''):'',strainType:p?p.strainType:'hybrid',breeder:p?(p.breeder||''):'',
+      source:'clone',parentMotherId:p&&!p.archived?p.id:'',dateAcquired:U.today(),growthStage:'vegetative',healthStatus:'healthy',
+      environmentId:p?(p.environmentId||''):'',
+      notes:'Kept from a clone batch cut '+U.formatDate(c.cloneDate)+(p?' from '+U.pnShort(p):'')+'.'
+    },id);
   }
 };
 window.Clones=Clones;
@@ -8693,6 +8883,13 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.27.0':[
+      '<b>Every plant has a home</b>: tap a plant\'s name or photo to open its detail, with big <b>Water</b>, <b>Feed</b>, and <b>Cut clones</b> buttons, when it was last watered and cut, its rooting rate, its newest clone batches, and its open tasks',
+      '<b>Cut clones, up front</b>: mothers in veg get a <b>Cut clones</b> button right on the card, and the batch form only asks what you know when you cut: how many, when, and in what',
+      '<b>Honest rooting numbers</b>: cuttings that are still rooting no longer count as failures, so a new batch reads a dash instead of 0%. Rooting batches show <b>Day 9 \u00b7 usually 10\u201314d</b> for their medium, and counting the last cutting marks the batch done',
+      '<b>Keep one as a mother</b>: on a batch with rooted cuttings, one tap opens Add Mother with the strain, parent, and tent already filled in, so the family tree stays connected',
+      '<b>Find a plant fast</b>: nicknames are now the card title, plants without a photo get their own colored initial, and Ctrl+K finds plants by name',
+    ],
     '2.26.1':[
       '<b>Water a whole tent in two taps</b>: Quick Water is now a checklist of your plants grouped by tent, each showing when it was last watered or fed. Tap <b>Select all</b>, then <b>Water</b>. Volume, pH, and source are optional, and your unit and source are remembered',
       '<b>Shorter feeding form</b>: Log Feeding shows the fields you use every time, adds a <b>Date</b> so you can log yesterday\'s feed, and folds pH, EC, and notes under More details. The environment follows the plant, and <b>Same as last time</b> refills your last feed in one tap',
@@ -9104,15 +9301,25 @@ const WhatsNew={
       'Dashboard shows environment count'
     ]
   },
+  /* Compare 'X.Y.Z' strings numerically (2.10.0 > 2.9.0). */
+  _cmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d) return d}return 0},
+  /* Every version with notes that's newer than the one last seen, up to the
+     running version, newest first. Several releases can land between two
+     visits; showing only the latest hid the earlier ones' news. A first
+     visit (nothing seen yet) still gets just the current notes. */
+  _since(seen){
+    const vs=Object.keys(this._notes).filter(v=>(this._notes[v]||[]).length&&this._cmp(v,APP_VERSION)<=0&&(!seen||this._cmp(v,seen)>0)).sort((a,b)=>this._cmp(b,a));
+    return seen?vs:vs.slice(0,1);
+  },
   check(){
     const seen=Store.setting('lastSeenVersion')||'';
     if(seen===APP_VERSION) return;
-    const notes=this._notes[APP_VERSION];
-    /* Don't silently bump lastSeenVersion when notes are missing — that ate
+    /* Don't silently bump lastSeenVersion when notes are missing; that ate
        a popup once when APP_VERSION shipped without a _notes entry. Just
        skip; if notes get added later, the popup will fire on the next load. */
-    if(!notes||!notes.length) return;
-    this._showModal(APP_VERSION,notes);
+    if(!(this._notes[APP_VERSION]||[]).length) return;
+    const vs=this._since(seen);
+    if(vs.length) this._showModal(vs);
   },
   /* Manual replay — opens the latest available notes regardless of seen
      state. Wired into the Command Palette as "Show What's New". */
@@ -9121,13 +9328,17 @@ const WhatsNew={
     const ver=this._notes[APP_VERSION]?APP_VERSION:(versions[0]||APP_VERSION);
     const notes=this._notes[ver]||[];
     if(!notes.length){Toast.show('No release notes available','info');return;}
-    this._showModal(ver,notes);
+    this._showModal([ver]);
   },
-  _showModal(ver,notes){
-    let h='<div style="margin-bottom:var(--space-md);font-size:.85rem;color:var(--text-secondary)">v'+ver+'</div>';
-    h+='<ul style="padding-left:var(--space-lg);margin:0;line-height:1.8">';
-    notes.forEach(n=>{h+='<li style="font-size:.85rem;margin-bottom:var(--space-xs)">'+n+'</li>'});
-    h+='</ul>';
+  _showModal(vs){
+    const MAX=3,shown=vs.slice(0,MAX),more=vs.length-shown.length;
+    let h='';
+    if(vs.length>1) h+='<p class="wn-lead">'+vs.length+' updates since you last opened the app.</p>';
+    shown.forEach(v=>{
+      h+='<div class="wn-ver'+(vs.length>1?' wn-ver-multi':'')+'">v'+v+'</div>';
+      h+='<ul class="wn-list">'+(this._notes[v]||[]).map(n=>'<li>'+n+'</li>').join('')+'</ul>';
+    });
+    if(more) h+='<p class="wn-more">Plus '+more+' earlier update'+(more>1?'s':'')+' in the full changelog.</p>';
     h+='<div style="margin-top:var(--space-md)"><button type="button" onclick="WhatsNew.dismiss();Changelog.open()" style="background:none;border:none;padding:0;font:inherit;font-size:.8rem;color:var(--cyan);cursor:pointer;text-decoration:none" onmouseover="this.style.textDecoration=\'underline\'" onmouseout="this.style.textDecoration=\'none\'">View full changelog &#8599;</button></div>';
     Modal.open("What's New",h,'<button class="btn btn-primary" onclick="WhatsNew.dismiss()">Got it!</button>');
   },
@@ -11351,7 +11562,8 @@ const QRTag={
     const strainName=m?m.strainName:'Unknown';
     const gen=m?Store.motherGeneration(m.id)+1:1;
     const pending=Math.max(0,(c.countTaken||0)-(c.successCount||0)-(c.failureCount||0));
-    const rate=c.countTaken?Math.round((c.successCount||0)/c.countTaken*100):0;
+    /* Same rule as the cards: rooted ÷ (rooted + failed); pending isn't failure. */
+    const _cn=Clones._n(c),rate=_cn.s+_cn.f?Math.round(_cn.s/(_cn.s+_cn.f)*100):0;
     const payload='TRM-C:'+c.id+'|'+strainName+'|'+this._genLabel(gen)+'|'+(c.countTaken||0)+'|'+(c.successCount||0);
     const qrSvg=QRGen.generate(payload.substring(0,70),3);
     const statusCols={cutting:'var(--text-secondary)',callusing:'var(--gold)',rooting:'var(--orange)',rooted:'var(--leaf)',transplanted:'var(--cyan)',failed:'#e05c3a'};
@@ -11494,8 +11706,8 @@ const QRTag={
       h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:var(--space-sm)">'+this._genBadge(gen)+'<span style="font-size:1.1rem;font-weight:700">'+U.esc(strain)+'</span></div>';
       h+='<div style="font-size:.8rem">Cuttings: <strong>'+U.esc(taken)+'</strong> &middot; Success: <strong style="color:var(--leaf)">'+U.esc(success)+'</strong></div>';
       if(c){
-        var rate=c.countTaken?Math.round((c.successCount||0)/c.countTaken*100):0;
-        h+='<div style="font-size:.8rem;color:var(--text-secondary)">Status: '+U.esc(c.rootingStatus||'unknown')+' &middot; '+rate+'% success rate</div>';
+        var _cn=Clones._n(c),_res=_cn.s+_cn.f;
+        h+='<div style="font-size:.8rem;color:var(--text-secondary)">Status: '+U.esc(c.rootingStatus||'unknown')+(_res?' &middot; '+Math.round(_cn.s/_res*100)+'% rooting rate':'')+'</div>';
         h+='<div style="margin-top:var(--space-sm)"><button class="btn btn-outline btn-sm" onclick="Modal.close();document.querySelector(\'[data-tab=clones]\').click()">Open Clones</button></div>';
       }else{
         h+='<div style="color:var(--orange);font-size:.8rem;margin-top:var(--space-sm)">⚠ Clone batch not found</div>';
@@ -16116,16 +16328,16 @@ const FleetView={
       var isSel=self._selected.has(m.id);
       h+='<tr class="'+(isSel?'fv-sel':'')+'" style="cursor:pointer">';
       h+='<td onclick="event.stopPropagation()"><input type="checkbox" class="fv-chk"'+(isSel?' checked':'')+' onchange="FleetView._toggleCheck(\''+m.id+'\',event)"></td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')"><strong>'+U.esc(m.strainName)+'</strong></td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')" style="color:var(--cyan);font-size:.8rem">'+(m.nickname?U.esc(m.nickname):(m.plantNumber?'#'+m.plantNumber:'\u2014'))+'</td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')">'+(m.strainType||'—')+'</td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')">'+(m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'—')+'</td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')"><span class="badge-'+m.healthStatus+'" style="font-size:.65rem;padding:1px 6px;border-radius:3px">'+m.healthStatus+'</span></td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')">'+U.age(m.dateAcquired)+'</td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')">'+(env?U.esc(env.name):'—')+'</td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')">'+self._lastFed(m.id)+'</td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')">'+self._daysSinceIpm(m.id)+'</td>';
-      h+='<td onclick="Plants.openEditModal(\''+m.id+'\')">'+self._yieldForMother(m.id)+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')"><strong>'+U.esc(m.strainName)+'</strong></td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')" style="color:var(--cyan);font-size:.8rem">'+(m.nickname?U.esc(m.nickname):(m.plantNumber?'#'+m.plantNumber:'\u2014'))+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(m.strainType||'—')+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'—')+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')"><span class="badge-'+m.healthStatus+'" style="font-size:.65rem;padding:1px 6px;border-radius:3px">'+m.healthStatus+'</span></td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+U.age(m.dateAcquired)+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(env?U.esc(env.name):'—')+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+self._lastFed(m.id)+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+self._daysSinceIpm(m.id)+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+self._yieldForMother(m.id)+'</td>';
       h+='</tr>';
     });
     h+='</tbody></table>';

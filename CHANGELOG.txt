@@ -3,6 +3,88 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.27.0 — 2026-12-18
+--------------------
+FEATURE: Plant detail
+
+  Tapping a plant used to do nothing, and tapping a Fleet table row went
+  straight to Edit, so a plant's last cut, clone batches, last water and
+  open tasks lived on four different screens. Tap a plant's name or photo
+  (or its table row) to open its detail: big Water, Feed, and Cut clones
+  buttons, when it was last watered or fed, when you last took cuttings,
+  its rooting rate, its three newest clone batches, and its open tasks.
+  Photo, Health check, Timeline, Lineage, Archive, and Edit sit below. On
+  phones it slides up from the bottom; on desktop it opens as a dialog.
+
+FEATURE: Cut clones on the card
+
+  Taking cuttings was item one of a fourteen-item More menu. Vegetative and
+  mature mothers now have a Cut clones button in the card's main row (Edit
+  moves into More for those plants). The clone batch form asks only what
+  you know at cut time: mother, date, count, medium, notes. Rooted, failed,
+  and status appear when you edit a batch. Logging a batch from anywhere
+  but the Clones tab keeps you where you were, with a View link.
+
+FIX: Rooting rate counted pending cuttings as failures
+
+  The clone rate divided rooted cuttings by everything taken, so a batch on
+  day one read 0% and every active batch dragged the average down. The rate
+  is now rooted / (rooted + failed) on plant cards, the plant detail, the
+  Clones tab, Analytics, reports, and clone QR tags. A batch with nothing
+  finished shows a dash.
+
+FEATURE: Rooting clock
+
+  Batches that are still rooting show how long they've been going and the
+  usual window for their medium: aerocloner 7-12 days, rockwool and rapid
+  rooter 10-14, soil and water 14-21. A batch past its window is flagged.
+
+POLISH: Counting roots
+
+  The check and cross buttons sat 4px apart with no undo. They are now
+  "+1 rooted" and "+1 failed", spaced apart, each with Undo. Counting the
+  last pending cutting moves the batch to Rooted (or Failed) by itself.
+
+FEATURE: Keep one as a mother
+
+  A rooted cutting couldn't become a new mother without re-entering its
+  lineage by hand. Batches with rooted cuttings now have Keep one as a
+  mother, which opens Add Mother filled in with the strain, source Clone,
+  the parent mother, vegetative stage, and the same tent. The batch shows
+  how many mothers it has given you.
+
+POLISH: Telling plants apart
+
+  A plant's nickname is now its card title, with the strain underneath.
+  Plants without a photo get their initial on a color of their own instead
+  of one shared leaf. The command palette (Ctrl+K) finds plants by
+  nickname, strain, number, breeder, or tent and opens their detail.
+
+FIX: What's New skipped releases
+
+  The popup only showed the newest version's notes, so anyone who missed a
+  release never saw what it brought. It now lists every version since you
+  last opened the app, newest first (up to three, then a pointer to the
+  full changelog).
+
+FIX: Light theme outline buttons
+
+  Outline buttons were cyan on the light background at 1.7:1 contrast. In
+  the light theme they now use the deep teal the theme uses for links.
+
+FIX: Flowering date used UTC
+
+  Changing a plant's stage in the edit form filled the flowering start or
+  end date from UTC, so in the evening it could be tomorrow. It uses your
+  local date now.
+
+DOCS: Help guide
+
+  New sections for Plant Detail, Counting Roots, Rooting Clock, Rooting
+  Rate, and Keep One as a Mother; updated card actions, clone fields, Fleet
+  rows, nicknames, and the command palette. Also fixed older drift: the
+  clone medium list (no Perlite or Aero) and archived-plant restore.
+
 v2.26.1 — 2026-12-18
 --------------------
 FEATURE: Quick Water is a checklist

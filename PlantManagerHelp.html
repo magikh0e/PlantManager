@@ -527,7 +527,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.26.1: Complete Feature Reference</div>
+  <div class="hero-byline">v2.27.0: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -799,7 +799,9 @@ kbd {
     <h2 class="phase-title">Mother <span class="gold">Plants</span></h2>
   </div>
   <div class="phase-body">
-    <p>The Plants tab is where you manage your mother plants. Each plant has a card showing its photo, health status badge, strain name, type, breeder, age, environment, growth stage, flowering dates, and clone success rate.</p>
+    <p>The Plants tab is where you manage your mother plants. Each card shows the plant&rsquo;s photo (or, without one, its initial on a color of its own), its nickname as the title with the strain underneath, a health badge, type, breeder, age, environment, growth stage, flowering dates, and clone rooting rate.</p>
+    <span class="detail-label">Plant Detail</span>
+    <p>Tap a plant&rsquo;s name or photo, or its row in Table view, to open its detail. Up top are big <strong>Water</strong>, <strong>Feed</strong>, and <strong>Cut clones</strong> buttons. Below them: when it was last watered or fed, when you last took cuttings, its rooting rate, its newest clone batches and how far along they are, and its open tasks. Photo, Health check, Timeline, Lineage, and Archive sit underneath, and <strong>Edit</strong> is at the bottom. On phones the detail slides up from the bottom of the screen.</p>
     <span class="detail-label">Adding a Plant</span>
     <p>Tap <strong>+ Add Mother</strong> and fill in the form. You can pick a strain from your Strain Library (which auto-fills strain, type, and breeder) or enter details manually. Fields include: strain name, strain type (indica/sativa/hybrid), breeder, genetics, source (seed/clone/tissue culture), date acquired, environment, growth stage, health status, photo, and notes.</p>
     <span class="detail-label">Health Status</span>
@@ -809,10 +811,10 @@ kbd {
     <p>Each plant card has a colored accent stripe across the top, color-coded by growth stage: <strong>lime/green</strong> for seedling and vegetative, <strong>gold/orange</strong> for flowering, <strong>violet</strong> for mature, <strong>muted gray</strong> for declining. Cards lift 3px and gain a subtle cyan glow on hover; the stripe brightens to full opacity. Scan a grid of plants and you can see how the lifecycle is spread across them.</p>
 
     <span class="detail-label">Plant Card Actions</span>
-    <p>Each card has action buttons along the bottom:</p>
+    <p>The main row on each card holds <strong>+ Feed</strong>, <strong>Cut clones</strong> (on vegetative and mature plants; other stages show <strong>Edit</strong> there instead), <strong>+ Photo</strong>, <strong>+ Task</strong>, and <strong>Health</strong>. Everything else is under <strong>More</strong>:</p>
     <ul>
       <li><strong>Edit</strong>, modify any field. If you change the health status, a health check is auto-logged.</li>
-      <li><strong>+ Clone</strong>, log a clone batch from this mother.</li>
+      <li><strong>Cut clones</strong>, log a clone batch from this mother (shown as <strong>+ Clone</strong> under More for plants not in a cloning stage).</li>
       <li><strong>+ Task</strong>, create a task linked to this plant.</li>
       <li><strong>+ Feed</strong>, log a feeding entry.</li>
       <li><strong>+ Photo</strong>, add a journal photo.</li>
@@ -829,10 +831,10 @@ kbd {
       <li><strong>&#128300; Trichome</strong>, log trichome readings (clear/cloudy/amber percentages) with harvest-window recommendations.</li>
       <li><strong>&#9986; Training</strong>, log training events (topping, LST, SCROG, etc.) with technique badges and notes.</li>
       <li><strong>&#129516; Breed</strong>, log pollen collection, crosses, or seed harvests for this plant.</li>
-      <li><strong>Archive</strong>, retire the plant from the active roster. You&rsquo;re asked why (Harvested, Retired, Died, or Culled); Died and Culled feed the &ldquo;money lost&rdquo; figure in Strain Comparison. A toast lets you undo for a few seconds.</li>
+      <li><strong>Archive</strong>, retire the plant from the active roster. You&rsquo;re asked why (Harvested, Retired, Died, or Culled); Died and Culled feed the &ldquo;money lost&rdquo; figure in Strain Comparison. Undo right away from the toast, or restore the plant any time from <strong>Archived</strong> in the status filter. Its tasks pause while it&rsquo;s archived and come back when you restore it.</li>
     </ul>
     <span class="detail-label">Search &amp; Filter</span>
-    <p>Use the search bar to find plants by strain name, breeder, environment, or notes. The dropdown filter narrows results by health status.</p>
+    <p>Use the search bar to find plants by strain name, breeder, environment, or notes. The dropdown filter narrows results by health status, and its <strong>Archived</strong> option lists archived plants with their reason and date, each with a <strong>Restore</strong> button.</p>
     <span class="detail-label">Health Check Dots</span>
     <p>Colored dots appear below each plant's name for recent health scores: green (4&ndash;5), gold (3), orange (2), and red (1).</p>
     <span class="detail-label">Batch Operations (Select Mode)</span>
@@ -842,7 +844,7 @@ kbd {
       <li><strong>Update Stage</strong>, change growth stage for all selected.</li>
       <li><strong>Move Environ</strong>, reassign all selected to a different environment.</li>
       <li><strong>Print Tags</strong>, generate QR tags for all selected plants.</li>
-      <li><strong>Archive Selected</strong>, archive multiple plants at once.</li>
+      <li><strong>Archive Selected</strong>, archive multiple plants at once (you pick one reason for all of them, with undo).</li>
     </ul>
   </div>
 </div>
@@ -896,19 +898,26 @@ kbd {
     <h2 class="phase-title">Clone <span class="gold">Tracking</span></h2>
   </div>
   <div class="phase-body">
-    <p>The Clones tab tracks clone batches taken from your mother plants. Each batch records how many cuttings were taken, how many rooted successfully, and how many failed.</p>
+    <p>The Clones tab tracks clone batches taken from your mother plants. You log a batch when you take the cuttings, then count them as they root or fail.</p>
     <span class="detail-label">Clone Batch Fields</span>
+    <p>When you log a batch (from <strong>Cut clones</strong> on a plant, the Log button, or <strong>+ Log Clone Batch</strong>), you only enter what you know at cut time:</p>
     <ul>
       <li><strong>Mother Plant</strong>, the source mother.</li>
-      <li><strong>Date Taken</strong>, when cuttings were made.</li>
-      <li><strong>Total Taken / Rooted / Failed</strong>, numeric counts.</li>
-      <li><strong>Rooting Status</strong>, Rooting, Rooted, Transplanted, or Failed.</li>
-      <li><strong>Medium</strong>, Rockwool, Rapid Rooter, Soil, Perlite, Aero, or Water.</li>
+      <li><strong>Clone Date</strong>, when the cuttings were taken.</li>
+      <li><strong>Count Taken</strong>, how many cuttings.</li>
+      <li><strong>Rooting Medium</strong>, Rockwool, Rapid Rooter, Aerocloner, Soil, or Water.</li>
       <li><strong>Notes</strong>, free-text observations.</li>
     </ul>
-    <span class="detail-label">Stats &amp; Progress</span>
-    <p>The top of the tab shows aggregate stats: total taken, total rooted, total failed, total batches, and overall success rate. Each batch card shows a color-coded progress bar (green = rooted, red = failed, gray = pending).</p>
-    <p>Clone success rates automatically appear on the corresponding mother plant cards on the Plants tab.</p>
+    <p>Rooted and failed counts and the <strong>Rooting Status</strong> (Cutting, Callusing, Rooting, Rooted, Transplanted, Failed) appear when you edit a batch.</p>
+    <span class="detail-label">Counting Roots</span>
+    <p>Each batch card has <strong>+1 rooted</strong> and <strong>+1 failed</strong> buttons for counting cuttings as they resolve, each with Undo. When you count the last pending cutting, the batch moves to Rooted (or Failed) on its own.</p>
+    <span class="detail-label">Rooting Clock</span>
+    <p>Batches that are still rooting show how long they&rsquo;ve been going and the usual window for their medium, for example <em>Day 9 &middot; usually 10&ndash;14d</em>. The windows are aerocloner 7&ndash;12 days, rockwool and rapid rooter 10&ndash;14, and soil or water 14&ndash;21. A batch that runs past its window is flagged.</p>
+    <span class="detail-label">Stats &amp; Rooting Rate</span>
+    <p>The top of the tab shows batches, total clones, rooting rate, and how many cuttings are actively rooting. Each batch card shows a color-coded progress bar (green = rooted, red = failed, gray = pending).</p>
+    <p>The rooting rate counts only cuttings that have finished: rooted &divide; (rooted + failed). Cuttings still rooting aren&rsquo;t counted as failures, so a new batch shows a dash until results come in. The same rate appears on each mother&rsquo;s card and detail, in Analytics, and in reports.</p>
+    <span class="detail-label">Keep One as a Mother</span>
+    <p>On a batch with rooted cuttings, <strong>Keep one as a mother</strong> opens Add Mother already filled in: the same strain, source set to Clone, this mother as the parent (so it shows up in Lineage), vegetative stage, and the same environment. Give it a nickname and save; the batch then shows how many plants it has given you.</p>
     <span class="detail-label">Clone QR Tags</span>
     <p>Tap the <strong>&#127991; Tag</strong> button on any clone card to generate a printable QR label. Clone tags include the mother plant reference, strain with generation label, cutting date, rooted/failed/total counts, success rate, and rooting status. Print all clone tags at once from the gear menu via <strong>Clone Tags</strong>. The QR payload uses the TRM-C format and can be decoded with the QR Lookup tool.</p>
   </div>
@@ -1376,7 +1385,7 @@ kbd {
     <p>Open from the gear menu (<strong>&#9879; Calibration Log</strong>). Log meter calibrations with meter type (pH, EC, or both), buffer solutions used, and notes. Set a calibration interval (default: 30 days). A badge on environment cards shows days since last calibration and turns orange/red when overdue.</p>
 
     <span class="detail-label">Fleet View / Table Mode</span>
-    <p>Toggle between Grid and Table view on the Plants tab using the <strong>&#9776; Table / &#9638; Grid</strong> button in the toolbar. Table mode shows a sortable table with 9 columns: Strain, Type, Stage, Health, Age, Environment, Last Fed, Days Since IPM, and Yield. Click any column header to sort ascending or descending. Use the filter dropdowns to narrow by stage, health status, or environment. Select multiple plants via checkboxes for bulk actions: update health, change growth stage, or move to a different environment.</p>
+    <p>Toggle between Grid and Table view on the Plants tab using the <strong>&#9776; Table / &#9638; Grid</strong> button in the toolbar. Table mode shows a sortable table with 9 columns: Strain, Type, Stage, Health, Age, Environment, Last Fed, Days Since IPM, and Yield. Click any column header to sort ascending or descending. Use the filter dropdowns to narrow by stage, health status, or environment. Select multiple plants via checkboxes for bulk actions: update health, change growth stage, or move to a different environment. Tap any row to open that plant&rsquo;s detail.</p>
 
     <span class="detail-label">Grow Room Diagram</span>
     <p>Open from the <strong>&#128208; Layout</strong> button on environment cards or the gear menu. Set grid dimensions (rows &times; columns) for your grow space. Click any cell to assign a plant from a picker, or click an occupied cell to unassign. Layouts save per environment.</p>
@@ -1525,7 +1534,7 @@ kbd {
     <p>Go to gear menu &rarr; <strong>&#128274; Export Encryption</strong> to toggle encrypted exports on or off. When enabled, Export Data will prompt for a password and encrypt your backup using <strong>AES-256-GCM</strong> with PBKDF2 key derivation (SHA-256, 600,000 iterations). The export is saved as a <code>.encrypted.json</code> file. On import, encrypted files are <strong>auto-detected</strong> by their header and a password prompt appears. Unencrypted backups are always accepted regardless of this setting. A password strength indicator helps you choose a strong password. <strong>There is no password recovery</strong>, if you forget the password, the backup cannot be restored.</p>
 
     <span class="detail-label">Plant Nicknames &amp; Auto-Numbering</span>
-    <p>When you grow multiple plants of the same strain, the app automatically assigns numbers (#1, #2, #3) to each plant so you can tell them apart in every dropdown, feeding log, task list, chart, calendar, and notification. You can also set an optional <strong>Nickname</strong> in the Add/Edit Plant form (e.g. &ldquo;Mom A&rdquo;, &ldquo;North Tent&rdquo;, &ldquo;Pheno 3&rdquo;). Nicknames override auto-numbers and display as &ldquo;Blue Dream, Yoda&rdquo; across the entire app. The FleetView table includes a sortable <strong>Label</strong> column showing each plant&rsquo;s nickname or number. Search also matches against nicknames.</p>
+    <p>When you grow multiple plants of the same strain, the app automatically assigns numbers (#1, #2, #3) to each plant so you can tell them apart in every dropdown, feeding log, task list, chart, calendar, and notification. You can also set an optional <strong>Nickname</strong> in the Add/Edit Plant form (e.g. &ldquo;Mom A&rdquo;, &ldquo;North Tent&rdquo;, &ldquo;Pheno 3&rdquo;). Nicknames override auto-numbers and display as &ldquo;Blue Dream, Yoda&rdquo; across the entire app; on plant cards and in the plant detail the nickname is the title, with the strain underneath. The FleetView table includes a sortable <strong>Label</strong> column showing each plant&rsquo;s nickname or number. Search also matches against nicknames.</p>
 
     <span class="detail-label">Hawaiian Name Suggestions</span>
     <p>Click the <strong>&#127922; dice button</strong> next to the Nickname field when adding or editing a plant to get a random Polynesian/Hawaiian name as a nickname. The app picks from 66 names drawn from Hawaiian mythology, ali&#699;i lineage, and nature (Pele, Lono, K&#257;ne, Hi&#699;iaka, Leilani, Mahina, Lehua, Pikake, and more) and avoids names already in use by your active plants. Click again for a different suggestion, or type your own custom nickname.</p>
@@ -1677,11 +1686,12 @@ kbd {
 
     <span class="detail-label">Command Palette</span>
     <p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>Cmd</kbd>+<kbd>K</kbd> on Mac), or just <kbd>/</kbd>, to open a fuzzy-search launcher covering <strong>80+ commands</strong> across navigation, quick-add forms, calculators, growing tools, diagnostics, reports, tags, and settings. Type any partial keyword (try <em>&ldquo;feed&rdquo;</em>, <em>&ldquo;vpd&rdquo;</em>, or <em>&ldquo;harvest&rdquo;</em>) to filter. Multi-word queries match across the command name, keywords, and section. <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> arrows navigate the result list, <kbd>Enter</kbd> activates the selected command, <kbd>Esc</kbd> closes the palette. The palette is also reachable via the <strong>&#128269; Search Commands</strong> entry pinned to the top of the gear menu.</p>
+    <p>It finds your plants too: type a nickname, strain, number (like <em>#2</em>), breeder, or tent and pick the plant to open its detail.</p>
     <p>Useful global utility commands that don&rsquo;t correspond to any tab:</p>
     <ul>
       <li><strong>Install App</strong>, fires the native install prompt (Android/Chrome) or the iOS Add-to-Home-Screen walkthrough</li>
       <li><strong>About Plant Manager</strong>, opens the About dialog with version, GitHub, license, and links to What&rsquo;s New / Full Changelog / Help</li>
-      <li><strong>Show What&rsquo;s New</strong>, replays the release-notes popup for the current version</li>
+      <li><strong>Show What&rsquo;s New</strong>, replays the release-notes popup for the current version. The popup that appears on its own after an update lists every version since you last opened the app, newest first.</li>
       <li><strong>View Changelog</strong>, renders the full <code>CHANGELOG.txt</code> in a styled in-app modal (version dividers, FEATURE/POLISH/FIX section labels, scrollable history back to v1.0.0)</li>
       <li><strong>Run Setup Wizard</strong>, replays the first-run wizard at any time, even after you&rsquo;ve dismissed it</li>
       <li><strong>Toggle Theme</strong>, cycles Dark &rarr; Light &rarr; Auto without leaving the keyboard</li>
