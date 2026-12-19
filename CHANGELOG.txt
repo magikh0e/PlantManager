@@ -3,6 +3,99 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.28.0 — 2026-12-19
+--------------------
+FEATURE: Back button and gesture
+
+  Nothing in the app added a browser history entry, so the Android back
+  gesture (and the browser's Back button) left the app from any screen,
+  even with a sheet open. Dialogs, sheets, the photo viewer, the command
+  palette, and tab switches now each add one. Back closes the top one
+  first, then steps back through the tabs you visited. When the app closes
+  a dialog itself (Save, Cancel, Esc), it removes that entry too, so Back
+  never lands on a dead step.
+
+POLISH: Phone header
+
+  Six icon buttons needed about 430px, so on a 375px phone the title sat on
+  top of the weather icon and at 360px the settings gear was cut off. On
+  phones the header now keeps the logo, title, backup, theme, and settings;
+  Weather, Moon phase, and Cloud sync moved to More > App.
+
+FEATURE: Compact plant rows on phones
+
+  Plant cards were 450-570px tall each on a phone. They are now 80px rows
+  (photo, nickname, strain, stage, when last watered or fed, a health
+  warning first if needed) with a Water button. Tapping the row opens the
+  plant's detail, which gains a More tools section so nothing from the old
+  card menu is lost. Desktop cards are unchanged.
+
+POLISH: Floating Add button and toasts
+
+  The floating Add button slides away while you scroll down a list and
+  comes back on the way up, so it no longer covers card buttons. While a
+  dialog is open on a phone, toasts appear at the top instead of covering
+  its Save and Cancel buttons.
+
+FIX: Watering cleared "Due for feeding"
+
+  The feed reminder counted plain waterings as feedings, so a plant last fed
+  36 days ago disappeared from the list after a watering. It now counts real
+  feedings only and shows both: "Last fed 36d ago, watered today". Plants
+  with no feedings start the clock when you got them, so a new plant isn't
+  due on day one.
+
+FIX: Harvest forecast date and countdown disagreed
+
+  The forecast showed the earliest harvest date next to the latest
+  countdown ("Dec 28, ~16d" when Dec 28 was 9 days away). It now shows the
+  window as a date range with the matching days: "Dec 29-Jan 5, 10-17d".
+  Dashboard rows use nicknames so plants of the same strain can be told
+  apart.
+
+A11Y: Task checkboxes
+
+  The Today and Tasks checkboxes were hidden from keyboards and screen
+  readers. They can now be reached with Tab and ticked with Space, show a
+  focus ring, are named after their task, and have a 44px touch target.
+
+A11Y: Form labels
+
+  Most forms were written without label-to-field links, so screen readers
+  announced unnamed fields (287 of 305 labels). Every dialog now links its
+  labels to their fields when it opens.
+
+A11Y: Light theme contrast and text size
+
+  The light theme kept the dark theme's cyan, gold, and green, which
+  measured 1.7-2.1:1 as text on cream. The light theme now has its own
+  deeper accent colors and a darker secondary gray, all at 4.5:1 or better.
+  Labels, tabs, tags, counters, and hints on the main screens are at least
+  12px (they ran 9.6-11.2px).
+
+POLISH: Plants and mothers
+
+  The app called every plant a "Mother". Buttons and titles now say "+ Add
+  plant", and the dashboard tile counts Plants with how many are mothers
+  (plants in veg or mature, the ones you take cuttings from).
+
+POLISH: One name for each idea
+
+  Taking cuttings had six names (Cut clones, + Clone, Log Clones, Clone
+  batch, Log Clone Batch). It's "Cut clones" everywhere now. The metric is
+  "Rooting rate" on cards, Analytics, reports, and QR tags. Old phrasing
+  still finds the right commands in Ctrl+K.
+
+POLISH: What's New and search
+
+  "Show What's New" lists the last three releases. The command palette
+  ignores apostrophes and the okina, so "what's new" and "hawaii" match.
+
+DOCS: Help guide
+
+  Navigation, plant detail, phone rows, feeding reminders, harvest forecast,
+  and accessibility sections updated; button names match the app.
+
 v2.27.0 — 2026-12-18
 --------------------
 FEATURE: Plant detail

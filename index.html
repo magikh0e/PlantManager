@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.27.0",
+  "softwareVersion": "2.28.0",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -142,6 +142,7 @@ button{cursor:pointer}
   --text-primary:#f0ead8;--text-secondary:rgba(240,234,216,.65);--text-tertiary:rgba(240,234,216,.5);
   --shadow-card:0 2px 12px rgba(0,0,0,.3);--shadow-hover:0 8px 24px rgba(0,0,0,.4);
   --overlay:rgba(0,0,0,.75);
+  --on-accent:#0a0c0a; /* text that sits on a cyan fill */
 }
 [data-theme="light"]{
   --bg-primary:#f5f2eb;--bg-secondary:#ece8df;--bg-card:rgba(255,255,255,.85);--bg-card-hover:rgba(255,255,255,.95);--bg-overlay:#ffffff;
@@ -150,6 +151,10 @@ button{cursor:pointer}
   --shadow-card:0 2px 12px rgba(0,0,0,.08);--shadow-hover:0 8px 24px rgba(0,0,0,.12);
   --overlay:rgba(0,0,0,.45);
 }
+/* Light-theme accents: the dark theme's cyan, gold and leaf measured 1.7–2.1:1
+   as text on cream. These deeper values clear 4.5:1 and still read as the
+   brand; text on cyan fills flips to white to stay readable on the deep teal. */
+[data-theme="light"]{--cyan:#00756f;--cyan-dim:#005f5a;--gold:#8a6100;--leaf:#2d6e35;--orange:#a34b08;--on-accent:#fff;--text-tertiary:rgba(0,0,0,.56)}
 
 /* ── Accessibility: focus rings + reduced motion ── */
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:var(--radius-sm)}
@@ -264,7 +269,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;font-size:.6rem;font-weight:700;line-height:1;border-radius:8px;background:#e05c3a;color:#fff;letter-spacing:0;text-transform:none;font-family:inherit;vertical-align:middle}
 .tab-badge[hidden]{display:none !important}
 .tab-badge.bg-warn{background:#e08c3a}
-.tab-badge.bg-info{background:var(--cyan);color:#000}
+.tab-badge.bg-info{background:var(--cyan);color:var(--on-accent)}
 .tab-group-menu{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:180px;margin-top:0;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:195;padding:4px 0}
 .tab-group.open .tab-group-menu{display:block}
 .tab-group-item{display:flex;align-items:center;gap:var(--space-sm);width:100%;padding:10px 14px;border:none;background:none;color:var(--text-secondary);font-size:.85rem;font-weight:500;text-transform:none;letter-spacing:0;cursor:pointer;transition:all var(--duration) var(--ease);text-align:left;white-space:nowrap}
@@ -281,7 +286,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .cmd-palette-search .cmd-search-icon{font-size:1rem;color:var(--text-tertiary);flex-shrink:0}
 .cmd-palette-search input{flex:1;background:transparent;border:none;outline:none;color:var(--text-primary);font-size:.95rem;font-weight:500;padding:.25rem 0}
 .cmd-palette-search input::placeholder{color:var(--text-tertiary);font-weight:400}
-.cmd-palette-search .cmd-shortcut{font-size:.65rem;color:var(--text-tertiary);padding:2px 8px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-input);flex-shrink:0}
+.cmd-palette-search .cmd-shortcut{font-size:.65rem;color:var(--text-secondary);padding:2px 8px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-input);flex-shrink:0}
 .cmd-palette-list{flex:1;overflow-y:auto;padding:6px 0;scrollbar-width:thin;scrollbar-color:var(--cyan-dim) transparent}
 .cmd-palette-item{display:flex;align-items:center;gap:var(--space-sm);padding:9px 16px;cursor:pointer;color:var(--text-secondary);font-size:.85rem;border-left:3px solid transparent;transition:background .12s var(--ease)}
 .cmd-palette-item:hover{background:rgba(0,200,192,.05)}
@@ -343,13 +348,12 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 
 /* ── Buttons ── */
 .btn{display:inline-flex;align-items:center;gap:var(--space-sm);padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-size:.8rem;font-weight:600;border:none;transition:all var(--duration) var(--ease);white-space:nowrap;min-height:44px}
-.btn-primary{background:linear-gradient(135deg,var(--cyan-dim),var(--cyan));color:#0a0c0a}
+.btn-primary{background:linear-gradient(135deg,var(--cyan-dim),var(--cyan));color:var(--on-accent)}
 .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .btn-outline{background:transparent;border:1px solid var(--cyan);color:var(--cyan)}
 .btn-outline:hover{background:rgba(0,200,192,.08)}
 /* Cyan text on the light surface is 1.7:1; the light theme uses the deep teal
    (about 4.9:1) for outline buttons, matching its links. */
-[data-theme="light"] .btn-outline{color:#00756f;border-color:#00756f}
 .btn-ghost{background:transparent;border:1px solid var(--border-subtle);color:var(--text-secondary)}
 .btn-ghost:hover{border-color:var(--text-secondary);color:var(--text-primary)}
 .btn-danger{background:rgba(224,92,58,.1);border:1px solid rgba(224,92,58,.25);color:#e05c3a}
@@ -449,10 +453,12 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .task-card{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-md) var(--space-lg);transition:all .3s var(--ease)}
 .task-card.sliding-out{opacity:0;transform:translateX(40px);max-height:0;padding-top:0;padding-bottom:0;margin:0;overflow:hidden}
 .task-check{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
-.task-check input{display:none}
+.task-check label{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer}
+.task-check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.task-check input:focus-visible+.checkmark{outline:2px solid var(--cyan);outline-offset:3px}
 .task-check .checkmark{width:24px;height:24px;border:2px solid var(--border-subtle);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all var(--duration) var(--ease);font-size:.7rem;color:transparent}
 .task-check:hover .checkmark{border-color:var(--cyan)}
-.task-check input:checked+.checkmark{background:var(--cyan);border-color:var(--cyan);color:#0a0c0a}
+.task-check input:checked+.checkmark{background:var(--cyan);border-color:var(--cyan);color:var(--on-accent)}
 .task-body{flex:1;min-width:0}
 .task-body .task-title{font-size:.85rem;font-weight:600}
 .task-body .task-sub{font-size:.72rem;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:var(--space-sm)}
@@ -935,7 +941,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .pnn-nick-row{display:flex;gap:var(--space-xs);align-items:end}
 .pnn-nick-input{flex:1}
 .pnn-suggest-btn{padding:6px 10px;font-size:.85rem;cursor:pointer;white-space:nowrap;border:1px solid var(--border-subtle);border-radius:var(--radius);background:var(--bg-input);color:var(--text-secondary);transition:all .2s}
-.pnn-suggest-btn:hover{background:var(--cyan);color:var(--bg-card);border-color:var(--cyan)}
+.pnn-suggest-btn:hover{background:var(--cyan);color:var(--on-accent);border-color:var(--cyan)}
 .pnn-nickname{font-size:.75rem;color:var(--cyan);margin-top:2px;font-weight:500}
 .pnn-number-badge{font-size:.65rem;opacity:.7;margin-left:4px;color:var(--text-tertiary)}
 
@@ -952,7 +958,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 
 /* ── Polish: action button hierarchy ── */
 .pol-actions{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center}
-.pol-actions .btn-feed{background:linear-gradient(135deg,var(--cyan-dim),var(--cyan));color:#0a0c0a;border:none}
+.pol-actions .btn-feed{background:linear-gradient(135deg,var(--cyan-dim),var(--cyan));color:var(--on-accent);border:none}
 .pol-actions .btn-feed:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .pol-more{position:relative;display:inline-block}
 .pol-more-btn{background:transparent;border:1px solid var(--border-subtle);color:var(--text-secondary);padding:.35rem .75rem;font-size:.72rem;font-weight:600;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s var(--ease);min-height:32px;display:inline-flex;align-items:center;gap:4px}
@@ -991,7 +997,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .pol-feed-alert .pol-fa-text strong{color:var(--text-primary)}
 .pol-feed-alert .pol-fa-days{color:var(--text-tertiary);margin-left:6px;font-size:.78rem}
 .pol-feed-alert .pol-fa-cta{flex-shrink:0;background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:.3rem .7rem;font-size:.72rem;font-weight:600;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s ease;white-space:nowrap}
-.pol-feed-alert .pol-fa-cta:hover{background:var(--cyan);color:#0a0c0a}
+.pol-feed-alert .pol-fa-cta:hover{background:var(--cyan);color:var(--on-accent)}
 
 /* ── Polish: custom scrollbar (#7) ── */
 *{scrollbar-width:thin;scrollbar-color:rgba(0,200,192,.35) transparent}
@@ -1422,6 +1428,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .dash-kpi b{font-size:1.3rem;font-weight:700;line-height:1.1}
 .dash-kpi span{font-size:.72rem;color:var(--text-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dash-kpi.warn b{color:var(--orange)}
+.dash-kpi small{font-size:.75rem;color:var(--text-secondary);white-space:nowrap}
 .dash-kpi b small{font-size:.62em;font-weight:600;margin-left:1px}
 [data-theme="light"] .dash-kpi.warn b{color:#b45309}
 .dash-cond{margin-bottom:var(--space-xl)}
@@ -1470,6 +1477,10 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .plant-card .plant-photo[onclick]{cursor:pointer}
 .pn-initial{font-size:4.5rem;font-weight:800;line-height:1;color:rgba(255,255,255,.92);letter-spacing:-.02em}
 .pn-strain{font-size:.8rem;color:var(--text-secondary);margin-top:2px}
+.pc-sub,.pc-quick{display:none}
+.pc-warn{color:var(--orange);text-transform:capitalize}
+[data-theme="light"] .pc-warn{color:#b45309}
+.pd-tools{margin-top:var(--space-md)}
 .pd-id{flex:1;min-width:0}
 .pd-strain{font-size:.92rem;font-weight:600;color:var(--text-primary);overflow-wrap:anywhere}
 .pd-meta{font-size:.8rem;color:var(--text-secondary)}
@@ -1512,6 +1523,13 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .wn-list{padding-left:var(--space-lg);margin:0;line-height:1.8}
 .wn-list li{font-size:.85rem;margin-bottom:var(--space-xs)}
 .wn-more{font-size:.8rem;color:var(--text-secondary);margin-top:var(--space-md)}
+
+/* ── Light theme: colors set outside the tokens ── */
+[data-theme="light"] .task-due.overdue,[data-theme="light"] .task-section.overdue .task-section-header{color:#b8391c}
+[data-theme="light"] .plant-tag.tag-type-sativa{color:#a8431f}
+[data-theme="light"] .plant-tag.tag-type-indica{color:#6b3d8a}
+[data-theme="light"] .plant-tag.tag-type-hybrid{color:#2d6e35}
+[data-theme="light"] .plant-tag.tag-type-ruderalis{color:#7a6331}
 
 /* ── Phone navigation: bottom bar + Log/More sheets (.mnav-*) ── */
 .mnav{display:none}
@@ -1563,11 +1581,45 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
   /* The demo banner's action row kept its one-line width and pushed the page
      wider than the phone (the whole app rendered zoomed out). Let it wrap. */
   .demo-banner-actions{flex:1 1 100%;min-width:0}
+  /* F2: header keeps logo, title, backup, theme, settings; the rest is in
+     More › App. The title truncates rather than sliding under the icons. */
+  .header{padding:0 var(--space-md)}
+  .header-left{min-width:0;flex:1 1 auto}
+  .header-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .header-right{flex-shrink:0}
+  #weatherBtn,#moonBtn,#cloudSyncBtn{display:none}
+  /* F16: plant cards become scannable rows; the whole row opens the plant
+     (the name button's ::after stretches over it), Water stays one tap. */
+  .plant-grid{gap:var(--space-sm)}
+  .plant-card{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;column-gap:var(--space-md);padding:var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm)}
+  .plant-card:hover{transform:none}
+  .plant-card .plant-photo{width:56px;height:56px;border-radius:var(--radius-sm);font-size:1.4rem}
+  .plant-card .plant-photo .pn-initial{font-size:1.5rem}
+  .plant-card .plant-photo .health-badge,.plant-card .plant-meta,.plant-card .plant-details,.plant-card .plant-actions,.plant-card .health-dots{display:none}
+  .plant-card .plant-info{padding:0;min-width:0}
+  .plant-card .plant-name{font-size:1rem;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .plant-card .pn-strain,.plant-card .pnn-nickname{margin:0;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-sub{display:block;font-size:.8rem;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-quick{display:inline-flex;position:relative;z-index:1}
+  .plant-card .pd-open::after{content:'';position:absolute;inset:0}
+  .plant-card.in-select .pd-open::after,.plant-card.in-select .pc-quick{display:none}
+  .plant-card .select-check{z-index:2}
+  /* F13: floating Add slides away while scrolling down */
+  .tab-panel.active .toolbar>.btn-primary:first-child{transition:transform .25s var(--ease),opacity .2s var(--ease)}
+  .fab-away .tab-panel.active .toolbar>.btn-primary:first-child{transform:translateY(calc(100% + 96px));opacity:0;pointer-events:none}
+  /* F14: while a dialog is open, toasts sit at the top so they never cover
+     its Save / Cancel bar */
+  .pm-modal-open .toast-container{top:calc(env(safe-area-inset-top,0px) + var(--space-md));bottom:auto}
   /* fadeUp's transform would make each panel the containing block for the
      fixed Add button, so it would render off-screen until the entrance ends. */
   .tab-panel{animation-name:mnavFade}
   .demo-banner-text{min-width:0}
 }
+
+/* ── 12px floor for UI text on the core screens: tabs, labels, tags, hints,
+   counters (they ran 9.6–11.2px). Kept last so it wins over the older
+   per-breakpoint sizes. ── */
+.tab-btn,.form-label,.stat-card .stat-label,.task-due,.task-recurring-badge,.plant-tag,.plant-tag.tag-source,.clone-count .count-label,.gs-stat-label,.cmd-palette-search .cmd-shortcut,.cmd-palette-footer,.cmd-palette-footer kbd,.plant-card .health-badge,.dash-kpi span,.harvest-est-badge,.pnn-nickname,.pn-strain{font-size:.75rem}
 </style>
 </head>
 <body>
@@ -1598,7 +1650,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
     <div class="settings-wrap">
       <button class="icon-btn" id="settingsBtn" title="More settings" aria-label="More settings menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <div class="settings-menu" id="settingsMenu">
-        <button class="settings-menu-item" onclick="CommandPalette.open()" style="border-bottom:1px solid var(--border-subtle);font-weight:600;color:var(--cyan)"><span class="smi-icon">&#128269;</span>Search Commands<span style="margin-left:auto;font-size:.65rem;padding:1px 6px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:3px;color:var(--text-tertiary);font-weight:500">Ctrl K</span></button>
+        <button class="settings-menu-item" onclick="CommandPalette.open()" style="border-bottom:1px solid var(--border-subtle);font-weight:600;color:var(--cyan)"><span class="smi-icon">&#128269;</span>Search Commands<span style="margin-left:auto;font-size:.75rem;padding:1px 6px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:3px;color:var(--text-tertiary);font-weight:500">Ctrl K</span></button>
         <div class="smi-section-hdr">&#9889; Quick Actions</div>
         <button class="settings-menu-item" id="notifyBell"><span class="smi-icon">&#128276;</span>Notifications</button>
         <button class="settings-menu-item" id="heroToggle"><span class="smi-icon">&#127956;</span>Toggle Banner</button>
@@ -1819,7 +1871,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.28.0';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -2332,6 +2384,7 @@ const Lightbox={
     this._open=true;
     this._render();
     document.getElementById('lightboxOverlay').classList.add('open');
+    if(window.BackNav) BackNav.layerOpened('lightbox');
     /* Keyboard navigation */
     this._keyHandler=e=>this._onKey(e);
     document.addEventListener('keydown',this._keyHandler);
@@ -2340,6 +2393,7 @@ const Lightbox={
     if(!this._open)return;
     this._open=false;
     document.getElementById('lightboxOverlay').classList.remove('open');
+    if(window.BackNav) BackNav.layerClosed('lightbox');
     document.getElementById('lightboxImg').classList.remove('zoomed');
     if(this._keyHandler){document.removeEventListener('keydown',this._keyHandler);this._keyHandler=null;}
   },
@@ -2416,7 +2470,7 @@ const Theme={
      .icon-btn text color and hover state. */
   _sunSvg:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
   _moonSvg:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-  _autoBadge:'<span style="position:absolute;bottom:-2px;right:-2px;font-size:.55rem;font-weight:700;background:var(--cyan);color:#000;border-radius:8px;padding:0 4px;line-height:1.2;letter-spacing:.04em;pointer-events:none" aria-hidden="true">A</span>',
+  _autoBadge:'<span style="position:absolute;bottom:-2px;right:-2px;font-size:.55rem;font-weight:700;background:var(--cyan);color:var(--on-accent);border-radius:8px;padding:0 4px;line-height:1.2;letter-spacing:.04em;pointer-events:none" aria-hidden="true">A</span>',
   _mqDark:null,
   init(){
     /* Accept legacy 'dark'/'light' plus new 'auto'. Default to 'dark' to
@@ -2852,10 +2906,13 @@ const Modal={
        Don't clobber if a modal opens another modal (rare but possible). */
     if(!document.getElementById('modalOverlay').classList.contains('open')){
       this._prevFocus=document.activeElement;
+      if(window.BackNav) BackNav.layerOpened('modal');
     }
     document.getElementById('modalOverlay').classList.remove('mnav-sheet');
+    document.body.classList.add('pm-modal-open');
     document.getElementById('modalTitle').innerHTML=title;
     document.getElementById('modalBody').innerHTML=bodyHtml;
+    Modal._linkLabels(document.getElementById('modalBody'));
     document.getElementById('modalFooter').innerHTML=footerHtml||'';
     document.getElementById('modalOverlay').classList.add('open');
     const first=document.querySelector('#modalBody input,#modalBody select,#modalBody textarea');
@@ -2867,8 +2924,29 @@ const Modal={
       if(btn) setTimeout(()=>btn.focus(),100);
     }
   },
+  /* Most forms were written without for/id pairs, so screen readers heard
+     nameless fields. Tie each .form-label to its control; a label over
+     several controls names the group instead. */
+  _fid:0,
+  _linkLabels(root){
+    root.querySelectorAll('label.form-label:not([for])').forEach(l=>{
+      const g=l.closest('.form-group')||l.parentElement;if(!g) return;
+      const cs=[...g.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(c=>!l.contains(c));
+      if(!cs.length) return;
+      if(cs.length===1){
+        if(!cs[0].id) cs[0].id='fld_'+(++Modal._fid);
+        l.htmlFor=cs[0].id;
+      }else{
+        if(!l.id) l.id='lbl_'+(++Modal._fid);
+        g.setAttribute('role','group');g.setAttribute('aria-labelledby',l.id);
+      }
+    });
+  },
   close(){
+    const wasOpen=document.getElementById('modalOverlay').classList.contains('open');
     document.getElementById('modalOverlay').classList.remove('open');
+    document.body.classList.remove('pm-modal-open');
+    if(wasOpen&&window.BackNav) BackNav.layerClosed('modal');
     /* Return focus to whatever opened us, so keyboard users don't get dumped at <body>. */
     const prev=this._prevFocus;this._prevFocus=null;
     if(prev&&typeof prev.focus==='function'&&document.contains(prev)){
@@ -2933,6 +3011,7 @@ const Router={
     });
   },
   switchTo(tab){
+    const prev=this._current;
     this._current=tab;
     Store.setting('lastActiveTab',tab);
     /* Highlight the active tab — top-level Dashboard button OR the matching
@@ -2949,6 +3028,7 @@ const Router={
     if(renderers[tab]) renderers[tab].render();
     if(tab==='dashboard') Dashboard._startTipTimer(); else Dashboard._stopTipTimer();
     if(window.MobileNav) window.MobileNav.syncActive(tab);
+    if(window.BackNav) window.BackNav.tab(prev,tab);
   }
 };
 
@@ -2979,9 +3059,9 @@ const CommandPalette={
     {name:'Analytics',section:'Navigate',icon:'📊',keywords:'charts graphs trends',run:()=>Router.switchTo('analytics')},
 
     /* Quick Add */
-    {name:'Add Mother Plant',section:'Quick Add',icon:'➕',keywords:'create new plant mother',run:()=>Plants.openAddModal()},
+    {name:'Add Plant',section:'Quick Add',icon:'➕',keywords:'create new plant mother',run:()=>Plants.openAddModal()},
     {name:'Add Environment',section:'Quick Add',icon:'➕',keywords:'create new room tent',run:()=>Environments.openAddModal()},
-    {name:'Log Clones',section:'Quick Add',icon:'➕',keywords:'cutting batch new',run:()=>Clones.openAddModal()},
+    {name:'Cut Clones',section:'Quick Add',icon:'➕',keywords:'cutting cuttings batch new log clone take',run:()=>Clones.openAddModal()},
     {name:'Add Task',section:'Quick Add',icon:'➕',keywords:'create new todo reminder',run:()=>Tasks.openAddModal()},
     {name:'Log Environment Reading',section:'Quick Add',icon:'➕',keywords:'temp humidity ph record reading',run:()=>Environment.openLogModal()},
     {name:'Log Feeding',section:'Quick Add',icon:'➕',keywords:'nutrients water log',run:()=>Feeding.openAddModal()},
@@ -3086,18 +3166,24 @@ const CommandPalette={
     const ov=document.getElementById('cmdPaletteOverlay');
     const inp=document.getElementById('cmdPaletteInput');
     if(ov)ov.classList.add('open');
+    if(window.BackNav) BackNav.layerOpened('palette');
     if(inp){inp.value='';setTimeout(()=>inp.focus(),20);}
     this._render();
   },
   close(){
+    const was=this._open;
     this._open=false;
     const ov=document.getElementById('cmdPaletteOverlay');
     if(ov)ov.classList.remove('open');
+    if(was&&window.BackNav) BackNav.layerClosed('palette');
   },
   toggle(){this._open?this.close():this.open();},
   _search(q){
     this._query=q;
-    const ql=(q||'').toLowerCase().trim();
+    /* Apostrophes and the ʻokina are ignored on both sides, so "what's new",
+       "whats new" and "what’s new" all match, as do hawaii / hawai'i / hawaiʻi. */
+    const norm=t=>String(t||'').toLowerCase().replace(/['\u2018\u2019\u02bb`]/g,'');
+    const ql=norm(q).trim();
     if(!ql){
       /* Default view: navigation first, then quick-add, then everything else. */
       const order={'Navigate':0,'Quick Add':1,'Calculators':2,'Growing':3,'Diagnostics':4,'Reports':5,'Tags':6,'Settings':7};
@@ -3108,9 +3194,9 @@ const CommandPalette={
     const words=ql.split(/\s+/).filter(Boolean);
     const scored=[];
     this._commands.concat(this._plantCmds()).forEach(cmd=>{
-      const nameLower=cmd.name.toLowerCase();
-      const kwLower=(cmd.keywords||'').toLowerCase();
-      const sectLower=(cmd.section||'').toLowerCase();
+      const nameLower=norm(cmd.name);
+      const kwLower=norm(cmd.keywords);
+      const sectLower=norm(cmd.section);
       const haystack=nameLower+' '+kwLower+' '+sectLower;
       /* Every search word must appear somewhere in the haystack. */
       if(!words.every(w=>haystack.includes(w))) return;
@@ -3209,7 +3295,7 @@ const MobileNav={
     ['Water','Quick water log','Feeding.openQuickWater()'],
     ['Feeding','Nutrients, pH, EC','Feeding.openAddModal()'],
     ['Photo','Journal entry','Journal.openAddModal()'],
-    ['Clone batch','Cuttings taken','Clones.openAddModal()'],
+    ['Cut clones','From a mother','Clones.openAddModal()'],
     ['Task','Schedule care','Tasks.openAddModal()'],
     ['IPM issue','Pest or disease','IPM.openAddModal()'],
     ['Reading','Temp, RH, pH','Environment.openLogModal()'],
@@ -3218,6 +3304,7 @@ const MobileNav={
   _isOpen(){return document.getElementById('modalOverlay').classList.contains('open')},
   go(tab){if(this._isOpen()) Modal.close();Router.switchTo(tab);window.scrollTo({top:0,left:0,behavior:'instant'})},
   syncActive(tab){
+    document.body.classList.remove('fab-away');
     const key=['dashboard','plants','clones'].includes(tab)?tab:'more';
     document.querySelectorAll('#mobileNav .mnav-btn').forEach(b=>{
       const on=b.dataset.mnav===key;
@@ -3258,14 +3345,89 @@ const MobileNav={
       h+='</div>';
     });
     h+='<div class="mnav-grp"><div class="mnav-grp-t">App</div>';
+    /* Weather, moon and cloud sync live in the header on wider screens; on
+       phones the header keeps only backup, theme and settings. */
+    [['weatherBtn','Weather'],['moonBtn','Moon phase'],['cloudSyncBtn','Cloud sync']].forEach(b=>{h+='<button type="button" class="mnav-row" onclick="MobileNav._hdr(\''+b[0]+'\')"><span>'+b[1]+'</span></button>'});
     h+='<button type="button" class="mnav-row" onclick="MobileNav._palette()"><span>Search and commands</span></button>';
     h+='<button type="button" class="mnav-row" onclick="MobileNav._tools()"><span>Tools and settings</span></button></div>';
     this._sheet('More',h);
   },
   _palette(){Modal.close();CommandPalette.open()},
+  _hdr(id){Modal.close();setTimeout(()=>{const b=document.getElementById(id);if(b) b.click()},0)},
+  /* F13: the floating Add slides away while you scroll down a list and comes
+     back on the way up, so it never sits on top of a card's buttons. */
+  initScroll(){
+    let last=window.scrollY;
+    window.addEventListener('scroll',()=>{
+      const y=window.scrollY,d=y-last;
+      if(Math.abs(d)<8) return;
+      document.body.classList.toggle('fab-away',d>0&&y>120);
+      last=y;
+    },{passive:true});
+  },
   _tools(){Modal.close();setTimeout(()=>{window.scrollTo(0,0);const b=document.getElementById('settingsBtn');if(b) b.click()},0)}
 };
 window.MobileNav=MobileNav;
+
+/* ═══════════════════════════════════════════════
+   BACK NAVIGATION
+   ═══════════════════════════════════════════════
+   Android's back gesture (and the browser Back button) used to leave the app
+   from anywhere, because nothing ever added a history entry. Each overlay
+   (dialog or sheet, photo viewer, command palette) and each tab change now
+   adds one. Back closes the top overlay first, then steps back through tabs.
+   When the app closes an overlay itself (Save, Cancel, Esc, backdrop) it also
+   drops that entry, so Back never lands on a dead step. */
+const BackNav={
+  _ready:false,_layers:[],_skip:0,_queue:[],_fromPop:false,_baseTab:'dashboard',
+  init(){
+    this._baseTab=Router._current||'dashboard';
+    try{history.replaceState({pmTab:this._baseTab},'')}catch(e){}
+    window.addEventListener('popstate',e=>this._onPop(e));
+    this._ready=true;
+    /* A dialog opened during startup (What's New) gets its entry now. */
+    if(document.getElementById('modalOverlay').classList.contains('open')) this.layerOpened('modal');
+  },
+  _push(st){
+    if(!this._ready) return;
+    /* A history.back() of ours is still in flight; push after it lands so
+       the new entry isn't the one it removes. */
+    if(this._skip){this._queue.push(st);return}
+    try{history.pushState(st,'')}catch(e){}
+  },
+  tab(prev,tab){if(this._fromPop||!prev||prev===tab) return;this._push({pmTab:tab})},
+  layerOpened(kind){
+    if(!this._ready||this._fromPop||this._layers.includes(kind)) return;
+    this._layers.push(kind);
+    this._push({pmTab:Router._current,pmLayer:kind});
+  },
+  layerClosed(kind){
+    const i=this._layers.indexOf(kind);if(i<0) return;
+    this._layers.splice(i,1);
+    if(this._fromPop) return;
+    this._skip++;
+    try{history.back()}catch(e){this._skip--}
+  },
+  _onPop(e){
+    if(this._skip){
+      this._skip--;
+      if(!this._skip){const q=this._queue.splice(0);q.forEach(st=>{try{history.pushState(st,'')}catch(err){}})}
+      return;
+    }
+    this._fromPop=true;
+    try{
+      const top=this._layers.pop();
+      if(top==='modal') Modal.close();
+      else if(top==='lightbox') Lightbox.close();
+      else if(top==='palette') CommandPalette.close();
+      else{
+        const st=e.state||{},tab=st.pmTab||this._baseTab;
+        if(tab!==Router._current){Router.switchTo(tab);window.scrollTo({top:0,left:0,behavior:'instant'})}
+      }
+    }finally{this._fromPop=false}
+  }
+};
+window.BackNav=BackNav;
 
 /* ═══════════════════════════════════════════════
    DASHBOARD
@@ -3299,7 +3461,7 @@ const Dashboard={
     'Harvest entries auto-calculate dry ratio % from wet and dry weights.',
     'Toggle the hero banner on/off with the gear icon in the header.',
     'Switch between light and dark themes using the moon icon in the header.',
-    'Clone batches track success rates that feed back to each mother plant\u2019s card.',
+    'Clone batches track rooting rates that feed back to each mother plant\u2019s card.',
     'Star ratings on harvests help you compare quality across different grows.',
     'The Browse Catalog in Strains has 370+ entries including the Hawaiian heritage landraces \u2014 use the breeder filter to narrow results.',
     'Set up Weather in the header to auto-fill temperature and humidity when logging environment readings.',
@@ -3384,7 +3546,7 @@ const Dashboard={
       due.forEach(t=>{
         const m=t.motherId?Store.getById('mothers',t.motherId):null;
         const late=U.daysUntil(t.nextDueDate)<0;
-        h+='<div class="card task-card"><div class="task-check"><label><input type="checkbox" aria-label="Mark done: '+U.esc(t.description)+'" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark">&#10003;</span></label></div>';
+        h+='<div class="card task-card"><div class="task-check"><label><input type="checkbox" aria-label="Mark done: '+U.esc(t.description)+'" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark" aria-hidden="true">&#10003;</span></label></div>';
         h+='<div class="task-body"><div class="task-title">'+taskIcon(t.taskType)+' '+U.esc(t.description)+'</div>';
         h+='<div class="task-sub">'+(m?'<span>'+U.esc(U.pn(m))+'</span>':'')+'<span class="task-due '+(late?'overdue':'today')+'">'+U.dueLabel(t.nextDueDate)+'</span>';
         if(t.scheduleType==='recurring') h+='<span class="task-recurring-badge">Every '+t.intervalDays+'d</span>';
@@ -3394,7 +3556,7 @@ const Dashboard={
     }
     if(feedAlerts.length){
       h+='<div class="dash-sub">Due for feeding</div><div class="dash-list">';
-      feedAlerts.forEach(a=>{h+='<div class="dash-row"><div class="dash-row-main"><strong>'+U.esc(a.strain)+'</strong><span class="dash-row-sub">'+(a.days==='never'?'No feedings logged yet':'Last fed '+U.esc(a.days))+'</span></div><button class="btn btn-outline btn-sm" onclick="Feeding.openAddModal(\''+a.id+'\')">+ Feed</button></div>'});
+      feedAlerts.forEach(a=>{h+='<div class="dash-row"><div class="dash-row-main"><strong>'+U.esc(a.strain)+'</strong><span class="dash-row-sub">'+(a.days==='never'?'No feedings logged yet':'Last fed '+U.esc(a.days))+(a.watered?' &middot; watered '+U.esc(a.watered):'')+'</span></div><button class="btn btn-outline btn-sm" onclick="Feeding.openAddModal(\''+a.id+'\')">+ Feed</button></div>'});
       h+='</div>';
     }
     if(ipmReapply.length){
@@ -3459,8 +3621,12 @@ const Dashboard={
     const totalYield=Store.totalYield();
     const yieldDisplay=totalYield>=28.35?(totalYield/28.35).toFixed(1)+'<small>oz</small>':totalYield.toFixed(1)+'<small>g</small>';
     h+='<div class="dash-kpis">';
-    [[mothers.length,'Mothers','plants',''],[rooting,'Rooting','clones',''],[floweringCount,'Flowering','plants',''],[activeIpm,'Issues','ipm',activeIpm?' warn':''],[yieldDisplay,'Yield','harvest','']].forEach(k=>{
-      h+='<button type="button" class="dash-kpi'+k[3]+'" onclick="MobileNav.go(\''+k[2]+'\')"><b>'+k[0]+'</b><span>'+k[1]+'</span></button>';
+    /* "Mothers" counted every plant, flowering ones and seedlings included.
+       The tile now counts plants and notes how many are mothers (in veg or
+       mature, the stages you take cuttings from). */
+    const momCount=mothers.filter(m=>Plants._canCut(m)).length;
+    [[mothers.length,'Plants','plants','',momCount+' mother'+(momCount===1?'':'s')],[rooting,'Rooting','clones',''],[floweringCount,'Flowering','plants',''],[activeIpm,'Issues','ipm',activeIpm?' warn':''],[yieldDisplay,'Yield','harvest','']].forEach(k=>{
+      h+='<button type="button" class="dash-kpi'+k[3]+'" onclick="MobileNav.go(\''+k[2]+'\')"><b>'+k[0]+'</b><span>'+k[1]+'</span>'+(k[4]?'<small>'+k[4]+'</small>':'')+'</button>';
     });
     h+='</div>';
 
@@ -3482,9 +3648,9 @@ const Dashboard={
     h+='<div class="quick-actions" style="margin-top:var(--space-xl)">';
     h+='<div class="qa-section open"><button class="qa-section-hdr">&#9889; Quick Add</button>';
     h+='<div class="qa-section-items" style="display:flex">';
-    h+='<button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add Mother</button>';
+    h+='<button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add plant</button>';
     h+='<button class="btn btn-outline" onclick="Environments.openAddModal()">+ Add Environ</button>';
-    h+='<button class="btn btn-outline" onclick="Clones.openAddModal()">+ Log Clones</button>';
+    h+='<button class="btn btn-outline" onclick="Clones.openAddModal()">+ Cut clones</button>';
     h+='<button class="btn btn-outline" onclick="Tasks.openAddModal()">+ Add Task</button>';
     h+='<button class="btn btn-outline" onclick="Environment.openLogModal()">+ Log Reading</button>';
     h+='<button class="btn btn-outline" onclick="Feeding.openAddModal()">+ Log Feeding</button>';
@@ -3570,7 +3736,7 @@ const Dashboard={
     if(!mothers.length && !recent.length){
       var wiz=SetupWizard.render();
       if(wiz)h+=wiz;
-      else h+='<div class="empty-state"><div class="empty-icon">&#127793;</div><div class="empty-text">Welcome! Add your first mother plant to get started.</div><button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add Mother Plant</button></div>';
+      else h+='<div class="empty-state"><div class="empty-icon">&#127793;</div><div class="empty-text">Welcome! Add your first plant to get started.</div><button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add plant</button></div>';
     }
 
     document.getElementById('panel-dashboard').innerHTML=h;
@@ -3602,9 +3768,16 @@ const Dashboard={
     const now=Date.now();
     Store.mothersArray().forEach(m=>{
       const feeds=Store.feedingsForMother(m.id);
-      if(!feeds.length){alerts.push({id:m.id,strain:U.pn(m),days:'never'});return}
-      const days=Math.floor((now-feeds[0].timestamp)/86400000);
-      if(days>=7) alerts.push({id:m.id,strain:U.pn(m),days:days+'d ago'});
+      /* A plain watering isn't a feeding: a plant watered today but last fed
+         36 days ago is still due. With no feeding yet, the clock starts when
+         the plant arrived, so a brand-new plant isn't due on day 0. */
+      const fed=feeds.find(f=>f.nutrientName!=='Water Only');
+      const water=feeds[0]&&feeds[0].nutrientName==='Water Only'?feeds[0]:null;
+      let since=fed?fed.timestamp:(m.dateAcquired&&/^\d{4}-\d{2}-\d{2}$/.test(m.dateAcquired)?U.parseDate(m.dateAcquired).getTime():(m.createdAt||now));
+      if(isNaN(since)) since=m.createdAt||now;
+      const days=Math.floor((now-since)/864e5);
+      if(days<7) return;
+      alerts.push({id:m.id,strain:U.pn(m),days:fed?days+'d ago':'never',watered:water?U.relTime(water.timestamp).toLowerCase():''});
     });
     return alerts;
   },
@@ -3647,7 +3820,7 @@ const Plants={
     if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(m=>{const env=m.environmentId?Store.getById('environments',m.environmentId):null;return(m.strainName+' '+(m.nickname||'')+' '+m.breeder+' '+(env?env.name:m.location||'')+' '+m.notes).toLowerCase().includes(q)})}
 
     let h='<div class="toolbar">';
-    h+='<button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add Mother</button>';
+    h+='<button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add plant</button>';
     h+='<button class="btn btn-outline'+(this._selectMode?' active':'')+'" onclick="Plants._toggleSelect()" style="'+(this._selectMode?'background:rgba(0,200,192,.12);border-color:var(--cyan);color:var(--cyan)':'')+'">'+(this._selectMode?'✓ Select Mode':'☐ Select')+'</button>';
     h+='<button class="btn btn-outline" onclick="Plants._toggleView()" style="'+(this._viewMode==='table'?'background:rgba(0,200,192,.12);border-color:var(--cyan);color:var(--cyan)':'')+'">'+(this._viewMode==='table'?'&#9638; Grid':'&#9776; Table')+'</button>';
     h+='<input class="search-input" type="text" placeholder="Search plants..." value="'+U.esc(this._search)+'" oninput="Plants._onSearch(this.value)">';
@@ -3685,7 +3858,7 @@ const Plants={
       if(!mothers.length){
         var wiz=SetupWizard.render();
         if(wiz)h+=wiz;
-        else{h+='<div class="empty-state"><div class="empty-icon">&#127807;</div><div class="empty-text">No mother plants yet. Add your first one!</div><button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add Mother</button></div>'}
+        else{h+='<div class="empty-state"><div class="empty-icon">&#127807;</div><div class="empty-text">No plants yet. Add your first one.</div><button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add plant</button></div>'}
       }else{
         h+='<div class="empty-state"><div class="empty-icon">&#127807;</div><div class="empty-text">No plants match your search.</div></div>';
       }
@@ -3711,6 +3884,12 @@ const Plants={
         h+='<button type="button" class="plant-name pd-open" onclick="Plants.openDetail(\''+m.id+'\')" aria-label="Open '+U.esc(U.pn(m))+'">'+U.esc(m.nickname||m.strainName)+'</button>';
         if(m.nickname) h+='<div class="pn-strain">'+U.esc(m.strainName)+(m.plantNumber?' #'+m.plantNumber:'')+'</div>';
         else if(m.plantNumber) h+='<div class="pnn-nickname">#'+m.plantNumber+'</div>';
+        /* Phone row summary: stage, last water or feed, and a health flag
+           only when something's wrong. Hidden on wider screens. */
+        const _lf=Store.feedingsForMother(m.id)[0];
+        const _bad=['stressed','sick','quarantine'].includes(m.healthStatus);
+        /* A health problem leads the line so truncation never hides it. */
+        h+='<div class="pc-sub">'+(_bad?'<span class="pc-warn">'+U.esc(m.healthStatus)+'</span> &middot; ':'')+[m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'',_lf?(_lf.nutrientName==='Water Only'?'watered ':'fed ')+U.relTime(_lf.timestamp).toLowerCase():'nothing logged yet'].filter(Boolean).join(' &middot; ')+'</div>';
         h+=HealthCheck.dotsHtml(m.id);
         h+='<div class="plant-meta">';
         h+='<span class="plant-tag tag-type-'+(m.strainType||'unknown')+'">'+U.esc(m.strainType||'—')+'</span>';
@@ -3724,7 +3903,7 @@ const Plants={
         else if(m.location) h+='<span>Location: '+U.esc(m.location)+'</span>';
         if(m.growthStage) h+='<span>Stage: '+m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1)+'</span>';
         if(m.floweringStart){const _fs=new Date(m.floweringStart+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});const _feEnd=m.floweringEnd?new Date(m.floweringEnd+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'present';const _fd=U.daysBetween(U.parseDate(m.floweringStart),m.floweringEnd?U.parseDate(m.floweringEnd):new Date());h+='<span class="flower-info">&#127804; '+_fs+' → '+_feEnd+' ('+_fd+'d)</span>';}
-        if(rate!==null) h+='<span>Clone Rate: '+rate+'%</span>';
+        if(rate!==null) h+='<span>Rooting rate: '+rate+'%</span>';
         h+=HarvestEstimate.badgeHtml(m);
         h+=TrichomeTracker.latestBadgeHtml(m);
         h+='</div>';
@@ -3744,7 +3923,7 @@ const Plants={
         h+='<button class="pol-more-btn" type="button">More</button>';
         h+='<div class="pol-more-menu" onclick="event.stopPropagation()">';
         if(canCut) h+='<button onclick="Plants.openEditModal(\''+m.id+'\')">Edit</button>';
-        else h+='<button onclick="Clones.openAddModal(\''+m.id+'\')">&#9986; + Clone</button>';
+        else h+='<button onclick="Clones.openAddModal(\''+m.id+'\')">&#9986; Cut clones</button>';
         h+='<button onclick="IPM.openAddModal(\''+m.id+'\')">&#128737; + IPM Log</button>';
         h+='<button onclick="PestID.open()">&#128270; Identify Issue</button>';
         h+='<button onclick="Harvest.openAddModal(\''+m.id+'\')">&#127806; + Harvest</button>';
@@ -3759,7 +3938,9 @@ const Plants={
         h+='<button onclick="BreedingTracker.openForMother(\''+m.id+'\')">&#129516; Breeding</button>';
         h+='<button class="pol-archive" onclick="Plants.handleDelete(\''+m.id+'\')">Archive Plant</button>';
         h+='</div></div>';
-        h+='</div></div></div>';
+        h+='</div></div>';
+        h+='<button type="button" class="btn btn-outline btn-sm pc-quick" onclick="Feeding.openQuickWater(\''+m.id+'\')" aria-label="Water '+U.esc(U.pn(m))+'">Water</button>';
+        h+='</div>';
       });
       h+='</div>';
     }
@@ -3841,7 +4022,12 @@ const Plants={
     h+='</div>';
     h+='<div class="pd-more">';
     [['+ Photo','Journal.openAddModal'],['Health check','HealthCheck.openForMother'],['Timeline','PlantTimeline.openForPlant'],['Lineage','Lineage.openForPlant'],['Archive','Plants.handleDelete']].forEach(b=>{h+='<button type="button" class="btn btn-ghost btn-sm" onclick="'+b[1]+'(\''+id+'\')">'+b[0]+'</button>'});
-    h+='</div></div>';
+    h+='</div>';
+    /* The rest of the card's More menu, so compact phone rows lose nothing. */
+    h+='<details class="fd-more pd-tools"><summary>More tools</summary><div class="pd-more">';
+    [['+ IPM log','IPM.openAddModal'],['+ Harvest','Harvest.openAddModal'],['Trichomes','TrichomeTracker.openForMother'],['Training','TrainingLog.openForMother'],['Dry-back','DryBack.openForMother'],['Breeding','BreedingTracker.openForMother'],['QR tag','QRTag.openForPlant'],['Compare','PlantCompare.open'],['Plant report','Report.openPlantReport']].forEach(b=>{h+='<button type="button" class="btn btn-ghost btn-sm" onclick="'+b[1]+'(\''+id+'\')">'+b[0]+'</button>'});
+    h+='<button type="button" class="btn btn-ghost btn-sm" onclick="PestID.open()">Identify an issue</button>';
+    h+='</div></details></div>';
     Modal.open(U.esc(title),h,'<button class="btn btn-ghost" onclick="Modal.close()">Close</button><button class="btn btn-outline" onclick="Plants.openEditModal(\''+id+'\')">Edit</button>');
     document.getElementById('modalOverlay').classList.add('mnav-sheet');
   },
@@ -3853,7 +4039,7 @@ const Plants={
     const prev={r:m.archiveReason,a:m.archivedAt};
     m.archived=false;delete m.archiveReason;delete m.archivedAt;
     Store.set('mothers',id,m);
-    Store.addActivity('plant_unarchived','Restored mother: '+U.pn(m),id);
+    Store.addActivity('plant_unarchived','Restored plant: '+U.pn(m),id);
     const n=this._taskCount([id]);
     Toast.show('Restored "'+U.pn(m)+'"'+(n?' · '+n+' task'+(n>1?'s':'')+' resumed':''),'success',{duration:6000,undo:()=>{
       const cur=Store.getById('mothers',id);if(!cur)return;
@@ -4061,7 +4247,7 @@ const Plants={
     Plants._photoData='';
     /* prefill comes from "Keep one as a mother"; ignore stray event args. */
     const pf=prefill&&typeof prefill==='object'&&!(prefill instanceof Event)?prefill:null;
-    Modal.open(pf?'Keep as a Mother':'Add Mother Plant',Plants._buildForm(pf||undefined),
+    Modal.open(pf?'Keep as a Mother':'Add Plant',Plants._buildForm(pf||undefined),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="savePlant">Save</button>'
     );
     StrainAC.attach('f_strainName');
@@ -4075,16 +4261,16 @@ const Plants={
       if(sameStrain.length===1&&!sameStrain[0].plantNumber){sameStrain[0].plantNumber=1;Store.set('mothers',sameStrain[0].id,sameStrain[0])}
       Store.set('mothers',id,data);
       if(fromBatch){const b=Store.getById('clones',fromBatch);if(b){b.keptMotherIds=(b.keptMotherIds||[]).concat(id);Store.set('clones',fromBatch,b)}}
-      Store.addActivity('plant_added','Added mother: '+U.pn(data),id);
+      Store.addActivity('plant_added','Added plant: '+U.pn(data),id);
       GardenStats.incrementCount();
-      Modal.close();Toast.show('Mother plant added!');
+      Modal.close();Toast.show('Plant added');
       Router.switchTo('plants');
     });
   },
   openEditModal(id){
     const m=Store.getById('mothers',id);if(!m) return;
     Plants._photoData=m.photo||'';
-    Modal.open('Edit Mother Plant',Plants._buildForm(m),
+    Modal.open('Edit Plant',Plants._buildForm(m),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="savePlant">Save</button>'
     );
     StrainAC.attach('f_strainName');
@@ -4096,7 +4282,7 @@ const Plants={
       else if(!Plants._photoData && m.photo) updated.photo=m.photo;
       Store.set('mothers',id,updated);
       if(oldHealth!==data.healthStatus) HealthCheck.autoLogOnEdit(id,oldHealth,data.healthStatus);
-      Store.addActivity('plant_updated','Updated mother: '+U.pn(updated),id);
+      Store.addActivity('plant_updated','Updated plant: '+U.pn(updated),id);
       Modal.close();Toast.show('Plant updated!');
     });
   },
@@ -4134,7 +4320,7 @@ const Plants={
       Store.set('mothers',id,m);
     });
     const first=Store.getById('mothers',ids[0]);
-    Store.addActivity(batch?'batch':'plant_archived',batch?'Batch archived '+ids.length+' plants ('+reason+')':'Archived mother: '+U.pn(first)+' ('+reason+')',batch?'':ids[0]);
+    Store.addActivity(batch?'batch':'plant_archived',batch?'Batch archived '+ids.length+' plants ('+reason+')':'Archived plant: '+U.pn(first)+' ('+reason+')',batch?'':ids[0]);
     const tasks=this._taskCount(ids);
     Toast.show((batch?ids.length+' plants archived':'Archived "'+U.pn(first)+'"')+' ('+reason+')'+(tasks?' · '+tasks+' task'+(tasks>1?'s':'')+' paused':''),'info',{duration:8000,undo:()=>{
       ids.forEach(id=>{
@@ -4144,7 +4330,7 @@ const Plants={
         if(prev[id].a)cur.archivedAt=prev[id].a;else delete cur.archivedAt;
         Store.set('mothers',id,cur);
       });
-      Store.addActivity('plant_unarchived',batch?'Restored '+ids.length+' plants':'Restored mother: '+U.pn(first),batch?'':ids[0]);
+      Store.addActivity('plant_unarchived',batch?'Restored '+ids.length+' plants':'Restored plant: '+U.pn(first),batch?'':ids[0]);
       Toast.show(batch?ids.length+' plants restored':'Plant restored');
     }});
   }
@@ -4328,7 +4514,7 @@ const Clones={
     const activeRooting=batches.filter(c=>['cutting','callusing','rooting'].includes(c.rootingStatus)).reduce((s,b)=>s+Clones._n(b).p,0);
 
     let h='<div class="toolbar">';
-    h+='<button class="btn btn-primary" onclick="Clones.openAddModal()">+ Log Clone Batch</button>';
+    h+='<button class="btn btn-primary" onclick="Clones.openAddModal()">+ Cut clones</button>';
     h+='<select class="filter-select" onchange="Clones._filterMother=this.value;Clones.render()">';
     h+='<option value="all">All Mothers</option>';
     mothers.forEach(m=>{h+='<option value="'+m.id+'"'+(this._filterMother===m.id?' selected':'')+'>'+U.esc(U.pn(m))+'</option>'});
@@ -4349,7 +4535,7 @@ const Clones={
 
     if(!batches.length){
       const any=Store.clonesArray().length;
-      h+='<div class="empty-state"><div class="empty-icon">&#9986;</div><div class="empty-text">'+(any?'No batches match these filters.':'No clone batches yet. Log your first batch!')+'</div></div>';
+      h+='<div class="empty-state"><div class="empty-icon">&#9986;</div><div class="empty-text">'+(any?'No batches match these filters.':'No clone batches yet. Use Cut clones on a mother to start one.')+'</div></div>';
     }else{
       h+='<div class="clone-grid">';
       batches.forEach(c=>{
@@ -4448,7 +4634,7 @@ const Clones={
     };
   },
   openAddModal(preselect){
-    Modal.open('Log Clone Batch',Clones._buildForm(null,preselect),
+    Modal.open('Cut Clones',Clones._buildForm(null,preselect),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="saveClone">Save</button>'
     );
     document.getElementById('saveClone').addEventListener('click',()=>{
@@ -4506,7 +4692,7 @@ const Clones={
       Store.set('clones',id,cur);
     }});
   },
-  /* Pot up a rooted cutting as a new mother: Add Mother opens prefilled with
+  /* Pot up a rooted cutting as a new mother: the plant form opens prefilled with
      the parent's strain and lineage, and the batch remembers the plant. */
   keepAsMother(id){
     const c=Store.getById('clones',id);if(!c) return;
@@ -4595,7 +4781,7 @@ const Tasks={
       const dueClass=days<0?'overdue':days===0?'today':'';
 
       h+='<div class="card task-card" id="task-'+t.id+'">';
-      h+='<div class="task-check"><label><input type="checkbox" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark">&#10003;</span></label></div>';
+      h+='<div class="task-check"><label><input type="checkbox" aria-label="Mark done: '+U.esc(t.description)+'" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark" aria-hidden="true">&#10003;</span></label></div>';
       h+='<div class="task-body"><div class="task-title">'+taskIcon(t.taskType)+' '+U.esc(t.description)+'</div>';
       h+='<div class="task-sub">'+(m?'<span>'+U.esc(U.pn(m))+'</span>':'<span>Global</span>');
       h+='<span class="task-due '+dueClass+'">'+dueLabel+'</span>';
@@ -5186,7 +5372,7 @@ const Feeding={
   openQuickWater(preselect){
     const mothers=Store.mothersArray();
     if(!mothers.length){
-      Modal.open('Quick Water','<p class="qw-lead">Add a plant first, then you can log watering for it here.</p>','<button class="btn btn-ghost" onclick="Modal.close()">Close</button><button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add Mother</button>');
+      Modal.open('Quick Water','<p class="qw-lead">Add a plant first, then you can log watering for it here.</p>','<button class="btn btn-ghost" onclick="Modal.close()">Close</button><button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add plant</button>');
       return;
     }
     const pre=typeof preselect==='string'?preselect:'';
@@ -7318,10 +7504,10 @@ const Analytics={
     return h;
   },
 
-  /* ── Chart 3: Clone Success Rate ── */
+  /* ── Chart 3: Rooting Rate ── */
   _cloneSuccessCard(){
-    let h='<div class="card chart-card"><div class="chart-title">Clone Success Rate</div>';
-    h+='<div class="chart-subtitle">Success % by mother plant</div>';
+    let h='<div class="card chart-card"><div class="chart-title">Rooting Rate</div>';
+    h+='<div class="chart-subtitle">Rooted out of finished cuttings, by mother</div>';
     const mothers=Store.mothersArray();
     const data=[];
     mothers.forEach((m,i)=>{
@@ -8883,6 +9069,13 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.28.0':[
+      '<b>Back works like an app</b>: on Android, the back gesture now closes the open sheet or dialog, then steps back through the tabs you visited, instead of leaving the app',
+      '<b>Room on phones</b>: the header keeps just backup, theme, and settings (Weather, Moon phase, and Cloud sync moved to More), and plants show as compact rows with a Water button. Tap a row for everything else',
+      '<b>Honest feeding reminders</b>: a plain watering no longer clears "Due for feeding", a new plant isn\'t due on day one, and harvest forecasts show a matching date and day range',
+      '<b>Easier to read and reach</b>: light theme colors now meet contrast guidelines, small labels are at least 12px, task checkboxes work with a keyboard or screen reader, and every form field is labeled',
+      '<b>Clearer words</b>: it\'s "+ Add plant" now, the dashboard counts Plants and how many are mothers, and cutting clones and rooting rate each have one name throughout',
+    ],
     '2.27.0':[
       '<b>Every plant has a home</b>: tap a plant\'s name or photo to open its detail, with big <b>Water</b>, <b>Feed</b>, and <b>Cut clones</b> buttons, when it was last watered and cut, its rooting rate, its newest clone batches, and its open tasks',
       '<b>Cut clones, up front</b>: mothers in veg get a <b>Cut clones</b> button right on the card, and the batch form only asks what you know when you cut: how many, when, and in what',
@@ -9321,19 +9514,18 @@ const WhatsNew={
     const vs=this._since(seen);
     if(vs.length) this._showModal(vs);
   },
-  /* Manual replay — opens the latest available notes regardless of seen
-     state. Wired into the Command Palette as "Show What's New". */
+  /* Manual replay ("Show What's New" in About and the Command Palette):
+     the last three releases up to the running version, newest first,
+     regardless of what's been seen. */
   show(){
-    const versions=Object.keys(this._notes);
-    const ver=this._notes[APP_VERSION]?APP_VERSION:(versions[0]||APP_VERSION);
-    const notes=this._notes[ver]||[];
-    if(!notes.length){Toast.show('No release notes available','info');return;}
-    this._showModal([ver]);
+    const vs=Object.keys(this._notes).filter(v=>(this._notes[v]||[]).length&&this._cmp(v,APP_VERSION)<=0).sort((a,b)=>this._cmp(b,a)).slice(0,3);
+    if(!vs.length){Toast.show('No release notes available','info');return;}
+    this._showModal(vs,true);
   },
-  _showModal(vs){
+  _showModal(vs,recent){
     const MAX=3,shown=vs.slice(0,MAX),more=vs.length-shown.length;
     let h='';
-    if(vs.length>1) h+='<p class="wn-lead">'+vs.length+' updates since you last opened the app.</p>';
+    if(vs.length>1&&!recent) h+='<p class="wn-lead">'+vs.length+' updates since you last opened the app.</p>';
     shown.forEach(v=>{
       h+='<div class="wn-ver'+(vs.length>1?' wn-ver-multi':'')+'">v'+v+'</div>';
       h+='<ul class="wn-list">'+(this._notes[v]||[]).map(n=>'<li>'+n+'</li>').join('')+'</ul>';
@@ -10087,7 +10279,7 @@ const SetupWizard={
     var plantNumber=sameStrain.length+1;
     if(sameStrain.length===1&&!sameStrain[0].plantNumber){sameStrain[0].plantNumber=1;Store.set('mothers',sameStrain[0].id,sameStrain[0])}
     Store.set('mothers',id,{id:id,strainName:name,nickname:'',plantNumber:plantNumber,strainType:strainType,source:source,growthStage:growthStage,environmentId:envId,breeder:'',dateAcquired:U.today(),parentMotherId:'',healthStatus:'healthy',floweringStart:'',floweringEnd:'',notes:'',photo:'',strainId:'',archived:false,createdAt:Date.now()});
-    Store.addActivity('plant_added','Added mother: '+name,id);
+    Store.addActivity('plant_added','Added plant: '+name,id);
     GardenStats.incrementCount();
     Store.notify=origNotify;
     this._step=2;
@@ -10534,8 +10726,8 @@ const Weather={
     h+='<div class="stat-icon">&#127780;</div>';
     h+='<div class="stat-value">'+d.temp+'\u00b0F</div>';
     h+='<div class="stat-label">Weather ('+d.humidity+'% RH)</div>';
-    if(d.description) h+='<div style="font-size:.65rem;color:var(--text-tertiary);margin-top:1px">'+U.esc(d.description)+'</div>';
-    if(stale) h+='<div style="font-size:.6rem;color:var(--text-tertiary);margin-top:2px">'+U.relTime(d.ts)+'</div>';
+    if(d.description) h+='<div style="font-size:.75rem;color:var(--text-tertiary);margin-top:1px">'+U.esc(d.description)+'</div>';
+    if(stale) h+='<div style="font-size:.75rem;color:var(--text-tertiary);margin-top:2px">'+U.relTime(d.ts)+'</div>';
     h+='</div>';
     return h;
   },
@@ -10622,7 +10814,7 @@ const Moon={
     h+='<div class="stat-icon" style="font-size:1.6rem">'+p.icon+'</div>';
     h+='<div class="stat-value" style="font-size:.95rem">'+p.name+'</div>';
     h+='<div class="stat-label">'+p.illumination+'% illuminated</div>';
-    h+='<div style="font-size:.6rem;color:var(--text-tertiary);margin-top:2px">'+p.nextIcon+' '+p.nextName+' in '+p.daysToNext+'d</div>';
+    h+='<div style="font-size:.75rem;color:var(--text-tertiary);margin-top:2px">'+p.nextIcon+' '+p.nextName+' in '+p.daysToNext+'d</div>';
     h+='</div>';
     return h;
   },
@@ -11581,7 +11773,7 @@ const QRTag={
     h+='</div>';
     h+='<div class="qr-tag-detail">Medium: '+U.esc((c.rootingMedium||'').replace('_',' '))+'</div>';
     h+='<div class="qr-tag-detail">Status: <span style="color:'+sCol+';font-weight:600">'+U.esc(c.rootingStatus||'unknown')+'</span>';
-    if(rate>0) h+=' &middot; <span style="color:var(--cyan)">'+rate+'% success</span>';
+    if(rate>0) h+=' &middot; <span style="color:var(--cyan)">'+rate+'% rooted</span>';
     h+='</div>';
     h+='<div class="qr-tag-footer">Tropical Roots Maui \u2022 Clone Program</div>';
     h+='</div></div>';
@@ -12681,7 +12873,7 @@ const HarvestForecast={
       h+='<div class="hf-summary">';
       h+='<div class="hf-summary-stat"><div style="font-size:1.1rem;font-weight:700;color:var(--leaf)">'+totalYield.toFixed(0)+'g</div><div style="font-size:.65rem;color:var(--text-tertiary);text-transform:uppercase">Est. Total Yield</div></div>';
       h+='<div class="hf-summary-stat"><div style="font-size:1.1rem;font-weight:700;color:var(--gold)">'+forecasts.length+'</div><div style="font-size:.65rem;color:var(--text-tertiary);text-transform:uppercase">Plants Flowering</div></div>';
-      if(nextHarvest) h+='<div class="hf-summary-stat"><div style="font-size:1.1rem;font-weight:700;color:var(--cyan)">~'+nextHarvest.daysRemaining+'d</div><div style="font-size:.65rem;color:var(--text-tertiary);text-transform:uppercase">Next Harvest</div></div>';
+      if(nextHarvest) h+='<div class="hf-summary-stat"><div style="font-size:1.1rem;font-weight:700;color:var(--cyan)">'+HarvestForecast._days(nextHarvest)+'</div><div style="font-size:.65rem;color:var(--text-tertiary);text-transform:uppercase">Next Harvest</div></div>';
       h+='</div>';
       forecasts.forEach(f=>{h+=this._forecastCard(f)});
     }
@@ -12701,6 +12893,7 @@ const HarvestForecast={
         floweringStart:m.floweringStart,
         minDate:est.minDate,maxDate:est.maxDate,
         daysElapsed:est.daysElapsed,daysRemaining:est.daysRemaining,
+        daysMin:Math.max(0,(est.minDays||0)-(est.daysElapsed||0)),label:U.pnShort(m),
         progress:est.progress,
         estYield:yStats.avg,yieldMin:yStats.min,yieldMax:yStats.max,
         confidence:confidence,dataPoints:yStats.count
@@ -12730,7 +12923,7 @@ const HarvestForecast={
     h+='</div>';
     h+='<div class="hf-row" style="margin-top:var(--space-xs)">';
     h+='<span class="hf-date">&#128197; '+U.formatDate(f.minDate)+(f.minDate!==f.maxDate?' &ndash; '+U.formatDate(f.maxDate):'')+'</span>';
-    h+='<span style="font-size:.8rem;color:var(--cyan);font-weight:600">~'+f.daysRemaining+'d left</span>';
+    h+='<span style="font-size:.8rem;color:var(--cyan);font-weight:600">'+HarvestForecast._days(f)+(f.daysRemaining?' left':'')+'</span>';
     h+='</div>';
     /* Progress bar */
     h+='<div class="harvest-est-bar" style="margin-top:var(--space-xs)"><div class="harvest-est-bar-fill" style="width:'+Math.round(f.progress*100)+'%"></div></div>';
@@ -12754,9 +12947,9 @@ const HarvestForecast={
     h+='<div class="chart-title">&#127800; Harvest Forecast</div>';
     forecasts.slice(0,3).forEach(f=>{
       h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:var(--space-xs) 0;border-bottom:1px solid var(--border-subtle);font-size:.8rem">';
-      h+='<span style="font-weight:600">'+U.esc(f.strainName)+'</span>';
-      h+='<span style="color:var(--gold)">'+U.formatDate(f.minDate)+'</span>';
-      h+='<span style="color:var(--cyan);font-weight:600">~'+f.daysRemaining+'d</span>';
+      h+='<span style="font-weight:600">'+U.esc(f.label||f.strainName)+'</span>';
+      h+='<span style="color:var(--gold)">'+HarvestForecast._dates(f)+'</span>';
+      h+='<span style="color:var(--cyan);font-weight:600">'+HarvestForecast._days(f)+'</span>';
       if(f.estYield>0) h+='<span class="hf-yield" style="font-size:.8rem">~'+f.estYield.toFixed(0)+'g</span>';
       h+='</div>';
     });
@@ -12770,6 +12963,12 @@ const HarvestForecast={
   }
 };
 window.HarvestForecast=HarvestForecast;
+/* The estimate is a window (strain flowering time is a range). Show the date
+   range and the matching day range together, never the earliest date beside
+   the latest countdown. */
+HarvestForecast._short=function(d){return d?U.parseDate(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+HarvestForecast._dates=function(f){return f.minDate===f.maxDate?HarvestForecast._short(f.minDate):HarvestForecast._short(f.minDate)+'\u2013'+HarvestForecast._short(f.maxDate)};
+HarvestForecast._days=function(f){const a=f.daysMin!=null?f.daysMin:f.daysRemaining,b=f.daysRemaining;return !b?'ready':a===b?'~'+b+'d':a+'\u2013'+b+'d'};
 
 /* ═══════════════════════════════════════════════
    COST TRACKER
@@ -13438,16 +13637,16 @@ const GardenStats={
     let h='<div class="card" style="cursor:pointer;padding:var(--space-md);margin-bottom:var(--space-lg)" onclick="GardenStats.open()">';
     h+='<div class="chart-title">&#127793; Garden Stats</div>';
     h+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-xs);text-align:center;margin:var(--space-sm) 0">';
-    h+='<div><div style="font-size:1.1rem;font-weight:700">'+count+'</div><div style="font-size:.6rem;color:var(--text-tertiary);text-transform:uppercase">Plants</div></div>';
-    h+='<div><div style="font-size:1.1rem;font-weight:700">'+harvests+'</div><div style="font-size:.6rem;color:var(--text-tertiary);text-transform:uppercase">Harvests</div></div>';
-    h+='<div><div style="font-size:1.1rem;font-weight:700">'+yieldStr+'</div><div style="font-size:.6rem;color:var(--text-tertiary);text-transform:uppercase">Yield</div></div>';
-    h+='<div><div style="font-size:1.1rem;font-weight:700">'+(days>0?days+'d':'—')+'</div><div style="font-size:.6rem;color:var(--text-tertiary);text-transform:uppercase">Growing</div></div>';
+    h+='<div><div style="font-size:1.1rem;font-weight:700">'+count+'</div><div style="font-size:.75rem;color:var(--text-tertiary);text-transform:uppercase">Plants</div></div>';
+    h+='<div><div style="font-size:1.1rem;font-weight:700">'+harvests+'</div><div style="font-size:.75rem;color:var(--text-tertiary);text-transform:uppercase">Harvests</div></div>';
+    h+='<div><div style="font-size:1.1rem;font-weight:700">'+yieldStr+'</div><div style="font-size:.75rem;color:var(--text-tertiary);text-transform:uppercase">Yield</div></div>';
+    h+='<div><div style="font-size:1.1rem;font-weight:700">'+(days>0?days+'d':'—')+'</div><div style="font-size:.75rem;color:var(--text-tertiary);text-transform:uppercase">Growing</div></div>';
     h+='</div>';
     if(ms.next){
       h+='<div style="display:flex;align-items:center;gap:var(--space-sm);margin-top:var(--space-xs)">';
       h+='<span class="gs-milestone gs-milestone-next">&#127942; Next: '+ms.next+' plants</span>';
       h+='<div class="gs-progress" style="flex:1"><div class="gs-progress-bar" style="width:'+ms.pct+'%"></div></div>';
-      h+='<span style="font-size:.65rem;color:var(--text-tertiary)">'+ms.pct+'%</span>';
+      h+='<span style="font-size:.75rem;color:var(--text-tertiary)">'+ms.pct+'%</span>';
       h+='</div>';
     }else if(count>=1000){
       h+='<div style="margin-top:var(--space-xs)"><span class="gs-milestone gs-milestone-reached">&#127942; 1,000+ Plants — Master Grower</span></div>';
@@ -13770,7 +13969,7 @@ const PlantCompare={
       {label:'Strain',key:'strainName'},{label:'Type',key:'strainType'},{label:'Age',key:'age'},
       {label:'Stage',key:'stage'},{label:'Health',key:'health'},{label:'Environment',key:'env'},
       {label:'Feedings',key:'feedings',num:'feedNum'},{label:'IPM Issues',key:'ipmIssues'},
-      {label:'Clone Rate',key:'cloneRate'},{label:'Total Yield',key:'yield',num:'yieldNum'},
+      {label:'Rooting Rate',key:'cloneRate'},{label:'Total Yield',key:'yield',num:'yieldNum'},
       {label:'Avg Health Score',key:'avgHealth',num:'healthNum'}
     ];
     let h='<div style="overflow-x:auto"><table class="pc-table"><thead><tr><th>Metric</th>';
@@ -13847,7 +14046,7 @@ const Report={
     b+=this._stat(env?env.name:'—','Environment');
     b+=this._stat(feeds.length,'Feedings');
     b+=this._stat(ipm.length,'IPM Issues');
-    b+=this._stat(rate!==null?rate+'%':'N/A','Clone Rate');
+    b+=this._stat(rate!==null?rate+'%':'N/A','Rooting Rate');
     b+=this._stat(yield_>0?yield_.toFixed(1)+'g':'N/A','Total Yield');
     b+=this._stat(avgH,'Avg Health');
     b+='</div>';
@@ -18035,6 +18234,10 @@ function init(){
     TabBadges.refresh();
   });
   TabBadges.refresh(); /* initial paint */
+  MobileNav.initScroll();
+  /* After the rest of startup (Router.init, What's New, the ?demo/?action URL
+     cleanup) so the first history entry carries the clean URL. */
+  setTimeout(()=>BackNav.init(),0);
   Lightbox._wireOnce();
   DemoData._backfillLegacyTags();
   Router.init();

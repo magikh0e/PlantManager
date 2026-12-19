@@ -527,7 +527,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.27.0: Complete Feature Reference</div>
+  <div class="hero-byline">v2.28.0: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -589,7 +589,7 @@ kbd {
     <p>A good order to start in:</p>
     <ul>
       <li><strong>Add an environment</strong> for your grow tent, room, or outdoor space, over on the Environs tab.</li>
-      <li><strong>Add a mother plant</strong> from the Plants tab with <strong>+ Add Mother</strong>. Pick a strain from the catalog, or just type one in.</li>
+      <li><strong>Add a plant</strong> from the Plants tab with <strong>+ Add plant</strong>. Pick a strain from the catalog, or just type one in.</li>
       <li><strong>Set up a few tasks</strong> so watering, feeding, and pruning reminders don't slip.</li>
       <li><strong>Export a backup</strong> once you have some entries in. It's a plain JSON file from the gear menu that you keep.</li>
     </ul>
@@ -631,7 +631,8 @@ kbd {
 
     <span class="detail-label">Grouped Tab Navigation</span>
     <p>Below the header, the tab nav is organized into five sections: <strong>Dashboard</strong> (single tab) plus four dropdown groups: <strong>Plants</strong> (Plants / Clones / Strains), <strong>Care</strong> (Tasks / Feeding / IPM), <strong>Records</strong> (Journal / Harvest / Calendar), and <strong>Insights</strong> (Environs / Readings / Analytics). Click a group to reveal its sub-tabs. The parent group highlights cyan whenever any of its children is the active tab, so you always know where you are.</p>
-    <p>On phones (640px wide and narrower) a bottom bar takes over: <strong>Today</strong>, <strong>Plants</strong>, <strong>Clones</strong>, <strong>Log</strong> (quick actions for water, feeding, photos, clone batches and more), and <strong>More</strong> (every other screen, plus search and the tools menu). Today shows a badge for due and overdue tasks, and More shows a dot when there are IPM issues or environment alerts.</p>
+    <p>On phones (640px wide and narrower) a bottom bar takes over: <strong>Today</strong>, <strong>Plants</strong>, <strong>Clones</strong>, <strong>Log</strong> (quick actions for water, feeding, photos, clone batches and more), and <strong>More</strong> (every other screen, plus search, the tools menu, and Weather, Moon phase, and Cloud sync, which leave the header on phones to make room). Today shows a badge for due and overdue tasks, and More shows a dot when there are IPM issues or environment alerts.</p>
+    <p>The Android back gesture (or your browser&rsquo;s Back button) closes the open sheet or dialog first, then steps back through the tabs you visited, so it only leaves the app from the screen you started on.</p>
 
     <span class="detail-label">Tab Badges</span>
     <p>Three of the tab-group buttons can show a small numeric pill badge when there&rsquo;s something needing attention, visible at a glance from any tab, no need to open each one to check:</p>
@@ -674,7 +675,7 @@ kbd {
         <summary class="gear-group-summary"><span class="gg-emoji">&#127991;</span>Tags &amp; Labels<span class="gg-count">5 items</span></summary>
         <ul>
           <li><strong>&#127991; Print Plant Tags</strong>, generate printable QR code tags for all plants with generation badges (S1/F1/F2/F3+), parent lineage, and offspring counts.</li>
-          <li><strong>&#9986; Clone Tags</strong>, generate QR code tags for clone batches with mother reference, cutting counts, and success rate.</li>
+          <li><strong>&#9986; Clone Tags</strong>, generate QR code tags for clone batches with mother reference, cutting counts, and rooting rate.</li>
           <li><strong>&#129516; Breeding Cross Tags</strong>, QR labels for breeding crosses showing &#9792; Mother &times; &#9794; Father = Offspring.</li>
           <li><strong>&#127793; Seed Bank Labels</strong>, QR labels for seed packets with strain, seed count, germination rate, and age.</li>
           <li><strong>&#128269; QR Lookup</strong>, paste-to-decode scanner for all QR tag formats with database lookup.</li>
@@ -766,9 +767,9 @@ kbd {
   <div class="phase-body">
     <p>The Dashboard is your home screen. It's where you see the whole garden at once.</p>
     <span class="detail-label">Today</span>
-    <p>The dashboard opens on <strong>Today</strong>: overdue and due-today tasks with a checkbox so you can finish them right there, plants due for feeding (with a <strong>+ Feed</strong> button), and IPM treatments due for reapplication. When nothing is due, it tells you what's next.</p>
+    <p>The dashboard opens on <strong>Today</strong>: overdue and due-today tasks with a checkbox so you can finish them right there, plants due for feeding (with a <strong>+ Feed</strong> button; a plain watering doesn&rsquo;t count as a feeding, and a new plant isn&rsquo;t due until a week after you got it), and IPM treatments due for reapplication. When nothing is due, it tells you what's next.</p>
     <span class="detail-label">Garden at a Glance</span>
-    <p>Under Today is one row of counts: <strong>Mothers</strong>, <strong>Rooting</strong> (cuttings still rooting), <strong>Flowering</strong>, <strong>Issues</strong> (active IPM), and <strong>Yield</strong>. Tap any of them to jump to that screen. Environment alerts and low seed stock get their own <strong>Alerts</strong> section, with the <strong>Weather</strong> and <strong>Moon Phase</strong> cards below. Once you have plants, the banner image shrinks to a slim strip; the button in its corner opens it full size.</p>
+    <p>Under Today is one row of counts: <strong>Plants</strong> (with how many are mothers, meaning plants in veg or mature that you take cuttings from), <strong>Rooting</strong> (cuttings still rooting), <strong>Flowering</strong>, <strong>Issues</strong> (active IPM), and <strong>Yield</strong>. Tap any of them to jump to that screen. Environment alerts and low seed stock get their own <strong>Alerts</strong> section, with the <strong>Weather</strong> and <strong>Moon Phase</strong> cards below. Once you have plants, the banner image shrinks to a slim strip; the button in its corner opens it full size.</p>
 
     <span class="detail-label">Demo Data Banner</span>
     <p>If you loaded the demo fixture (via the Setup Wizard, the Command Palette, or a <code>?demo</code> URL), a banner appears between the hero and stats grid with three actions: <strong>Clear demo data</strong> (surgical removal of tagged records), <strong>+ Add my plant</strong> (start tracking real grows alongside the demo), or <strong>Keep mixed</strong> (hide the banner; reversible via Command Palette &rarr; <em>Show Demo Banner</em>). See the <a href="#getting-started">Getting Started</a> section for the full demo lifecycle.</p>
@@ -777,7 +778,7 @@ kbd {
     <p>A tip banner at the bottom of the dashboard cycles through 50+ helpful tips. Use the arrow buttons to navigate manually, or let them auto-rotate every 30 seconds. Click the &times; button on the right to permanently hide the banner, a small <strong>&#128161; Show tips</strong> pill appears in its place that you can click anytime to bring it back. Dismissal state persists in localStorage.</p>
 
     <span class="detail-label">Quick Actions</span>
-    <p>30 quick action buttons let you jump directly to any feature without switching tabs: Add Mother, Add Environ, Log Clones, Add Task, Log Reading, Log Feeding, Add Photo, Log Issue, Add Strain, Log Harvest, KNF Calculator, Seed Bank, Quick Water, Daily Snapshot, Feed Schedule, Costs, Grow Cycles, Compare Plants, Soil Mix Calc, Medium Fill Calc, Export Report, Pest ID, Pest Guide, VPD Calc, DLI Calc, Deficiency Wizard, Grow Runs, Breeding, Calibration, and Room Layout.</p>
+    <p>30 quick action buttons let you jump directly to any feature without switching tabs: Add plant, Add Environ, Cut clones, Add Task, Log Reading, Log Feeding, Add Photo, Log Issue, Add Strain, Log Harvest, KNF Calculator, Seed Bank, Quick Water, Daily Snapshot, Feed Schedule, Costs, Grow Cycles, Compare Plants, Soil Mix Calc, Medium Fill Calc, Export Report, Pest ID, Pest Guide, VPD Calc, DLI Calc, Deficiency Wizard, Grow Runs, Breeding, Calibration, and Room Layout.</p>
     <span class="detail-label">Overdue Tasks &amp; Environment Alerts</span>
     <p>If any tasks are overdue, they appear at the top of the dashboard with a red warning indicator. You can check them off right from the dashboard. Environment alerts display when any reading exceeds the thresholds you set (temp, humidity, pH).</p>
     <span class="detail-label">Activity Feed</span>
@@ -801,9 +802,10 @@ kbd {
   <div class="phase-body">
     <p>The Plants tab is where you manage your mother plants. Each card shows the plant&rsquo;s photo (or, without one, its initial on a color of its own), its nickname as the title with the strain underneath, a health badge, type, breeder, age, environment, growth stage, flowering dates, and clone rooting rate.</p>
     <span class="detail-label">Plant Detail</span>
-    <p>Tap a plant&rsquo;s name or photo, or its row in Table view, to open its detail. Up top are big <strong>Water</strong>, <strong>Feed</strong>, and <strong>Cut clones</strong> buttons. Below them: when it was last watered or fed, when you last took cuttings, its rooting rate, its newest clone batches and how far along they are, and its open tasks. Photo, Health check, Timeline, Lineage, and Archive sit underneath, and <strong>Edit</strong> is at the bottom. On phones the detail slides up from the bottom of the screen.</p>
+    <p>Tap a plant&rsquo;s name or photo, or its row in Table view, to open its detail. Up top are big <strong>Water</strong>, <strong>Feed</strong>, and <strong>Cut clones</strong> buttons. Below them: when it was last watered or fed, when you last took cuttings, its rooting rate, its newest clone batches and how far along they are, and its open tasks. Photo, Health check, Timeline, Lineage, and Archive sit underneath, and <strong>Edit</strong> is at the bottom; the less-used tools (IPM log, harvest, trichomes, training, dry-back, breeding, QR tag, compare, plant report, identify an issue) are under <strong>More tools</strong>. On phones the detail slides up from the bottom of the screen.</p>
+    <p>On phones the Plants tab lists each plant as a compact row: photo, nickname, strain, stage, and when it was last watered or fed, with a health warning first if something&rsquo;s wrong. Each row has a <strong>Water</strong> button; tap anywhere else on the row to open the plant&rsquo;s detail.</p>
     <span class="detail-label">Adding a Plant</span>
-    <p>Tap <strong>+ Add Mother</strong> and fill in the form. You can pick a strain from your Strain Library (which auto-fills strain, type, and breeder) or enter details manually. Fields include: strain name, strain type (indica/sativa/hybrid), breeder, genetics, source (seed/clone/tissue culture), date acquired, environment, growth stage, health status, photo, and notes.</p>
+    <p>Tap <strong>+ Add plant</strong> and fill in the form. You can pick a strain from your Strain Library (which auto-fills strain, type, and breeder) or enter details manually. Fields include: strain name, strain type (indica/sativa/hybrid), breeder, genetics, source (seed/clone/tissue culture), date acquired, environment, growth stage, health status, photo, and notes.</p>
     <span class="detail-label">Health Status</span>
     <p>Each plant has a health status: <strong>Thriving</strong>, <strong>Healthy</strong>, <strong>Stressed</strong>, <strong>Sick</strong>, or <strong>Quarantine</strong>. This status appears as a colored badge on the card and is used for filtering.</p>
 
@@ -900,7 +902,7 @@ kbd {
   <div class="phase-body">
     <p>The Clones tab tracks clone batches taken from your mother plants. You log a batch when you take the cuttings, then count them as they root or fail.</p>
     <span class="detail-label">Clone Batch Fields</span>
-    <p>When you log a batch (from <strong>Cut clones</strong> on a plant, the Log button, or <strong>+ Log Clone Batch</strong>), you only enter what you know at cut time:</p>
+    <p>When you log a batch (from <strong>Cut clones</strong> on a plant, the Log button, or <strong>+ Cut clones</strong> on the Clones tab), you only enter what you know at cut time:</p>
     <ul>
       <li><strong>Mother Plant</strong>, the source mother.</li>
       <li><strong>Clone Date</strong>, when the cuttings were taken.</li>
@@ -917,9 +919,9 @@ kbd {
     <p>The top of the tab shows batches, total clones, rooting rate, and how many cuttings are actively rooting. Each batch card shows a color-coded progress bar (green = rooted, red = failed, gray = pending).</p>
     <p>The rooting rate counts only cuttings that have finished: rooted &divide; (rooted + failed). Cuttings still rooting aren&rsquo;t counted as failures, so a new batch shows a dash until results come in. The same rate appears on each mother&rsquo;s card and detail, in Analytics, and in reports.</p>
     <span class="detail-label">Keep One as a Mother</span>
-    <p>On a batch with rooted cuttings, <strong>Keep one as a mother</strong> opens Add Mother already filled in: the same strain, source set to Clone, this mother as the parent (so it shows up in Lineage), vegetative stage, and the same environment. Give it a nickname and save; the batch then shows how many plants it has given you.</p>
+    <p>On a batch with rooted cuttings, <strong>Keep one as a mother</strong> opens the plant form already filled in: the same strain, source set to Clone, this mother as the parent (so it shows up in Lineage), vegetative stage, and the same environment. Give it a nickname and save; the batch then shows how many plants it has given you.</p>
     <span class="detail-label">Clone QR Tags</span>
-    <p>Tap the <strong>&#127991; Tag</strong> button on any clone card to generate a printable QR label. Clone tags include the mother plant reference, strain with generation label, cutting date, rooted/failed/total counts, success rate, and rooting status. Print all clone tags at once from the gear menu via <strong>Clone Tags</strong>. The QR payload uses the TRM-C format and can be decoded with the QR Lookup tool.</p>
+    <p>Tap the <strong>&#127991; Tag</strong> button on any clone card to generate a printable QR label. Clone tags include the mother plant reference, strain with generation label, cutting date, rooted/failed/total counts, rooting rate, and rooting status. Print all clone tags at once from the gear menu via <strong>Clone Tags</strong>. The QR payload uses the TRM-C format and can be decoded with the QR Lookup tool.</p>
   </div>
 </div>
 
@@ -1162,7 +1164,7 @@ kbd {
       <li><strong>Feeding pH Drift</strong>, line chart comparing pH In vs pH Out across feedings.</li>
       <li><strong>Feeding EC/PPM Drift</strong>, line chart comparing EC In vs EC Out with nutrient uptake trends.</li>
       <li><strong>Feeding Frequency</strong>, feedings per week bar chart color-coded by pH drift severity.</li>
-      <li><strong>Clone Success Rates</strong>, bar chart comparing rooted vs failed counts per mother.</li>
+      <li><strong>Rooting Rates</strong>, bar chart comparing rooted vs failed counts per mother.</li>
       <li><strong>Family Tree</strong>, visual lineage tree showing mother-clone relationships.</li>
       <li><strong>Health Distribution</strong>, donut chart of plant health statuses.</li>
       <li><strong>IPM Overview</strong>, bar chart of pest/disease types by severity.</li>
@@ -1410,7 +1412,7 @@ kbd {
     <p>When demo data is detected, a banner appears at the top of the dashboard (between the hero and stats grid) with three actions:</p>
     <ul>
       <li><strong>Clear demo data</strong>, opens a confirmation modal listing the per-category record counts that will be removed (e.g. <em>plants &minus;6, harvests &minus;5, feedings &minus;41, ...</em>). On confirm, only <code>_demo:true</code> records are removed, your own data is preserved.</li>
-      <li><strong>+ Add my plant</strong>, opens the Add Mother Plant form. The demo records stay in place alongside your new plant. Useful if you want to keep the demo around as a reference while you build your own grow.</li>
+      <li><strong>+ Add my plant</strong>, opens the Add Plant form. The demo records stay in place alongside your new plant. Useful if you want to keep the demo around as a reference while you build your own grow.</li>
       <li><strong>Keep mixed</strong>, hides the banner permanently for this session (saved in localStorage as <code>demoBannerDismissed</code>). The demo records stay loaded but the prompt stops nagging. You can restore the banner anytime via Command Palette &rarr; <em>Show Demo Banner</em>.</li>
     </ul>
     <p>The <strong>Clear Demo Data</strong> action is also reachable independently of the banner via:</p>
@@ -1436,7 +1438,7 @@ kbd {
     <p>Open from the gear menu or Dashboard. Compute the exact amount of each nutrient product for any water volume and target EC/PPM. Select from saved products or the built-in catalog. Each product row has a <strong>unit selector</strong>: <strong>ml/gal</strong> for liquids or <strong>tbsp/gal</strong> for dry amendments (Epsom salt, cal-mag powder, top-dress), so a single recipe can mix liquid and dry inputs. The results table shows the amount needed per product with total EC. Save and load preset mixes; a warning appears when total EC exceeds the target.</p>
 
     <span class="detail-label">Harvest Forecast</span>
-    <p>Open from the gear menu or Dashboard. Predicts harvest dates and estimated yields for all flowering plants using historical strain data plus configured flowering times. The Dashboard widget shows the next 3 upcoming harvests. The full modal displays progress bars, yield ranges (min/max), and confidence badges (high, medium, or low based on available data points).</p>
+    <p>Open from the gear menu or Dashboard. Predicts harvest dates and estimated yields for all flowering plants using historical strain data plus configured flowering times. The Dashboard widget shows the next 3 upcoming harvests. The full modal displays progress bars, yield ranges (min/max), and confidence badges (high, medium, or low based on available data points). Each plant&rsquo;s harvest window is shown as a date range with the matching days remaining, for example <em>Dec 29&ndash;Jan 5 &middot; 10&ndash;17d</em>.</p>
 
     <span class="detail-label">IPM Spray Rotation Planner</span>
     <p>Open from the gear menu or Dashboard. Create named spray rotations with products from the IPM catalog, each with configurable day intervals. A <strong>4-week calendar</strong> shows the color-coded spray schedule organized by product category (insecticide, miticide, fungicide, biological, organic, KNF). Tracks next due spray with overdue warnings. The Dashboard widget shows the next upcoming spray. Cross-references existing IPM logs for compliance tracking.</p>
@@ -1622,6 +1624,7 @@ kbd {
 
     <span class="detail-label">Screen Reader Support</span>
     <p>Icon-only buttons (gear, weather, moon, cloud-sync, theme-toggle, modal-close, backup-nudge) all carry <code>aria-label</code> attributes describing their purpose. The toast container has <code>role=&quot;status&quot;</code> with <code>aria-live=&quot;polite&quot;</code> so success and error messages get announced. The settings menu has <code>aria-haspopup</code> and <code>aria-expanded</code> that update as it opens and closes. Top-level landmarks use semantic <code>&lt;header role=&quot;banner&quot;&gt;</code>, <code>&lt;nav role=&quot;navigation&quot;&gt;</code>, and <code>&lt;main role=&quot;main&quot;&gt;</code>.</p>
+    <p>Task checkboxes on Today and the Tasks tab can be reached with <kbd>Tab</kbd> and ticked with <kbd>Space</kbd>, and each is named after its task. Every form field is linked to its label, so screen readers announce what each one is. In the light theme the accent colors are deepened to meet WCAG AA contrast, and interface labels are at least 12px.</p>
 
     <span class="detail-label">Modals &amp; Dialogs</span>
     <p>All modal dialogs in the app (forms, confirms, calculators, the photo lightbox, command palette, About, Changelog viewer) carry <code>role=&quot;dialog&quot;</code>, <code>aria-modal=&quot;true&quot;</code>, and <code>aria-labelledby</code> pointing at the modal title so screen readers announce them correctly. A <strong>focus trap</strong> keeps <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> cycling inside the open modal so keyboard users can&rsquo;t accidentally tab out into background content. On open, focus moves to the first form field (or the first action button if there are no fields); on close, focus is <strong>restored to whatever element opened the modal</strong>, so keyboard users continue right where they left off instead of being dumped at the top of the page.</p>
@@ -1691,7 +1694,7 @@ kbd {
     <ul>
       <li><strong>Install App</strong>, fires the native install prompt (Android/Chrome) or the iOS Add-to-Home-Screen walkthrough</li>
       <li><strong>About Plant Manager</strong>, opens the About dialog with version, GitHub, license, and links to What&rsquo;s New / Full Changelog / Help</li>
-      <li><strong>Show What&rsquo;s New</strong>, replays the release-notes popup for the current version. The popup that appears on its own after an update lists every version since you last opened the app, newest first.</li>
+      <li><strong>Show What&rsquo;s New</strong>, shows the notes for the last three releases, newest first. The popup that appears on its own after an update lists every version since you last opened the app.</li>
       <li><strong>View Changelog</strong>, renders the full <code>CHANGELOG.txt</code> in a styled in-app modal (version dividers, FEATURE/POLISH/FIX section labels, scrollable history back to v1.0.0)</li>
       <li><strong>Run Setup Wizard</strong>, replays the first-run wizard at any time, even after you&rsquo;ve dismissed it</li>
       <li><strong>Toggle Theme</strong>, cycles Dark &rarr; Light &rarr; Auto without leaving the keyboard</li>
@@ -1704,8 +1707,8 @@ kbd {
     <span class="detail-label">Context-Aware New</span>
     <p>Press <kbd>n</kbd> to open the &ldquo;new&rdquo; form for whatever tab you&rsquo;re currently on:</p>
     <ul>
-      <li><strong>Plants</strong>, opens Add Mother Plant</li>
-      <li><strong>Clones</strong>, opens Log Clones</li>
+      <li><strong>Plants</strong>, opens Add Plant</li>
+      <li><strong>Clones</strong>, opens Cut Clones</li>
       <li><strong>Strains</strong>, opens Add Strain</li>
       <li><strong>Tasks</strong>, opens Add Task</li>
       <li><strong>Feeding</strong>, opens Log Feeding</li>
@@ -1714,7 +1717,7 @@ kbd {
       <li><strong>Harvest</strong>, opens Log Harvest</li>
       <li><strong>Environs</strong>, opens Add Environment</li>
       <li><strong>Readings</strong>, opens Log Environment Reading</li>
-      <li><strong>Dashboard / Calendar / Analytics</strong>, falls back to Add Mother Plant or Add Task</li>
+      <li><strong>Dashboard / Calendar / Analytics</strong>, falls back to Add Plant or Add Task</li>
     </ul>
 
     <span class="detail-label">Vim-Style Go-To</span>
@@ -1735,7 +1738,7 @@ kbd {
     <ul>
       <li><code>?demo</code> or <code>#demo</code>, auto-loads the demo data fixture on page load. Existing-data users get a confirm prompt before anything is added. Useful for sharing a preview link with friends.</li>
       <li><code>?action=quickwater</code>, opens the Quick Water modal directly. Used by the &ldquo;Quick Water&rdquo; home-screen shortcut on Android (long-press the launcher icon).</li>
-      <li><code>?action=addplant</code>, opens the Add Mother Plant form directly. Used by the &ldquo;Add Plant&rdquo; home-screen shortcut.</li>
+      <li><code>?action=addplant</code>, opens the Add Plant form directly. Used by the &ldquo;Add Plant&rdquo; home-screen shortcut.</li>
       <li><code>?action=snapshot</code>, generates today&rsquo;s Daily Snapshot directly. Used by the &ldquo;Daily Snapshot&rdquo; home-screen shortcut.</li>
     </ul>
     <p>All special URL parameters are stripped via <code>history.replaceState</code> after they fire, so a normal reload won&rsquo;t re-trigger them.</p>

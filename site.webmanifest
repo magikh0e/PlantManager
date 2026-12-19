@@ -49,9 +49,9 @@
       "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Add Mother Plant",
+      "name": "Add Plant",
       "short_name": "Add Plant",
-      "description": "Open the new mother plant form",
+      "description": "Open the new plant form",
       "url": "/?action=addplant",
       "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
     },
