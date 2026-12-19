@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo-512.png" width="260" alt="Plant Manager badge: a mother plant drawn in glowing green lines with circuit-trace roots, branching to two clone cuttings, ringed by water, temperature, genetics, chart and magnifier icons, in a riveted metal frame under PLANT MANAGER and GROW TRACKER banners.">
+</p>
+
 # Tropical Roots Maui: Plant Manager
 
 A single-file cultivation management app for tracking mother plants, clones,
