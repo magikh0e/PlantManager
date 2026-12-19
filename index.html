@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.25.2",
+  "softwareVersion": "2.25.3",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -964,6 +964,23 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .pol-more-menu button.pol-archive{color:#e05c3a;border-top:1px solid var(--border-subtle);margin-top:4px;padding-top:10px}
 .pol-more-menu button.pol-archive:hover{background:rgba(224,92,58,.1);color:#e05c3a}
 
+/* ── Archived plants view + paused-task note (.arc-*) ── */
+.arc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap;margin:var(--space-md) 0 var(--space-md)}
+.arc-title{font-size:1rem;font-weight:700;color:var(--text-primary)}
+.arc-sub{font-size:.8rem;color:var(--text-secondary);margin-top:2px;max-width:60ch}
+.arc-list{display:flex;flex-direction:column;gap:var(--space-sm)}
+.arc-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm) var(--space-md);flex-wrap:wrap;padding:var(--space-sm) var(--space-md)}
+.arc-row:hover{transform:none}
+.arc-main{min-width:0;flex:1 1 14rem}
+.arc-name{font-weight:600;color:var(--text-primary);overflow-wrap:anywhere}
+.arc-meta{font-size:.78rem;color:var(--text-secondary);margin-top:2px}
+.arc-actions{display:flex;gap:var(--space-sm);flex-shrink:0}
+.arc-foot{text-align:center;margin-top:var(--space-lg)}
+.arc-note{margin-top:var(--space-lg);padding:var(--space-sm) var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);font-size:.8rem;color:var(--text-secondary)}
+.arc-link{background:none;border:0;padding:.25rem 0;color:var(--cyan);font-size:.8rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.arc-link:hover{color:var(--text-primary)}
+[data-theme="light"] .arc-link{color:#00756f}
+
 /* ── Polish: inline feed CTA on alerts ── */
 .pol-feed-alert{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-md);border-left:3px solid var(--orange);font-size:.85rem;background:var(--bg-card);border-radius:var(--radius);transition:border-left-color .2s ease}
 .pol-feed-alert:hover{border-left-color:var(--cyan)}
@@ -1619,7 +1636,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.25.2';
+const APP_VERSION = '2.25.3';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -1634,9 +1651,17 @@ const U = {
     const t=label||'Open help guide';
     return '<a class="help-icon" href="/PlantManagerHelp.html#'+(anchor||'')+'" target="_blank" rel="noopener" title="'+U.esc(t)+'" aria-label="'+U.esc(t)+'" onclick="event.stopPropagation()">?</a>';
   },
-  today(){ return new Date().toISOString().split('T')[0] },
+  /* Calendar dates are LOCAL. toISOString() is UTC, which rolls the date
+     forward every evening west of Greenwich (Maui: from 2pm). Never use it
+     for a 'YYYY-MM-DD'; use U.ymd(date) instead. */
+  ymd(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') },
+  today(){ return U.ymd(new Date()) },
   parseDate(s){ const p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]) },
   daysBetween(a,b){ return Math.floor((b-a)/864e5) },
+  /* Whole calendar days from today to a 'YYYY-MM-DD' (negative = past).
+     Rounded so DST's 23h/25h days can't shift the count. */
+  daysUntil(s){ return Math.round((U.parseDate(s)-U.parseDate(U.today()))/864e5) },
+  dueLabel(s){ const d=U.daysUntil(s); return d===0?'Today':d===1?'Tomorrow':d<0?(-d)+'d overdue':'In '+d+'d' },
   formatDate(s){
     if(!s) return '—';
     const d=U.parseDate(s);
@@ -1801,6 +1826,8 @@ const Store = {
       if(this._data.settings.lastCalibrationDate===undefined) this._data.settings.lastCalibrationDate=null;
       if(this._data.settings.roomLayouts===undefined) this._data.settings.roomLayouts={};
       if(this._data.mothers) Object.values(this._data.mothers).forEach(m=>{if(m.parentMotherId===undefined) m.parentMotherId=''});
+      /* Pre-2.25.3 demo data wrote failCount; the app reads failureCount. */
+      if(this._data.clones) Object.values(this._data.clones).forEach(c=>{if(c&&c.failureCount==null&&c.failCount!=null){c.failureCount=c.failCount;delete c.failCount}});
     }catch(e){this._data=this._default()}
   },
   save(){
@@ -1863,6 +1890,10 @@ const Store = {
   mothersInEnv(envId){return this.mothersArray().filter(m=>m.environmentId===envId)},
   clonesArray(){return Object.values(this._data.clones).sort((a,b)=>new Date(b.cloneDate)-new Date(a.cloneDate))},
   tasksArray(){return Object.values(this._data.tasks).sort((a,b)=>a.nextDueDate>b.nextDueDate?1:-1)},
+  /* A task is paused while its plant is archived: kept, but left out of due
+     lists, badges, notifications and reports until the plant is restored. */
+  taskPaused(t){const m=t&&t.motherId?this._data.mothers[t.motherId]:null;return !!(m&&m.archived)},
+  activeTasksArray(){return this.tasksArray().filter(t=>t.enabled&&!this.taskPaused(t))},
   envArray(){return Object.values(this._data.envLogs).sort((a,b)=>b.timestamp-a.timestamp)},
   completionsFor(taskId){return Object.values(this._data.taskCompletions).filter(c=>c.taskId===taskId)},
   clonesForMother(mid){return Object.values(this._data.clones).filter(c=>c.motherId===mid)},
@@ -2473,8 +2504,7 @@ const TabBadges={
     let careCount=0;
     try{
       const today=U.today();
-      Store.tasksArray().forEach(t=>{
-        if(!t.enabled) return;
+      Store.activeTasksArray().forEach(t=>{
         if(t.nextDueDate&&t.nextDueDate<=today) careCount++;
       });
     }catch(e){}
@@ -3070,7 +3100,7 @@ const Dashboard={
     const envCount=Store.environmentsArray().length;
     const allClones=Store.clonesArray();
     const activeClones=allClones.filter(c=>!['transplanted','failed'].includes(c.rootingStatus));
-    const allTasks=Store.tasksArray().filter(t=>t.enabled);
+    const allTasks=Store.activeTasksArray();
     const today=U.today();
     const overdue=allTasks.filter(t=>t.nextDueDate<today);
     const dueToday=allTasks.filter(t=>t.nextDueDate===today);
@@ -3134,10 +3164,9 @@ const Dashboard={
       h+='<div class="task-list" style="margin-bottom:var(--space-lg)">';
       overdue.forEach(t=>{
         const m=t.motherId?Store.getById('mothers',t.motherId):null;
-        const days=U.daysBetween(U.parseDate(t.nextDueDate),new Date());
         h+='<div class="card task-card"><div class="task-check"><label><input type="checkbox" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark">&#10003;</span></label></div>';
         h+='<div class="task-body"><div class="task-title">'+taskIcon(t.taskType)+' '+U.esc(t.description)+'</div>';
-        h+='<div class="task-sub">'+(m?'<span>'+U.esc(U.pn(m))+'</span>':'')+'<span class="task-due overdue">'+days+'d overdue</span>';
+        h+='<div class="task-sub">'+(m?'<span>'+U.esc(U.pn(m))+'</span>':'')+'<span class="task-due overdue">'+U.dueLabel(t.nextDueDate)+'</span>';
         if(t.scheduleType==='recurring') h+='<span class="task-recurring-badge">Every '+t.intervalDays+'d</span>';
         h+='</div></div></div>';
       });
@@ -3349,8 +3378,11 @@ const Plants={
   _search:'',_filter:'all',_selectMode:false,_selected:[],_viewMode:'grid',
   render(){
     const mothers=Store.mothersArray();
+    const archived=Store.allMothersArray().filter(m=>m.archived);
+    if(this._filter==='archived'&&!archived.length) this._filter='all';
+    const showArc=this._filter==='archived';
     let filtered=mothers;
-    if(this._filter!=='all') filtered=filtered.filter(m=>m.healthStatus===this._filter);
+    if(this._filter!=='all'&&!showArc) filtered=filtered.filter(m=>m.healthStatus===this._filter);
     if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(m=>{const env=m.environmentId?Store.getById('environments',m.environmentId):null;return(m.strainName+' '+(m.nickname||'')+' '+m.breeder+' '+(env?env.name:m.location||'')+' '+m.notes).toLowerCase().includes(q)})}
 
     let h='<div class="toolbar">';
@@ -3363,8 +3395,14 @@ const Plants={
     ['thriving','healthy','stressed','sick','quarantine'].forEach(s=>{
       h+='<option value="'+s+'"'+(this._filter===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>';
     });
+    if(archived.length) h+='<option value="archived"'+(showArc?' selected':'')+'>Archived ('+archived.length+')</option>';
     h+='</select></div>';
     h+=_guideLinks([['Mother Plants','mother-plant-guide.html'],['Plant Training (LST)','plant-training-guide.html'],['Deficiency Guide','plant-deficiency-guide.html'],['Pheno-Hunting','pheno-hunting-guide.html'],['Vegetative Stage','vegetative-stage-guide.html']]);
+
+    if(showArc){
+      document.getElementById('panel-plants').innerHTML=h+Plants._archivedHtml(archived);
+      return;
+    }
 
     if(this._selectMode&&filtered.length){
       const selCount=this._selected.length;
@@ -3455,7 +3493,47 @@ const Plants={
       });
       h+='</div>';
     }
+    if(archived.length) h+='<div class="arc-foot"><button class="arc-link" onclick="Plants.showArchived()">'+archived.length+' archived plant'+(archived.length>1?'s':'')+'</button></div>';
     document.getElementById('panel-plants').innerHTML=h;
+  },
+  /* Archived plants keep every log; restoring brings back their tasks too. */
+  _archivedHtml(list){
+    const R={harvested:'Harvested',retired:'Retired',died:'Died',culled:'Culled'};
+    list=list.slice().sort((a,b)=>(b.archivedAt||b.updatedAt||0)-(a.archivedAt||a.updatedAt||0));
+    let h='<div class="arc-head"><div><div class="arc-title">Archived plants ('+list.length+')</div>';
+    h+='<div class="arc-sub">History is kept. Tasks for these plants are paused until you restore them.</div></div>';
+    h+='<button class="btn btn-ghost btn-sm" onclick="Plants._onFilter(\'all\')">Back to active plants</button></div>';
+    h+='<div class="arc-list">';
+    list.forEach(m=>{
+      const paused=Store.tasksArray().filter(t=>t.enabled&&t.motherId===m.id).length;
+      const bits=[];
+      bits.push(R[m.archiveReason]||'No reason recorded');
+      if(m.archivedAt) bits.push('archived '+U.formatDate(U.ymd(new Date(m.archivedAt))));
+      if(paused) bits.push(paused+' paused task'+(paused>1?'s':''));
+      h+='<div class="card arc-row">';
+      h+='<div class="arc-main"><div class="arc-name">'+U.esc(U.pn(m))+'</div><div class="arc-meta">'+bits.map(U.esc).join(' &middot; ')+'</div></div>';
+      h+='<div class="arc-actions"><button class="btn btn-ghost btn-sm" onclick="PlantTimeline.openForPlant(\''+m.id+'\')">Timeline</button>';
+      h+='<button class="btn btn-outline btn-sm" onclick="Plants.restore(\''+m.id+'\')">Restore</button></div>';
+      h+='</div>';
+    });
+    h+='</div>';
+    return h;
+  },
+  showArchived(){this._filter='archived';this._selectMode=false;this._selected=[];if(Router._current!=='plants') Router.switchTo('plants');else this.render()},
+  _taskCount(ids){return Store.tasksArray().filter(t=>t.enabled&&ids.includes(t.motherId)).length},
+  restore(id){
+    const m=Store.getById('mothers',id);if(!m||!m.archived) return;
+    const prev={r:m.archiveReason,a:m.archivedAt};
+    m.archived=false;delete m.archiveReason;delete m.archivedAt;
+    Store.set('mothers',id,m);
+    Store.addActivity('plant_unarchived','Restored mother: '+U.pn(m),id);
+    const n=this._taskCount([id]);
+    Toast.show('Restored "'+U.pn(m)+'"'+(n?' · '+n+' task'+(n>1?'s':'')+' resumed':''),'success',{duration:6000,undo:()=>{
+      const cur=Store.getById('mothers',id);if(!cur)return;
+      cur.archived=true;if(prev.r)cur.archiveReason=prev.r;if(prev.a)cur.archivedAt=prev.a;
+      Store.set('mothers',id,cur);
+      Toast.show('Archived again','info');
+    }});
   },
   _onSearch:U.debounce(function(v){Plants._search=v;Plants.render()},300),
   _onFilter(v){this._filter=v;this.render()},
@@ -3508,13 +3586,7 @@ const Plants={
     Toast.show(this._selected.length+' plants moved','success');
     this._selected=[];this._selectMode=false;Modal.close();
   },
-  _batchArchive(){
-    if(!confirm('Archive '+this._selected.length+' plants? They will be hidden from active plants.')) return;
-    this._selected.forEach(id=>{const m=Store.getById('mothers',id);if(m){m.archived=true;Store.set('mothers',id,m)}});
-    Store.addActivity('batch','Batch archived '+this._selected.length+' plants');
-    Toast.show(this._selected.length+' plants archived','info');
-    this._selected=[];this._selectMode=false;
-  },
+  _batchArchive(){if(this._selected.length) this._archivePicker(this._selected.slice(),true)},
   _onSourceChange(val){const g=document.getElementById('parentMotherGroup');if(g) g.style.display=val==='clone'?'block':'none'},
   _buildForm(m){
     m=m||{};
@@ -3696,34 +3768,52 @@ const Plants={
       Modal.close();Toast.show('Plant updated!');
     });
   },
-  handleDelete(id){
-    const m=Store.getById('mothers',id);if(!m) return;
-    /* Ask why the plant is leaving the active roster — the reason feeds the
-       Strain Comparison cost breakdown (Died/Culled count as money lost). */
-    let h='<p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:var(--space-md)">Archiving <strong>'+U.esc(U.pn(m))+'</strong>. What happened to it?</p>';
+  handleDelete(id){this._archivePicker([id])},
+  /* Ask why the plant(s) are leaving the active roster. The reason feeds the
+     Strain Comparison cost breakdown (Died/Culled count as money lost). */
+  _archivePicker(ids,fromBatch){
+    ids=ids.filter(id=>Store.getById('mothers',id));if(!ids.length) return;
+    this._archiveIds=ids;this._archiveFromBatch=!!fromBatch;
+    const one=ids.length===1?Store.getById('mothers',ids[0]):null;
+    const tasks=this._taskCount(ids);
+    let h='<p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:var(--space-md)">Archiving <strong>'+(one?U.esc(U.pn(one)):ids.length+' plants')+'</strong>. What happened to '+(one?'it':'them')+'?</p>';
     h+='<div style="display:flex;flex-direction:column;gap:var(--space-sm)">';
     [['harvested','Harvested','Grown out and harvested'],
      ['retired','Retired / cloned out','Mother retired after taking cuttings'],
      ['died','Died','Lost to pests, disease, or environment'],
      ['culled','Culled','Removed on purpose (male, runt, etc.)']].forEach(r=>{
-      h+='<button class="btn btn-outline" style="justify-content:flex-start;text-align:left" onclick="Plants._doArchive(\''+id+'\',\''+r[0]+'\')"><strong>'+r[1]+'</strong> &mdash; <span style="font-size:.72rem;color:var(--text-tertiary)">'+r[2]+'</span></button>';
+      h+='<button class="btn btn-outline" style="justify-content:flex-start;text-align:left" onclick="Plants._doArchive(\''+r[0]+'\')"><strong>'+r[1]+'</strong><span style="font-size:.72rem;color:var(--text-tertiary);margin-left:.5rem">'+r[2]+'</span></button>';
     });
     h+='</div>';
-    Modal.open('Archive plant',h,'<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button>');
+    h+='<p style="font-size:.75rem;color:var(--text-tertiary);margin-top:var(--space-md)">History is kept and you can restore '+(one?'it':'them')+' from Plants &rsaquo; Archived.'+(tasks?' '+tasks+' open task'+(tasks>1?'s':'')+' will pause until then.':'')+'</p>';
+    Modal.open(ids.length>1?'Archive '+ids.length+' plants':'Archive plant',h,'<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button>');
   },
-  _doArchive(id,reason){
-    const m=Store.getById('mothers',id);if(!m) return;
-    Modal.close();
-    const prevReason=m.archiveReason;
-    m.archived=true;m.archiveReason=reason;
-    Store.set('mothers',id,m);
-    Store.addActivity('plant_archived','Archived mother: '+U.pn(m)+' — '+reason,id);
-    Toast.show('Archived "'+U.pn(m)+'" ('+reason+')','info',{undo:()=>{
-      const cur=Store.getById('mothers',id);if(!cur)return;
-      cur.archived=false;cur.archiveReason=prevReason;
-      Store.set('mothers',id,cur);
-      Store.addActivity('plant_unarchived','Restored mother: '+U.pn(cur),id);
-      Toast.show('Plant restored');
+  _doArchive(reason){
+    const ids=(this._archiveIds||[]).filter(id=>Store.getById('mothers',id));this._archiveIds=null;
+    Modal.close();if(!ids.length) return;
+    const batch=ids.length>1,at=Date.now(),prev={};
+    if(this._archiveFromBatch){this._selected=[];this._selectMode=false}
+    else this._selected=this._selected.filter(x=>!ids.includes(x));
+    this._archiveFromBatch=false;
+    ids.forEach(id=>{
+      const m=Store.getById('mothers',id);
+      prev[id]={r:m.archiveReason,a:m.archivedAt};
+      m.archived=true;m.archiveReason=reason;m.archivedAt=at;
+      Store.set('mothers',id,m);
+    });
+    const first=Store.getById('mothers',ids[0]);
+    Store.addActivity(batch?'batch':'plant_archived',batch?'Batch archived '+ids.length+' plants ('+reason+')':'Archived mother: '+U.pn(first)+' ('+reason+')',batch?'':ids[0]);
+    const tasks=this._taskCount(ids);
+    Toast.show((batch?ids.length+' plants archived':'Archived "'+U.pn(first)+'"')+' ('+reason+')'+(tasks?' · '+tasks+' task'+(tasks>1?'s':'')+' paused':''),'info',{duration:8000,undo:()=>{
+      ids.forEach(id=>{
+        const cur=Store.getById('mothers',id);if(!cur)return;
+        cur.archived=false;
+        if(prev[id].r)cur.archiveReason=prev[id].r;else delete cur.archiveReason;
+        if(prev[id].a)cur.archivedAt=prev[id].a;else delete cur.archivedAt;
+        Store.set('mothers',id,cur);
+      });
+      Store.addActivity('plant_unarchived',batch?'Restored '+ids.length+' plants':'Restored mother: '+U.pn(first),batch?'':ids[0]);
+      Toast.show(batch?ids.length+' plants restored':'Plant restored');
     }});
   }
 };
@@ -3879,6 +3969,9 @@ window.Environments=Environments;
    ═══════════════════════════════════════════════ */
 const Clones={
   _filterMother:'all',_filterStatus:'all',
+  /* Safe counts for one batch. Older demo data and some imports wrote
+     failCount instead of failureCount, and any field can be missing. */
+  _n(c){const t=Math.max(0,+c.countTaken||0),s=Math.max(0,+c.successCount||0),f=Math.max(0,+(c.failureCount!=null?c.failureCount:c.failCount)||0);return{t:t,s:s,f:f,p:Math.max(0,t-s-f)}},
   render(){
     const mothers=Store.mothersArray();
     let batches=Store.clonesArray();
@@ -3886,10 +3979,10 @@ const Clones={
     if(this._filterStatus!=='all') batches=batches.filter(c=>c.rootingStatus===this._filterStatus);
 
     const totalBatches=batches.length;
-    const totalClones=batches.reduce((s,b)=>s+b.countTaken,0);
-    const totalSuccess=batches.reduce((s,b)=>s+b.successCount,0);
+    const totalClones=batches.reduce((s,b)=>s+Clones._n(b).t,0);
+    const totalSuccess=batches.reduce((s,b)=>s+Clones._n(b).s,0);
     const avgRate=totalClones?Math.round(totalSuccess/totalClones*100):0;
-    const activeRooting=batches.filter(c=>['cutting','callusing','rooting'].includes(c.rootingStatus)).reduce((s,b)=>s+(b.countTaken-b.successCount-b.failureCount),0);
+    const activeRooting=batches.filter(c=>['cutting','callusing','rooting'].includes(c.rootingStatus)).reduce((s,b)=>s+Clones._n(b).p,0);
 
     let h='<div class="toolbar">';
     h+='<button class="btn btn-primary" onclick="Clones.openAddModal()">+ Log Clone Batch</button>';
@@ -3912,40 +4005,53 @@ const Clones={
     h+='</div>';
 
     if(!batches.length){
-      h+='<div class="empty-state"><div class="empty-icon">&#9986;</div><div class="empty-text">No clone batches yet. Log your first batch!</div></div>';
+      const any=Store.clonesArray().length;
+      h+='<div class="empty-state"><div class="empty-icon">&#9986;</div><div class="empty-text">'+(any?'No batches match these filters.':'No clone batches yet. Log your first batch!')+'</div></div>';
     }else{
       h+='<div class="clone-grid">';
       batches.forEach(c=>{
-        const m=Store.getById('mothers',c.motherId);
-        const pending=c.countTaken-c.successCount-c.failureCount;
-        const rate=c.countTaken?Math.round(c.successCount/c.countTaken*100):0;
-        const sPct=c.countTaken?(c.successCount/c.countTaken*100):0;
-        const fPct=c.countTaken?(c.failureCount/c.countTaken*100):0;
-        const pPct=100-sPct-fPct;
-        h+='<div class="card clone-card"><div class="card-body">';
-        h+='<div class="clone-main">';
-        h+='<div class="clone-title">'+(m?U.esc(U.pn(m)):'Unknown Mother')+'</div>';
-        h+='<div class="clone-subtitle">'+U.formatDate(c.cloneDate)+' &middot; '+U.esc(c.rootingMedium.replace('_',' '))+' &middot; <span class="badge-'+statusColor(c.rootingStatus)+'\" style="padding:.1rem .4rem;border-radius:3px;font-size:.6rem;font-weight:700">'+c.rootingStatus+'</span></div>';
-        h+='<div class="progress-bar"><div class="seg-success" style="width:'+sPct+'%"></div><div class="seg-fail" style="width:'+fPct+'%"></div><div class="seg-pending" style="width:'+pPct+'%"></div></div>';
-        h+='</div>';
-        h+='<div class="clone-counts">';
-        h+='<div class="clone-count success"><div class="count-val">'+c.successCount+'</div><div class="count-label">Success</div></div>';
-        h+='<div class="clone-count fail"><div class="count-val">'+c.failureCount+'</div><div class="count-label">Failed</div></div>';
-        h+='<div class="clone-count pending"><div class="count-val">'+pending+'</div><div class="count-label">Pending</div></div>';
-        h+='<div class="clone-count"><div class="count-val">'+rate+'%</div><div class="count-label">Rate</div></div>';
-        h+='</div>';
-        h+='<div class="clone-actions">';
-        h+='<button class="btn btn-ghost btn-sm" onclick="Clones.openEditModal(\''+c.id+'\')">Edit</button>';
-        h+='<button class="btn btn-ghost btn-sm" onclick="QRTag.openCloneTag(\''+c.id+'\')">&#127991; Tag</button>';
-        if(pending>0){
-          h+='<button class="btn btn-ghost btn-sm" style="color:var(--leaf)" onclick="Clones.quickUpdate(\''+c.id+'\',\'success\')">+1 &#10003;</button>';
-          h+='<button class="btn btn-ghost btn-sm" style="color:#e05c3a" onclick="Clones.quickUpdate(\''+c.id+'\',\'fail\')">+1 &#10007;</button>';
+        /* One malformed record (bad import, old schema) gets a recovery card
+           instead of throwing and blanking the whole tab. */
+        try{ h+=Clones._card(c) }
+        catch(e){
+          console.warn('Clone batch '+c.id+' could not render',e);
+          h+='<div class="card clone-card"><div class="card-body"><div class="clone-main"><div class="clone-title">Unreadable batch</div><div class="clone-subtitle">Some fields on this record are missing or invalid. Open it to fix and re-save.</div></div><div class="clone-actions"><button class="btn btn-ghost btn-sm" onclick="Clones.openEditModal(\''+c.id+'\')">Edit</button></div></div></div>';
         }
-        h+='</div></div></div>';
       });
       h+='</div>';
     }
     document.getElementById('panel-clones').innerHTML=h;
+  },
+  _card(c){
+    const m=Store.getById('mothers',c.motherId);
+    const n=Clones._n(c),pending=n.p;
+    const rate=n.t?Math.round(n.s/n.t*100):0;
+    const sPct=n.t?Math.min(100,n.s/n.t*100):0;
+    const fPct=n.t?Math.min(100-sPct,n.f/n.t*100):0;
+    const pPct=Math.max(0,100-sPct-fPct);
+    const medium=String(c.rootingMedium||'').replace(/_/g,' ');
+    const status=c.rootingStatus||'unknown';
+    let h='<div class="card clone-card"><div class="card-body">';
+    h+='<div class="clone-main">';
+    h+='<div class="clone-title">'+(m?U.esc(U.pn(m)):'Unknown Mother')+'</div>';
+    h+='<div class="clone-subtitle">'+U.formatDate(c.cloneDate)+(medium?' &middot; '+U.esc(medium):'')+' &middot; <span class="badge-'+statusColor(status)+'" style="padding:.1rem .4rem;border-radius:3px;font-size:.6rem;font-weight:700">'+U.esc(status)+'</span></div>';
+    h+='<div class="progress-bar"><div class="seg-success" style="width:'+sPct+'%"></div><div class="seg-fail" style="width:'+fPct+'%"></div><div class="seg-pending" style="width:'+pPct+'%"></div></div>';
+    h+='</div>';
+    h+='<div class="clone-counts">';
+    h+='<div class="clone-count success"><div class="count-val">'+n.s+'</div><div class="count-label">Success</div></div>';
+    h+='<div class="clone-count fail"><div class="count-val">'+n.f+'</div><div class="count-label">Failed</div></div>';
+    h+='<div class="clone-count pending"><div class="count-val">'+pending+'</div><div class="count-label">Pending</div></div>';
+    h+='<div class="clone-count"><div class="count-val">'+rate+'%</div><div class="count-label">Rate</div></div>';
+    h+='</div>';
+    h+='<div class="clone-actions">';
+    h+='<button class="btn btn-ghost btn-sm" onclick="Clones.openEditModal(\''+c.id+'\')">Edit</button>';
+    h+='<button class="btn btn-ghost btn-sm" onclick="QRTag.openCloneTag(\''+c.id+'\')">&#127991; Tag</button>';
+    if(pending>0){
+      h+='<button class="btn btn-ghost btn-sm" style="color:var(--leaf)" onclick="Clones.quickUpdate(\''+c.id+'\',\'success\')">+1 &#10003;</button>';
+      h+='<button class="btn btn-ghost btn-sm" style="color:#e05c3a" onclick="Clones.quickUpdate(\''+c.id+'\',\'fail\')">+1 &#10007;</button>';
+    }
+    h+='</div></div></div>';
+    return h;
   },
   _buildForm(c,preselect){
     c=c||{};
@@ -4025,10 +4131,9 @@ const Clones={
   },
   quickUpdate(id,type){
     const c=Store.getById('clones',id);if(!c) return;
-    const pending=c.countTaken-c.successCount-c.failureCount;
-    if(pending<=0) return;
-    if(type==='success') c.successCount++;
-    else c.failureCount++;
+    const n=Clones._n(c);
+    if(n.p<=0) return;
+    c.countTaken=n.t;c.successCount=n.s+(type==='success'?1:0);c.failureCount=n.f+(type==='success'?0:1);delete c.failCount;
     Store.set('clones',id,c);
     Toast.show(type==='success'?'+1 Success':'+1 Failed',type==='success'?'success':'error');
   }
@@ -4052,7 +4157,8 @@ const Tasks={
     if(this._filterType!=='all') tasks=tasks.filter(t=>t.taskType===this._filterType);
 
     const today=U.today();
-    const enabled=tasks.filter(t=>t.enabled);
+    const enabled=tasks.filter(t=>t.enabled&&!Store.taskPaused(t));
+    const paused=tasks.filter(t=>t.enabled&&Store.taskPaused(t)).length;
     const overdue=enabled.filter(t=>t.nextDueDate<today);
     const dueToday=enabled.filter(t=>t.nextDueDate===today);
     const upcoming=enabled.filter(t=>t.nextDueDate>today);
@@ -4070,13 +4176,14 @@ const Tasks={
       h+='<option value="'+t+'"'+(this._filterType===t?' selected':'')+'>'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>'});
     h+='</select></div>';
 
-    if(!enabled.length && !completions.length){
+    if(!enabled.length && !completions.length && !paused){
       h+='<div class="empty-state"><div class="empty-icon">&#9745;</div><div class="empty-text">No tasks yet. Create one to stay on top of your plant care!</div></div>';
     }
 
     if(overdue.length) h+=Tasks._renderSection('Overdue','overdue',overdue,today);
     if(dueToday.length) h+=Tasks._renderSection('Due Today','today',dueToday,today);
     if(upcoming.length) h+=Tasks._renderSection('Upcoming','upcoming',upcoming,today);
+    if(paused) h+='<div class="arc-note">'+paused+' task'+(paused>1?'s are':' is')+' paused because '+(paused>1?'their plants are':'its plant is')+' archived. <button class="arc-link" onclick="Plants.showArchived()">View archived plants</button></div>';
 
     if(completions.length){
       h+='<div class="task-section completed">';
@@ -4100,13 +4207,11 @@ const Tasks={
     h+='<div class="task-list">';
     items.forEach(t=>{
       const m=t.motherId?Store.getById('mothers',t.motherId):null;
-      const days=U.daysBetween(U.parseDate(t.nextDueDate),new Date());
-      let dueLabel='';
-      if(t.nextDueDate===today) dueLabel='Today';
-      else if(days>0) dueLabel=days+'d overdue';
-      else if(days===-1) dueLabel='Tomorrow';
-      else dueLabel='In '+Math.abs(days)+'d';
-      const dueClass=days>0?'overdue':t.nextDueDate===today?'today':'';
+      /* Label and colour come from the same day count as the section buckets,
+         so an "Overdue" row can never read "In 0d". */
+      const days=U.daysUntil(t.nextDueDate);
+      const dueLabel=U.dueLabel(t.nextDueDate);
+      const dueClass=days<0?'overdue':days===0?'today':'';
 
       h+='<div class="card task-card" id="task-'+t.id+'">';
       h+='<div class="task-check"><label><input type="checkbox" onchange="Tasks.handleComplete(\''+t.id+'\')"><span class="checkmark">&#10003;</span></label></div>';
@@ -4207,7 +4312,7 @@ const Tasks={
       Store.set('taskCompletions',tcId,{id:tcId,taskId:taskId,motherId:t.motherId,completedAt:Date.now(),notes:''});
       if(t.scheduleType==='recurring'){
         const next=new Date();next.setDate(next.getDate()+t.intervalDays);
-        t.nextDueDate=next.toISOString().split('T')[0];
+        t.nextDueDate=U.ymd(next);
         t.lastCompletedAt=Date.now();
         Store.set('tasks',taskId,t);
       }else{
@@ -5303,18 +5408,19 @@ const SprayRotation={
   },
   _getAll(){return Store.setting('sprayRotations')||{}},
   _nextDue(rotation){
-    if(!rotation.products.length) return null;
-    const today=new Date(U.today());
-    const start=new Date(rotation.startDate);
+    if(!rotation.products||!rotation.products.length||!rotation.startDate) return null;
+    const today=U.parseDate(U.today());
+    const start=U.parseDate(rotation.startDate);
     let soonest=null;
     let totalCycleDays=0;
-    rotation.products.forEach(p=>{totalCycleDays+=p.intervalDays});
+    rotation.products.forEach(p=>{totalCycleDays+=(+p.intervalDays||0)});
+    if(totalCycleDays<=0) return null; /* a 0-day cycle would never advance past today */
     rotation.products.forEach((p,i)=>{
-      let offset=0;for(let j=0;j<i;j++) offset+=rotation.products[j].intervalDays;
+      let offset=0;for(let j=0;j<i;j++) offset+=(+rotation.products[j].intervalDays||0);
       const d=new Date(start);d.setDate(d.getDate()+offset);
       while(d<today){d.setDate(d.getDate()+totalCycleDays)}
-      const dateStr=d.toISOString().split('T')[0];
-      const diff=U.daysBetween(U.parseDate(U.today()),U.parseDate(dateStr));
+      const dateStr=U.ymd(d);
+      const diff=U.daysUntil(dateStr);
       if(!soonest||diff<soonest.diff) soonest={product:p.name,category:p.category,date:dateStr,diff:diff};
     });
     return soonest;
@@ -5333,15 +5439,15 @@ const SprayRotation={
     Modal.open('&#128197; Spray Calendar',h,'<button class="btn btn-ghost" onclick="SprayRotation.open()">Back</button><button class="btn btn-ghost" onclick="Modal.close()">Close</button>');
   },
   _calendar(r){
-    const today=new Date(U.today());
+    const today=U.parseDate(U.today());
     const startOfWeek=new Date(today);startOfWeek.setDate(startOfWeek.getDate()-startOfWeek.getDay());
     let h='<div class="spr-cal">';
     ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>{h+='<div class="spr-cal-hdr">'+d+'</div>'});
     const totalCycleDays=r.products.reduce((s,p)=>s+p.intervalDays,0);
-    const start=new Date(r.startDate);
+    const start=U.parseDate(r.startDate);
     for(let d=0;d<28;d++){
       const date=new Date(startOfWeek);date.setDate(date.getDate()+d);
-      const dateStr=date.toISOString().split('T')[0];
+      const dateStr=U.ymd(date);
       const isToday=dateStr===U.today();
       h+='<div class="spr-cal-day'+(isToday?' today':'')+'">';
       h+='<div style="font-size:.6rem;color:'+(isToday?'var(--cyan)':'var(--text-tertiary)')+'">'+date.getDate()+'</div>';
@@ -7633,7 +7739,7 @@ const Calendar={
     var _ds=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
     var _tm=function(d){return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 
-    Store.tasksArray().filter(function(t){return t.enabled}).forEach(function(t){
+    Store.activeTasksArray().forEach(function(t){
       if(!t.nextDueDate) return;
       var m=t.motherId?Store.getById('mothers',t.motherId):null;
       add(t.nextDueDate,'task',t.description+(m?' ('+U.pn(m)+')':''));
@@ -8331,6 +8437,12 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.25.3':[
+      '<b>Clones tab fixed</b>: clone batches from the demo garden (and some imports) were missing a field, which blanked the whole tab. They all show again, and one damaged record can no longer hide the rest',
+      '<b>Dates follow your clock</b>: in the evening the app could think it was already tomorrow, so tasks due today showed as "Overdue · In 0d". Due labels now read Today, Tomorrow, In 3d, or 2d overdue, in your own timezone',
+      '<b>Archived plants can come back</b>: pick <b>Archived</b> in the Plants status filter to see every archived plant with its reason and date, and tap <b>Restore</b> to bring one back. Batch archive now asks for a reason too',
+      '<b>Archived plants stop nagging</b>: an archived plant\'s tasks are paused, so they drop out of the Care badge, Dashboard alerts, and notifications. Restore the plant and they come back',
+    ],
     '2.25.2':[
       '<b>Security hardening</b>: the Medium Fill, Nutrient Mix, and Crop Steering tools now escape values read back from their own inputs before displaying them, closing a cross-site-scripting path a crafted data import could have used. Nothing changes in normal use',
     ],
@@ -9048,7 +9160,7 @@ const SetupWizard={
   },
   _buildDemoFixture(){
     const now=Date.now(),today=U.today();
-    const D=d=>new Date(now-d*86400000).toISOString().slice(0,10);
+    const D=d=>U.ymd(new Date(now-d*86400000));
     const TS=d=>now-d*86400000;
     /* Snapshot what already exists in every collection so we can tag only
        records this fixture creates with _demo:true. Lets clearDemoData()
@@ -9103,12 +9215,12 @@ const SetupWizard={
 
     /* ── Clones ───────────────────────────────────────────────── */
     [
-      {motherId:M.pele,daysAgo:18,countTaken:8,successCount:6,failCount:2,rootingStatus:'transplanted'},
-      {motherId:M.kainoa,daysAgo:10,countTaken:6,successCount:4,failCount:1,rootingStatus:'rooting'},
-      {motherId:M.lehua,daysAgo:4,countTaken:4,successCount:0,failCount:0,rootingStatus:'rooting'}
+      {motherId:M.pele,daysAgo:18,countTaken:8,successCount:6,failureCount:2,rootingMedium:'rockwool',rootingStatus:'transplanted'},
+      {motherId:M.kainoa,daysAgo:10,countTaken:6,successCount:4,failureCount:1,rootingMedium:'aerocloner',rootingStatus:'rooting'},
+      {motherId:M.lehua,daysAgo:4,countTaken:4,successCount:0,failureCount:0,rootingMedium:'rapid_rooter',rootingStatus:'rooting'}
     ].forEach(c=>{
       const id=U.id('cln');
-      Store._data.clones[id]={id,motherId:c.motherId,cloneDate:D(c.daysAgo),countTaken:c.countTaken,successCount:c.successCount,failCount:c.failCount,rootingStatus:c.rootingStatus,notes:'(demo)',createdAt:TS(c.daysAgo)};
+      Store._data.clones[id]={id,motherId:c.motherId,cloneDate:D(c.daysAgo),countTaken:c.countTaken,successCount:c.successCount,failureCount:c.failureCount,rootingMedium:c.rootingMedium,rootingStatus:c.rootingStatus,notes:'(demo)',createdAt:TS(c.daysAgo)};
     });
 
     /* ── Tasks ────────────────────────────────────────────────── */
@@ -9677,15 +9789,14 @@ const Notify={
     const s=Store._data.settings;
 
     if(s.notifyOverdueTasks!==false){
-      Store.tasksArray().filter(t=>t.enabled&&t.nextDueDate<today).forEach(t=>{
+      Store.activeTasksArray().filter(t=>t.nextDueDate<today).forEach(t=>{
         const m=t.motherId?Store.getById('mothers',t.motherId):null;
-        const days=U.daysBetween(U.parseDate(t.nextDueDate),new Date());
-        this._fire('task_overdue_'+t.id,'Overdue Task',t.description+(m?' ('+U.pn(m)+')':'')+' — '+days+'d overdue');
+        this._fire('task_overdue_'+t.id,'Overdue Task',t.description+(m?' ('+U.pn(m)+')':'')+': '+U.dueLabel(t.nextDueDate));
       });
     }
 
     if(s.notifyDueTodayTasks!==false){
-      Store.tasksArray().filter(t=>t.enabled&&t.nextDueDate===today).forEach(t=>{
+      Store.activeTasksArray().filter(t=>t.nextDueDate===today).forEach(t=>{
         const m=t.motherId?Store.getById('mothers',t.motherId):null;
         this._fire('task_due_'+t.id,'Task Due Today',t.description+(m?' ('+U.pn(m)+')':''));
       });
@@ -9749,7 +9860,7 @@ const Notify={
 
   _alertCount(){
     const today=U.today();let c=0;
-    c+=Store.tasksArray().filter(t=>t.enabled&&t.nextDueDate<=today).length;
+    c+=Store.activeTasksArray().filter(t=>t.nextDueDate<=today).length;
     Store.environmentsArray().forEach(env=>{
       const logs=Store.envArray().filter(l=>l.environmentId===env.id);
       if(!logs.length) return;const r=logs[0];
@@ -10497,7 +10608,7 @@ const Snapshot={
     const wd=Store.setting('weatherLastData');
     if(wd){txt+='Weather: '+Math.round(wd.temp)+'°F, '+wd.humidity+'% humidity\n'}
     const today=U.today();
-    const allTasks=Store.tasksArray().filter(t=>t.enabled);
+    const allTasks=Store.activeTasksArray();
     const overdue=allTasks.filter(t=>t.nextDueDate<today);
     const dueToday=allTasks.filter(t=>t.nextDueDate===today);
     txt+='\nTasks:\n';
@@ -10537,7 +10648,7 @@ const Snapshot={
 
     /* Tasks */
     const today=U.today();
-    const allTasks=Store.tasksArray().filter(t=>t.enabled);
+    const allTasks=Store.activeTasksArray();
     const overdue=allTasks.filter(t=>t.nextDueDate<today);
     const dueToday=allTasks.filter(t=>t.nextDueDate===today);
     h+='<div class="snap-section"><div class="snap-heading">&#9745; Tasks</div>';
@@ -11337,47 +11448,47 @@ const PlantTimeline={
   _gatherEvents(mid){
     const ev=[];
     Store.feedingsForMother(mid).forEach(f=>{
-      const d=new Date(f.timestamp).toISOString().split('T')[0];
+      const d=U.ymd(new Date(f.timestamp));
       ev.push({type:'feed',date:d,ts:f.timestamp,raw:f,label:(f.nutrientName||f.productName||'Feeding')+(f.amount?' '+f.amount+(f.unit||''):'')});
     });
     Store.photosForMother(mid).forEach(p=>{
-      const d=new Date(p.timestamp).toISOString().split('T')[0];
+      const d=U.ymd(new Date(p.timestamp));
       ev.push({type:'photo',date:d,ts:p.timestamp,raw:p,label:p.notes||'Photo entry'});
     });
     Store.ipmForMother(mid).forEach(i=>{
-      const d=new Date(i.timestamp).toISOString().split('T')[0];
+      const d=U.ymd(new Date(i.timestamp));
       ev.push({type:'ipm',date:d,ts:i.timestamp,raw:i,label:(i.pestName||i.pest||'Issue')+(i.treatment?' — '+i.treatment:'')+(i.resolved?' (resolved)':'')});
     });
     Store.harvestsForMother(mid).forEach(hv=>{
-      ev.push({type:'harvest',date:hv.harvestDate||new Date(hv.createdAt).toISOString().split('T')[0],ts:new Date(hv.harvestDate||hv.createdAt).getTime(),raw:hv,label:'Harvest'+(hv.dryWeight?' — '+hv.dryWeight+'g dry':'')+(hv.quality?' ★'+hv.quality:'')});
+      ev.push({type:'harvest',date:hv.harvestDate||U.ymd(new Date(hv.createdAt)),ts:new Date(hv.harvestDate||hv.createdAt).getTime(),raw:hv,label:'Harvest'+(hv.dryWeight?' — '+hv.dryWeight+'g dry':'')+(hv.quality?' ★'+hv.quality:'')});
     });
     Store.healthChecksForMother(mid).forEach(hc=>{
-      const d=new Date(hc.timestamp).toISOString().split('T')[0];
+      const d=U.ymd(new Date(hc.timestamp));
       ev.push({type:'health',date:d,ts:hc.timestamp,raw:hc,label:'Health: '+hc.score+'/5'+((hc.note||hc.notes)?' — '+(hc.note||hc.notes):'')});
     });
     Store.dryBacksForMother(mid).forEach(db=>{
-      const d=new Date(db.timestamp).toISOString().split('T')[0];
+      const d=U.ymd(new Date(db.timestamp));
       ev.push({type:'dryback',date:d,ts:db.timestamp,raw:db,label:'Dry-back: '+db.weight+(db.unit||'g')+(db.notes?' — '+db.notes:'')});
     });
     Store.clonesForMother(mid).forEach(cl=>{
-      const d=cl.dateTaken||new Date(cl.createdAt).toISOString().split('T')[0];
+      const d=cl.dateTaken||U.ymd(new Date(cl.createdAt));
       ev.push({type:'clone',date:d,ts:new Date(d).getTime(),raw:cl,label:(cl.quantity||1)+' clone(s) taken'+(cl.medium?' in '+cl.medium:'')});
     });
     Store.completionsForMother(mid).forEach(c=>{
-      const d=new Date(c.completedAt).toISOString().split('T')[0];
+      const d=U.ymd(new Date(c.completedAt));
       const task=Store.getById('tasks',c.taskId);
       ev.push({type:'task',date:d,ts:c.completedAt,raw:c,label:'Task: '+(task?task.description:'Completed'),_task:task});
     });
     Store.trainingForMother(mid).forEach(t=>{
-      const d=new Date(t.timestamp).toISOString().split('T')[0];
+      const d=U.ymd(new Date(t.timestamp));
       ev.push({type:'training',date:d,ts:t.timestamp,raw:t,label:(t.technique||'Training')+(t.position?' — '+t.position:'')+(t.notes?' — '+t.notes:'')});
     });
     Store.trichomeForMother(mid).forEach(t=>{
-      const d=new Date(t.timestamp).toISOString().split('T')[0];
+      const d=U.ymd(new Date(t.timestamp));
       ev.push({type:'trichome',date:d,ts:t.timestamp,raw:t,label:'Trichome: '+(t.clearPct||0)+'% clear, '+(t.cloudyPct||0)+'% cloudy, '+(t.amberPct||0)+'% amber'});
     });
     Store.breedingForMother(mid).forEach(b=>{
-      const d=b.date||new Date(b.timestamp||b.createdAt).toISOString().split('T')[0];
+      const d=b.date||U.ymd(new Date(b.timestamp||b.createdAt));
       let lbl=b.type?(b.type.charAt(0).toUpperCase()+b.type.slice(1)).replace(/_/g,' '):'Breeding';
       if(b.strainName) lbl+=' — '+b.strainName;
       ev.push({type:'breeding',date:d,ts:b.timestamp||new Date(d).getTime(),raw:b,label:lbl});
@@ -11441,7 +11552,7 @@ const PlantTimeline={
     const today=U.today();
     if(dateStr===today) return 'Today';
     const yd=new Date();yd.setDate(yd.getDate()-1);
-    const yesterday=yd.toISOString().split('T')[0];
+    const yesterday=U.ymd(yd);
     if(dateStr===yesterday) return 'Yesterday';
     return U.formatDate(dateStr);
   },
@@ -11801,7 +11912,7 @@ const FeedSchedule={
       const due=new Date(today);
       due.setDate(due.getDate()+(w.wk-1)*7);
       const id=U.id('task');
-      Store.set('tasks',id,{id,motherId:mid,taskType:'feeding',description:'['+t.name+'] Wk '+w.wk+': '+w.items,scheduleType:'one-time',nextDueDate:due.toISOString().split('T')[0],enabled:true,createdAt:Date.now()});
+      Store.set('tasks',id,{id,motherId:mid,taskType:'feeding',description:'['+t.name+'] Wk '+w.wk+': '+w.items,scheduleType:'one-time',nextDueDate:U.ymd(due),enabled:true,createdAt:Date.now()});
       count++;
     });
     Store.notify();
@@ -12001,7 +12112,7 @@ const HarvestEstimate={
       const totalDays=Math.max(1,U.daysBetween(start,end));
       const daysRemaining=Math.max(0,U.daysBetween(today,end));
       const progress=Math.min(1,daysElapsed/totalDays);
-      const ds=end.toISOString().split('T')[0];
+      const ds=U.ymd(end);
       return{minDate:ds,maxDate:ds,daysElapsed,daysRemaining,minDays:totalDays,maxDays:totalDays,progress};
     }
     const ftStr=this._findFloweringTime(m);
@@ -12011,7 +12122,7 @@ const HarvestEstimate={
     const maxDate=new Date(start);maxDate.setDate(maxDate.getDate()+ft.maxDays);
     const daysRemaining=Math.max(0,ft.maxDays-daysElapsed);
     const progress=Math.min(1,daysElapsed/ft.maxDays);
-    return{minDate:minDate.toISOString().split('T')[0],maxDate:maxDate.toISOString().split('T')[0],daysElapsed,daysRemaining,minDays:ft.minDays,maxDays:ft.maxDays,progress};
+    return{minDate:U.ymd(minDate),maxDate:U.ymd(maxDate),daysElapsed,daysRemaining,minDays:ft.minDays,maxDays:ft.maxDays,progress};
   },
   badgeHtml(m){
     const est=this.estimate(m);
@@ -12571,7 +12682,7 @@ const GrowCycle={
       p.tasks.forEach(task=>{
         const due=new Date(today);due.setDate(due.getDate()+(startWk-1)*7);
         const id=U.id('task');
-        Store.set('tasks',id,{id,motherId:mid,taskType:'grow-cycle',description:'['+t.name+'] Wk '+p.wk+' '+p.phase+': '+task,scheduleType:'one-time',nextDueDate:due.toISOString().split('T')[0],enabled:true,createdAt:Date.now()});
+        Store.set('tasks',id,{id,motherId:mid,taskType:'grow-cycle',description:'['+t.name+'] Wk '+p.wk+' '+p.phase+': '+task,scheduleType:'one-time',nextDueDate:U.ymd(due),enabled:true,createdAt:Date.now()});
         count++;
       });
     });

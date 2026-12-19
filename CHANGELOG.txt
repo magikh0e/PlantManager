@@ -3,6 +3,57 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.25.3 — 2026-12-18
+--------------------
+FIX: Clones tab went blank with demo data
+
+  The demo fixture saved clone batches without a rooting medium and stored the
+  failed count under the wrong field name (failCount instead of failureCount).
+  Reading the missing medium threw an error that stopped the whole Clones tab
+  from drawing. Clone counts are now read defensively, existing records are
+  repaired when the app loads, and the demo fixture writes the right fields.
+  Each batch card also renders on its own, so a single damaged record shows
+  as an "Unreadable batch" card with an Edit button instead of hiding the
+  rest of the tab.
+
+FIX: Dates rolled over to tomorrow in the evening
+
+  "Today" was taken from UTC, so anywhere west of Greenwich the app moved to
+  the next day early (in Hawaii, from 2pm). Tasks due today landed in Overdue
+  with the label "In 0d", recurring tasks could be scheduled a day late, and
+  timeline entries could land on the wrong day. Every calendar date now uses
+  your local clock: task due dates, spray rotations, the plant timeline,
+  harvest forecasts, feeding and grow-cycle schedules, and the demo data.
+
+POLISH: Clearer task due labels
+
+  Tasks, the Dashboard, and notifications now share one label: Today,
+  Tomorrow, In 3d, or 2d overdue. The label and the Overdue / Due Today /
+  Upcoming grouping come from the same day count, so they can't disagree,
+  and the count stays right across daylight-saving changes.
+
+FEATURE: Archived plants view and Restore
+
+  Archiving used to be permanent once the six-second undo ran out. Pick
+  "Archived" in the Plants status filter (or tap the "archived plants" link
+  under the grid) to see every archived plant with its reason, date, and
+  paused tasks. Restore brings a plant back, and also clears its archive
+  reason so Strain Compare stops counting it as a loss. Batch archive now
+  uses the same reason picker as single archive, with undo.
+
+FIX: Archived plants' tasks kept firing
+
+  Tasks for an archived plant still counted toward the Care badge, Dashboard
+  alerts, the calendar, snapshots, and notifications. They are now paused
+  while the plant is archived and come back when it is restored. The Tasks
+  tab shows how many are paused, with a link to the archived list.
+
+FIX: Spray rotation could hang
+
+  A rotation whose product intervals added up to zero days (for example from
+  an imported file) sent the next-due calculation into an endless loop. It
+  now skips that rotation instead.
+
 v2.25.2 — 2026-09-05
 --------------------
 SEC: Escape DOM-derived values before rendering
