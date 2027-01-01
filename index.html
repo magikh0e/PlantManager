@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.29.0",
+  "softwareVersion": "2.29.1",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -1613,11 +1613,19 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
   .demo-banner-text{min-width:0}
 }
 
-/* ── Plant types: group headings on the Plants tab (.pt-*) ── */
+/* ── Plant types (.pt-*): group headings on Plants and Strains, the
+      Analytics scope note and by-type table ── */
 .pt-head{display:flex;align-items:baseline;gap:var(--space-sm);margin:var(--space-xl) 0 var(--space-sm);font-size:1rem;font-weight:700;color:var(--text-primary);letter-spacing:-.01em}
 .pt-head.pt-first{margin-top:var(--space-sm)}
 .pt-count{font-size:.8rem;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .plant-tag.tag-ptype{background:rgba(74,158,82,.1);border-color:rgba(74,158,82,.35);color:var(--leaf)}
+.pt-note{margin:0 0 var(--space-md);font-size:.8rem;color:var(--text-secondary)}
+.pt-tbl{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
+.pt-tbl th{padding:6px 8px;border-bottom:1px solid var(--border-subtle);color:var(--text-tertiary);font-size:.75rem;font-weight:600;text-align:right}
+.pt-tbl td{padding:2px 8px;border-bottom:1px solid var(--border-subtle);text-align:right}
+.pt-tbl th:first-child,.pt-tbl td:first-child{text-align:left}
+.pt-link{display:inline-block;padding:8px 0;border:0;background:none;font:inherit;font-weight:600;color:var(--cyan);cursor:pointer;text-align:left}
+.pt-link:hover{text-decoration:underline}
 
 /* ── 12px floor for UI text on the core screens: tabs, labels, tags, hints,
    counters (they ran 9.6–11.2px). Kept last so it wins over the older
@@ -1874,7 +1882,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.29.0';
+const APP_VERSION = '2.29.1';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -4182,7 +4190,7 @@ const Plants={
     h+='<div class="pnn-nick-row"><input class="form-input pnn-nick-input" id="f_nickname" value="'+U.esc(m.nickname||'')+'" placeholder="e.g. Mom A, North Tent">';
     h+='<button type="button" class="btn btn-outline pnn-suggest-btn" onclick="Plants._suggestName()" title="Random Hawaiian name">&#127922;</button></div></div>';
     h+='<div class="form-row">';
-    h+='<div class="form-group" id="f_stGroup"><label class="form-label">Strain type</label><select class="form-select" id="f_strainType">';
+    h+='<div class="form-group pt-can" id="f_stGroup"><label class="form-label">Strain type</label><select class="form-select" id="f_strainType">';
     ['hybrid','sativa','indica','ruderalis'].forEach(t=>{h+='<option value="'+t+'"'+(m.strainType===t?' selected':'')+'>'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>'});
     h+='</select></div>';
     h+='<div class="form-group"><label class="form-label" id="f_brLabel">Breeder</label><input class="form-input" id="f_breeder" value="'+U.esc(m.breeder||'')+'"></div>';
@@ -4228,7 +4236,7 @@ const Plants={
   /* Distinct plant types with counts: Cannabis first, the rest A to Z. */
   _types(list){
     const by={};
-    (list||Store.allMothersArray()).forEach(m=>{const k=U.ptKey(m);if(!by[k]) by[k]={key:k,name:U.ptype(m),n:0};by[k].n++});
+    (list||Store.allMothersArray().concat(Store.strainsArray())).forEach(m=>{const k=U.ptKey(m);if(!by[k]) by[k]={key:k,name:U.ptype(m),n:0};by[k].n++});
     return Object.values(by).sort((a,b)=>(U.isCannabis({plantType:b.name})-U.isCannabis({plantType:a.name}))||a.name.localeCompare(b.name));
   },
   _groupList(list){
@@ -4254,12 +4262,18 @@ const Plants={
   /* Other crops: the name field becomes Variety, suggests your own varieties
      of that type, and the cannabis-only strain type and library step aside. */
   _onType(v){
-    const c=U.isCannabis({plantType:v}),sn=document.getElementById('f_strainName'),L=document.getElementById('f_snLabel'),B=document.getElementById('f_brLabel');
+    const c=U.isCannabis({plantType:v}),sn=document.getElementById('f_strainName'),L=document.getElementById('f_snLabel'),B=document.getElementById('f_brLabel'),F=document.getElementById('f_ftLabel'),ft=document.getElementById('f_floweringTime'),lb=document.getElementById('f_libBtn');
     if(L) L.textContent=c?'Strain name *':'Variety *';
     if(B) B.textContent=c?'Breeder':'Seed company';
+    if(F) F.textContent=c?'Flowering time':'Days to harvest';
+    if(ft) ft.placeholder=c?'e.g. 9-10 weeks':'e.g. 65 days';
     if(sn){sn.placeholder=c?'':'e.g. Cherry, Romaine, Genovese';sn.dataset.ptype=c?'':String(v||'').replace(/\s+/g,' ').trim().toLowerCase()}
-    ['f_stGroup','f_libBtn'].forEach(id=>{const e=document.getElementById(id);if(e) e.style.display=c?'':'none'});
+    document.querySelectorAll('.pt-can').forEach(e=>{e.style.display=c?'':'none'});
+    /* The library button shows for cannabis, or once the library holds varieties of this type. */
+    if(lb) lb.style.display=c||Store.strainsArray().some(s=>U.ptKey(s)===U.ptKey({plantType:v}))?'':'none';
   },
+  /* Library entries of the plant type the form is set to. */
+  _libFor(){const k=U.ptKey({plantType:(document.getElementById('f_plantType')||{}).value||''});return Store.strainsArray().filter(s=>U.ptKey(s)===k)},
   _suggestName(){
     const used=new Set(Store.mothersArray().map(m=>(m.nickname||'').toLowerCase()));
     const avail=_HAWAIIAN_NAMES.filter(n=>!used.has(n.toLowerCase()));
@@ -4302,13 +4316,14 @@ const Plants={
   },
 
   _openStrainPicker(){
-    const strains=Store.strainsArray();
-    if(!strains.length){Toast.show('No strains in library yet. Add one in the Strains tab.','info');return}
+    const pt=(document.getElementById('f_plantType')||{}).value||'',c=U.isCannabis({plantType:pt});
+    const strains=Plants._libFor();
+    if(!strains.length){Toast.show(c?'No strains in library yet. Add one in the Strains tab.':'No '+U.ptype({plantType:pt})+' varieties in the library yet.','info');return}
     const existing=document.querySelector('.strain-picker-wrap');
     if(existing){existing.remove();return}
     let h='<div style="margin-bottom:var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:var(--space-md);background:var(--bg-input)">';
-    h+='<div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);margin-bottom:var(--space-sm)">Pick a Strain</div>';
-    h+='<input class="form-input" placeholder="Search strains…" oninput="Plants._filterStrainPicker(this.value)" style="margin-bottom:var(--space-sm)">';
+    h+='<div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);margin-bottom:var(--space-sm)">'+(c?'Pick a Strain':'Pick a variety')+'</div>';
+    h+='<input class="form-input" placeholder="'+(c?'Search strains…':'Search varieties…')+'" aria-label="Search the library" oninput="Plants._filterStrainPicker(this.value)" style="margin-bottom:var(--space-sm)">';
     h+='<div class="strain-picker-grid" id="strainPickerGrid">';
     strains.forEach(s=>{
       h+='<div class="card strain-pick-card" onclick="Plants._selectStrain(\''+s.id+'\')">';
@@ -4341,7 +4356,7 @@ const Plants={
 
   _filterStrainPicker(query){
     const q=query.toLowerCase();
-    const strains=Store.strainsArray().filter(s=>(s.name+' '+(s.breeder||'')+' '+(s.genetics||'')).toLowerCase().includes(q));
+    const strains=Plants._libFor().filter(s=>(s.name+' '+(s.breeder||'')+' '+(s.genetics||'')).toLowerCase().includes(q));
     let h='';
     strains.forEach(s=>{
       h+='<div class="card strain-pick-card" onclick="Plants._selectStrain(\''+s.id+'\')">';
@@ -6838,6 +6853,7 @@ window.CureTracker=CureTracker;
 const Strains={
   _search:'',
   _filterType:'all',
+  _ptype:'all',_multi:false,
 
   /* ── Sticky Fingers Seeds Catalog (Deep Green Genetics) ── */
   _catalog:[
@@ -7221,38 +7237,60 @@ const Strains={
   ],
 
   render(){
-    let arr=Store.strainsArray();
-    if(this._filterType!=='all') arr=arr.filter(s=>s.type===this._filterType);
-    if(this._search){const q=this._search.toLowerCase();arr=arr.filter(s=>(s.name+' '+(s.breeder||'')+' '+(s.genetics||'')+' '+(s.terpenes||'')+' '+(s.effects||'')).toLowerCase().includes(q))}
+    const all=Store.strainsArray(),types=Plants._types(all);
+    this._multi=types.length>1;
+    if(this._ptype!=='all'&&!types.some(t=>t.key===this._ptype)) this._ptype='all';
+    /* Looking at another crop: the catalog, strain-type filter and cannabis guides step aside. */
+    const other=this._ptype!=='all'&&!U.isCannabis({plantType:this._ptype});
+    let arr=all;
+    if(this._ptype!=='all') arr=arr.filter(s=>U.ptKey(s)===this._ptype);
+    if(this._filterType!=='all'&&!other) arr=arr.filter(s=>s.type===this._filterType);
+    if(this._search){const q=this._search.toLowerCase();arr=arr.filter(s=>(s.name+' '+U.ptype(s)+' '+(s.breeder||'')+' '+(s.genetics||'')+' '+(s.terpenes||'')+' '+(s.effects||'')).toLowerCase().includes(q))}
     let h='<div class="toolbar"><button class="btn btn-primary" onclick="Strains.openAddModal()">+ Add Strain</button>';
-    h+='<button class="btn btn-outline" onclick="Strains.openCatalog()">&#128218; Browse Catalog</button>';
+    if(!other) h+='<button class="btn btn-outline" onclick="Strains.openCatalog()">&#128218; Browse Catalog</button>';
     h+='<button class="btn btn-outline" onclick="SeedBank.open()">&#127793; Seed Bank</button>';
-    h+='<input class="search-input" placeholder="Search strains…" value="'+U.esc(this._search)+'" oninput="Strains._onSearch(this.value)">';
-    h+='<select class="form-select" style="width:auto;min-width:130px" onchange="Strains._onFilter(this.value)">';
-    h+='<option value="all"'+(this._filterType==='all'?' selected':'')+'>All Types</option>';
-    ['sativa','indica','hybrid','ruderalis'].forEach(t=>{h+='<option value="'+t+'"'+(this._filterType===t?' selected':'')+'>'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>'});
-    h+='</select></div>';
-    h+=_guideLinks([['Pheno-Hunting','pheno-hunting-guide.html'],['Terpene Guide','cannabis-terpene-guide.html'],['Flavonoid Guide','cannabis-flavonoid-guide.html']]);
+    h+='<input class="search-input" placeholder="'+(this._multi?'Search strains and varieties…':'Search strains…')+'" aria-label="Search the library" value="'+U.esc(this._search)+'" oninput="Strains._onSearch(this.value)">';
+    if(this._multi){
+      h+='<select class="form-select" style="width:auto;min-width:130px" aria-label="Plant type" onchange="Strains._onPtFilter(this.value)">';
+      h+='<option value="all">All plant types</option>';
+      types.forEach(t=>{h+='<option value="'+U.esc(t.key)+'"'+(this._ptype===t.key?' selected':'')+'>'+U.esc(t.name)+' ('+t.n+')</option>'});
+      h+='</select>';
+    }
+    if(!other){
+      h+='<select class="form-select" style="width:auto;min-width:130px" aria-label="Strain type" onchange="Strains._onFilter(this.value)">';
+      h+='<option value="all"'+(this._filterType==='all'?' selected':'')+'>'+(this._multi?'All strain types':'All Types')+'</option>';
+      ['sativa','indica','hybrid','ruderalis'].forEach(t=>{h+='<option value="'+t+'"'+(this._filterType===t?' selected':'')+'>'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>'});
+      h+='</select>';
+    }
+    h+='</div>';
+    if(!other) h+=_guideLinks([['Pheno-Hunting','pheno-hunting-guide.html'],['Terpene Guide','cannabis-terpene-guide.html'],['Flavonoid Guide','cannabis-flavonoid-guide.html']]);
     if(!arr.length){
-      h+='<div class="empty-state"><div class="empty-icon">&#129516;</div><h3>No strains yet</h3><p>Build your genetics library by adding strains.</p></div>';
+      if(all.length) h+='<div class="empty-state"><div class="empty-icon">&#129516;</div><h3>No matches</h3><p>Try a different search or filter.</p></div>';
+      else h+='<div class="empty-state"><div class="empty-icon">&#129516;</div><h3>No strains yet</h3><p>Build your genetics library by adding strains.</p></div>';
     }else{
+      /* Two or more plant types: a heading per type, like the Plants tab. */
+      const groups=this._multi&&this._ptype==='all'?types.map(t=>({name:t.name,list:arr.filter(s=>U.ptKey(s)===t.key)})).filter(g=>g.list.length):[{name:'',list:arr}];
+      groups.forEach((g,gi)=>{
+      if(g.name) h+='<h3 class="pt-head'+(gi?'':' pt-first')+'">'+U.esc(g.name)+' <span class="pt-count">'+g.list.length+'</span></h3>';
       h+='<div class="strain-grid">';
-      arr.forEach(s=>{
+      g.list.forEach(s=>{
+        const c=U.isCannabis(s);
         h+='<div class="card strain-card">';
         h+='<div class="strain-photo">';
-        if(s.photo) h+='<img src="'+U.esc(s.photo)+'" alt="'+U.esc(s.name)+'" loading="lazy" decoding="async">';
+        if(Strains._img(s)) h+='<img src="'+U.esc(s.photo)+'" alt="'+U.esc(s.name)+'" loading="lazy" decoding="async">';
         else h+='&#129516;';
         h+='</div><div class="card-body">';
         h+='<div class="strain-name">'+U.esc(s.name)+'</div>';
         h+=StrainReview.summaryHtml(s.id);
         h+='<div class="strain-meta">';
-        if(s.type) h+='<span class="type-badge type-'+s.type+'">'+s.type+'</span>';
+        if(!c) h+='<span class="plant-tag tag-ptype">'+U.esc(U.ptype(s))+'</span>';
+        else if(s.type) h+='<span class="type-badge type-'+s.type+'">'+s.type+'</span>';
         if(s.difficulty) h+='<span class="diff-badge diff-'+s.difficulty+'">'+s.difficulty+'</span>';
         if(s.breeder) h+='<span style="font-size:.7rem;color:var(--text-secondary)">'+U.esc(s.breeder)+'</span>';
         h+='</div>';
         h+='<div class="strain-details">';
         if(s.genetics) h+='<span><b>Genetics:</b> '+U.esc(s.genetics)+'</span>';
-        if(s.floweringTime) h+='<span><b>Flowering:</b> '+U.esc(s.floweringTime)+'</span>';
+        if(s.floweringTime) h+='<span><b>'+(c?'Flowering:':'Days to harvest:')+'</b> '+U.esc(s.floweringTime)+'</span>';
         if(s.thcRange||s.cbdRange) h+='<span>'+(s.thcRange?'<b>THC:</b> '+U.esc(s.thcRange):'')+(s.thcRange&&s.cbdRange?' &middot; ':'')+(s.cbdRange?'<b>CBD:</b> '+U.esc(s.cbdRange):'')+'</span>';
         if(s.terpenes) h+='<span><b>Terps:</b> '+U.esc(s.terpenes)+'</span>';
         if(s.effects) h+='<span><b>Effects:</b> '+U.esc(s.effects)+'</span>';
@@ -7266,12 +7304,19 @@ const Strains={
         h+='</div></div></div>';
       });
       h+='</div>';
+      });
     }
     document.getElementById('panel-strains').innerHTML=h;
   },
 
   _onSearch:U.debounce(function(v){Strains._search=v;Strains.render()},300),
   _onFilter(v){this._filterType=v;this.render()},
+  _onPtFilter(v){this._ptype=v;this.render()},
+  /* Saving without a photo used to store the page's own URL (img.src of an
+     empty image), which drew a broken image. Only real images count. */
+  _img(s){const p=s&&s.photo||'';return /^(data:image\/|blob:)|\.(jpe?g|png|webp|gif|avif)(\?|#|$)/i.test(p)?p:''},
+  /* A new library entry starts as the type you're looking at, else Cannabis. */
+  _defaultType(){if(Strains._ptype!=='all'){const t=Plants._types().find(x=>x.key===Strains._ptype);if(t) return t.name}return 'Cannabis'},
 
   /* ── Catalog browser ── */
   _catalogBreeder:'all',
@@ -7294,7 +7339,7 @@ const Strains={
   _buildCatalogGrid(query,breeder){
     const q=(query||'').toLowerCase();
     const bf=breeder||Strains._catalogBreeder||'all';
-    const existing=Store.strainsArray().map(s=>s.name.toLowerCase());
+    const existing=Store.strainsArray().filter(s=>U.isCannabis(s)).map(s=>s.name.toLowerCase());
     let items=Strains._catalog.map((c,idx)=>({...c,_idx:idx}));
     if(bf!=='all') items=items.filter(c=>c.breeder===bf);
     if(q) items=items.filter(c=>(c.name+' '+(c.breeder||'')+' '+(c.source||'')+' '+(c.genetics||'')+' '+c.type).toLowerCase().includes(q));
@@ -7359,24 +7404,26 @@ const Strains={
 
   _buildForm(s){
     if(!s) s={};
-    let h='<div class="form-group"><label class="form-label">Strain Name *</label><input class="form-input" id="f_strainName" value="'+U.esc(s.name||'')+'" required></div>';
-    h+='<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">';
-    h+='<div class="form-group"><label class="form-label">Type</label><select class="form-select" id="f_strainType">';
+    const pt=s.plantType||(s.id?'Cannabis':Strains._defaultType());
+    let h='<div class="form-group"><label class="form-label">Plant type</label><input class="form-input" id="f_plantType" list="f_ptList" value="'+U.esc(pt)+'" oninput="Plants._onType(this.value)" onfocus="this.select()" autocomplete="off" placeholder="e.g. Cannabis, Tomato, Lettuce"><datalist id="f_ptList">'+Plants._typeOptions()+'</datalist></div>';
+    h+='<div class="form-group"><label class="form-label" id="f_snLabel">Strain name *</label><input class="form-input" id="f_strainName" value="'+U.esc(s.name||'')+'" required></div>';
+    h+='<div class="form-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-md)">';
+    h+='<div class="form-group pt-can"><label class="form-label">Type</label><select class="form-select" id="f_strainType">';
     ['hybrid','sativa','indica','ruderalis'].forEach(t=>{h+='<option value="'+t+'"'+(s.type===t?' selected':'')+'>'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>'});
     h+='</select></div>';
-    h+='<div class="form-group"><label class="form-label">Breeder</label><input class="form-input" id="f_breeder" value="'+U.esc(s.breeder||'')+'"></div></div>';
+    h+='<div class="form-group"><label class="form-label" id="f_brLabel">Breeder</label><input class="form-input" id="f_breeder" value="'+U.esc(s.breeder||'')+'"></div></div>';
     h+='<div class="form-group"><label class="form-label">Genetics / Lineage</label><input class="form-input" id="f_genetics" placeholder="e.g. Blueberry x Haze" value="'+U.esc(s.genetics||'')+'"></div>';
     h+='<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">';
-    h+='<div class="form-group"><label class="form-label">Flowering Time</label><input class="form-input" id="f_floweringTime" placeholder="e.g. 9-10 weeks" value="'+U.esc(s.floweringTime||'')+'"></div>';
+    h+='<div class="form-group"><label class="form-label" id="f_ftLabel">Flowering time</label><input class="form-input" id="f_floweringTime" placeholder="e.g. 9-10 weeks" value="'+U.esc(s.floweringTime||'')+'"></div>';
     h+='<div class="form-group"><label class="form-label">Difficulty</label><select class="form-select" id="f_difficulty">';
     h+='<option value="">—</option>';
     ['easy','moderate','advanced'].forEach(d=>{h+='<option value="'+d+'"'+(s.difficulty===d?' selected':'')+'>'+d.charAt(0).toUpperCase()+d.slice(1)+'</option>'});
     h+='</select></div></div>';
-    h+='<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">';
+    h+='<div class="form-row pt-can" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">';
     h+='<div class="form-group"><label class="form-label">THC Range</label><input class="form-input" id="f_thcRange" placeholder="e.g. 17-24%" value="'+U.esc(s.thcRange||'')+'"></div>';
     h+='<div class="form-group"><label class="form-label">CBD Range</label><input class="form-input" id="f_cbdRange" placeholder="e.g. <1%" value="'+U.esc(s.cbdRange||'')+'"></div></div>';
-    h+='<div class="form-group"><label class="form-label">Terpenes</label><input class="form-input" id="f_terpenes" placeholder="e.g. Myrcene, Caryophyllene" value="'+U.esc(s.terpenes||'')+'"></div>';
-    h+='<div class="form-group"><label class="form-label">Effects</label><input class="form-input" id="f_effects" placeholder="e.g. Relaxing, Creative" value="'+U.esc(s.effects||'')+'"></div>';
+    h+='<div class="form-group pt-can"><label class="form-label">Terpenes</label><input class="form-input" id="f_terpenes" placeholder="e.g. Myrcene, Caryophyllene" value="'+U.esc(s.terpenes||'')+'"></div>';
+    h+='<div class="form-group pt-can"><label class="form-label">Effects</label><input class="form-input" id="f_effects" placeholder="e.g. Relaxing, Creative" value="'+U.esc(s.effects||'')+'"></div>';
     h+='<div class="form-group"><label class="form-label">Flavors</label><input class="form-input" id="f_flavors" placeholder="e.g. Berry, Sweet, Herbal" value="'+U.esc(s.flavors||'')+'"></div>';
     h+='<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">';
     h+='<div class="form-group"><label class="form-label">Yield (Indoor)</label><select class="form-select" id="f_yieldIndoor"><option value="">—</option>';
@@ -7388,31 +7435,33 @@ const Strains={
     h+='<div class="form-group"><label class="form-label">Grow Notes</label><textarea class="form-textarea" id="f_growNotes" rows="3">'+U.esc(s.growNotes||'')+'</textarea></div>';
     h+='<div class="form-group"><label class="form-label">Photo</label>';
     h+='<div style="cursor:pointer;border:1px dashed var(--border-subtle);border-radius:var(--radius-sm);padding:var(--space-md);text-align:center" onclick="document.getElementById(\'strainPhotoInput\').click()">';
-    h+='<img id="strainPhotoPreview" src="'+U.esc(s.photo||'')+'" style="max-height:120px;display:'+(s.photo?'block':'none')+';margin:0 auto var(--space-sm)">';
+    h+='<img id="strainPhotoPreview" src="'+U.esc(Strains._img(s))+'" style="max-height:120px;display:'+(Strains._img(s)?'block':'none')+';margin:0 auto var(--space-sm)">';
     h+='<span style="font-size:.8rem;color:var(--text-secondary)">Click to upload photo</span>';
     h+='<input type="file" id="strainPhotoInput" accept="image/*" style="display:none" onchange="Strains._onPhoto(this)"></div></div>';
     return h;
   },
 
   _readForm(){
+    const pt=Plants._normType(document.getElementById('f_plantType').value),c=U.isCannabis({plantType:pt});
     const name=document.getElementById('f_strainName').value.trim();
-    if(!name){Modal.fieldError('f_strainName','Enter a strain name.');return null}
+    if(!name){Modal.fieldError('f_strainName',c?'Enter a strain name.':'Enter a variety, for example "Cherry".');return null}
     return{
       name:name,
-      type:document.getElementById('f_strainType').value,
+      plantType:pt,
+      type:c?document.getElementById('f_strainType').value:'',
       breeder:document.getElementById('f_breeder').value.trim(),
       genetics:document.getElementById('f_genetics').value.trim(),
       floweringTime:document.getElementById('f_floweringTime').value.trim(),
       difficulty:document.getElementById('f_difficulty').value,
-      thcRange:document.getElementById('f_thcRange').value.trim(),
-      cbdRange:document.getElementById('f_cbdRange').value.trim(),
-      terpenes:document.getElementById('f_terpenes').value.trim(),
-      effects:document.getElementById('f_effects').value.trim(),
+      thcRange:c?document.getElementById('f_thcRange').value.trim():'',
+      cbdRange:c?document.getElementById('f_cbdRange').value.trim():'',
+      terpenes:c?document.getElementById('f_terpenes').value.trim():'',
+      effects:c?document.getElementById('f_effects').value.trim():'',
       flavors:document.getElementById('f_flavors').value.trim(),
       yieldIndoor:document.getElementById('f_yieldIndoor').value,
       yieldOutdoor:document.getElementById('f_yieldOutdoor').value,
       growNotes:document.getElementById('f_growNotes').value.trim(),
-      photo:Strains._photoData||document.getElementById('strainPhotoPreview').src||''
+      photo:Strains._photoData||document.getElementById('strainPhotoPreview').getAttribute('src')||''
     };
   },
 
@@ -7421,6 +7470,7 @@ const Strains={
     Modal.open('Add Strain',Strains._buildForm(),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="saveStrain">Save</button>');
     StrainAC.attach('f_strainName');
+    Plants._onType(document.getElementById('f_plantType').value);
     document.getElementById('saveStrain').addEventListener('click',()=>{
       const data=Strains._readForm();if(!data) return;
       const id=U.id('str');data.id=id;data.archived=false;data.createdAt=Date.now();
@@ -7436,6 +7486,7 @@ const Strains={
     Modal.open('Edit Strain',Strains._buildForm(s),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="saveStrain">Save</button>');
     StrainAC.attach('f_strainName');
+    Plants._onType(document.getElementById('f_plantType').value);
     document.getElementById('saveStrain').addEventListener('click',()=>{
       const data=Strains._readForm();if(!data) return;
       const merged=Object.assign({},s,data);
@@ -7463,8 +7514,13 @@ const Analytics={
   _dateRange:'90',
   _envFilter:'all',
   _plantFilter:'all',
+  _ptype:'all',_multi:false,_tmap:{},
 
   render(){
+    const types=Plants._types(Store.allMothersArray());
+    this._multi=types.length>1;
+    if(this._ptype!=='all'&&!types.some(t=>t.key===this._ptype)) this._ptype='all';
+    this._tmap={};Store.allMothersArray().forEach(m=>{this._tmap[m.id]=U.ptKey(m)});
     let h='<div class="toolbar">';
     h+='<div style="display:flex;gap:var(--space-sm);flex-wrap:wrap">';
     h+='<select class="form-select" style="width:auto;min-width:110px" onchange="Analytics._onDateRange(this.value)">';
@@ -7476,14 +7532,24 @@ const Analytics={
     h+='<option value="all">All Environs</option>';
     envs.forEach(e=>{h+='<option value="'+e.id+'"'+(this._envFilter===e.id?' selected':'')+'>'+U.esc(e.name)+'</option>'});
     h+='</select>';
+    // plant type filter (mixed gardens)
+    if(this._multi){
+      h+='<select class="form-select" style="width:auto;min-width:130px" aria-label="Plant type" onchange="Analytics._onPtFilter(this.value)">';
+      h+='<option value="all">All plant types</option>';
+      types.forEach(t=>{h+='<option value="'+U.esc(t.key)+'"'+(this._ptype===t.key?' selected':'')+'>'+U.esc(t.name)+'</option>'});
+      h+='</select>';
+    }
     // plant filter
-    const plants=Store.mothersArray();
+    const plants=Store.mothersArray().filter(m=>this._pOk(m));
+    if(this._plantFilter!=='all'&&!plants.some(m=>m.id===this._plantFilter)) this._plantFilter='all';
     h+='<select class="form-select" style="width:auto;min-width:120px" onchange="Analytics._onPlantFilter(this.value)">';
     h+='<option value="all">All Plants</option>';
     plants.forEach(m=>{h+='<option value="'+m.id+'"'+(this._plantFilter===m.id?' selected':'')+'>'+U.esc(U.pn(m))+'</option>'});
     h+='</select></div></div>';
+    if(this._ptype!=='all'){const t=types.find(x=>x.key===this._ptype);h+='<p class="pt-note">Showing '+U.esc(t?t.name:'')+' plants and their records. Room readings, spending totals, tasks, seeds, and meters cover the whole garden.</p>'}
 
     h+='<div class="analytics-grid">';
+    h+=this._typeSummaryCard();
     h+=this._envTrendsCard();
     h+=this._phDriftCard();
     h+=this._cloneSuccessCard();
@@ -7529,6 +7595,29 @@ const Analytics={
   _onDateRange(v){this._dateRange=v;this.render()},
   _onEnvFilter(v){this._envFilter=v;this.render()},
   _onPlantFilter(v){this._plantFilter=v;this.render()},
+  _onPtFilter(v){this._ptype=v;this._plantFilter='all';this.render()},
+  /* Plant type scope: a plant of the chosen type, or a record tied to one.
+     Records with no plant (room-level IPM, pollen) only show under All. */
+  _pOk(m){return this._ptype==='all'||!!m&&U.ptKey(m)===this._ptype},
+  _sc(arr){if(this._ptype==='all') return arr;const t=this._tmap,k=this._ptype;return arr.filter(r=>r&&r.motherId&&t[r.motherId]===k)},
+
+  /* Mixed gardens: one row per plant type; pick a type to scope every card to it. */
+  _typeSummaryCard(){
+    if(!this._multi||this._ptype!=='all') return '';
+    const t=this._tmap,rows={};
+    Plants._types(Store.allMothersArray()).forEach(x=>{rows[x.key]={key:x.key,name:x.name,plants:0,hv:0,g:0,q:[]}});
+    Store.mothersArray().forEach(m=>{const r=rows[t[m.id]];if(r) r.plants++});
+    Store.harvestsArray().forEach(hv=>{const r=rows[t[hv.motherId]];if(!r) return;r.hv++;r.g+=parseFloat(hv.dryWeight)||0;if(hv.quality>0) r.q.push(+hv.quality)});
+    let h='<div class="card chart-card"><div class="chart-title">By Plant Type</div>';
+    h+='<div class="chart-subtitle">Pick a type to focus the charts on those plants</div>';
+    h+='<table class="pt-tbl"><thead><tr><th>Type</th><th>Plants</th><th>Harvests</th><th>Yield (g)</th><th>Quality</th></tr></thead><tbody>';
+    Object.values(rows).forEach(r=>{
+      const q=r.q.length?(r.q.reduce((a,b)=>a+b,0)/r.q.length).toFixed(1)+'★':'\u2014';
+      h+='<tr><td><button type="button" class="pt-link" data-k="'+U.esc(r.key)+'" onclick="Analytics._onPtFilter(this.dataset.k)">'+U.esc(r.name)+'</button></td><td>'+r.plants+'</td><td>'+r.hv+'</td><td>'+(r.g?Math.round(r.g*10)/10:'\u2014')+'</td><td>'+q+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    return h;
+  },
 
   /* ── Chart 1: Environment Trends ── */
   _envTrendsCard(){
@@ -7561,7 +7650,7 @@ const Analytics={
     let h='<div class="card chart-card"><div class="chart-title">Feeding pH Drift</div>';
     h+='<div class="chart-subtitle">pH In vs pH Out over time</div>';
     const cutoff=this._cutoff();
-    let feeds=Store.feedingsArray().filter(f=>f.timestamp>=cutoff);
+    let feeds=this._sc(Store.feedingsArray()).filter(f=>f.timestamp>=cutoff);
     if(this._plantFilter!=='all') feeds=feeds.filter(f=>f.motherId===this._plantFilter);
     feeds=feeds.filter(f=>f.phIn||f.phOut).slice(0,60).reverse();
     if(feeds.length<2){h+='<div class="chart-no-data">Need at least 2 feeding records with pH data</div></div>';return h}
@@ -7583,7 +7672,7 @@ const Analytics={
     let h='<div class="card chart-card"><div class="chart-title">Feeding EC/PPM Drift</div>';
     h+='<div class="chart-subtitle">EC In vs EC Out over time</div>';
     const cutoff=this._cutoff();
-    let feeds=Store.feedingsArray().filter(f=>f.timestamp>=cutoff);
+    let feeds=this._sc(Store.feedingsArray()).filter(f=>f.timestamp>=cutoff);
     if(this._plantFilter!=='all') feeds=feeds.filter(f=>f.motherId===this._plantFilter);
     feeds=feeds.filter(f=>f.ecPpmIn!=null||f.ecPpmOut!=null).slice(0,60).reverse();
     if(feeds.length<2){h+='<div class="chart-no-data">Need at least 2 feeding records with EC/PPM data</div></div>';return h}
@@ -7605,7 +7694,7 @@ const Analytics={
     let h='<div class="card chart-card"><div class="chart-title">Feeding Frequency</div>';
     h+='<div class="chart-subtitle">Feedings per week</div>';
     const cutoff=this._cutoff();
-    let feeds=Store.feedingsArray().filter(f=>f.timestamp>=cutoff);
+    let feeds=this._sc(Store.feedingsArray()).filter(f=>f.timestamp>=cutoff);
     if(this._plantFilter!=='all') feeds=feeds.filter(f=>f.motherId===this._plantFilter);
     if(feeds.length<2){h+='<div class="chart-no-data">Need at least 2 feeding records</div></div>';return h}
     /* Group by ISO week */
@@ -7636,7 +7725,7 @@ const Analytics={
   _cloneSuccessCard(){
     let h='<div class="card chart-card"><div class="chart-title">Rooting Rate</div>';
     h+='<div class="chart-subtitle">Rooted out of finished cuttings, by mother</div>';
-    const mothers=Store.mothersArray();
+    const mothers=Store.mothersArray().filter(m=>this._pOk(m));
     const data=[];
     mothers.forEach((m,i)=>{
       const rate=Store.cloneSuccessRate(m.id);
@@ -7652,7 +7741,7 @@ const Analytics={
   _healthDonutCard(){
     let h='<div class="card chart-card"><div class="chart-title">Plant Health Distribution</div>';
     h+='<div class="chart-subtitle">Current health status of all mother plants</div>';
-    const mothers=Store.mothersArray();
+    const mothers=Store.mothersArray().filter(m=>this._pOk(m));
     const counts={};
     mothers.forEach(m=>{const hs=m.healthStatus||'healthy';counts[hs]=(counts[hs]||0)+1});
     const colorMap={thriving:'#2d6e35',healthy:'#4a9e52',stressed:'#f0b429',sick:'#e05c3a',quarantine:'#9b6bb5'};
@@ -7671,7 +7760,7 @@ const Analytics={
     let h='<div class="card chart-card"><div class="chart-title">IPM Issue Overview</div>';
     h+='<div class="chart-subtitle">Issues by type and severity</div>';
     const cutoff=this._cutoff();
-    let logs=Store.ipmArray().filter(l=>l.timestamp>=cutoff);
+    let logs=this._sc(Store.ipmArray()).filter(l=>l.timestamp>=cutoff);
     if(!logs.length){h+='<div class="chart-no-data">No IPM data in this period</div></div>';return h}
     const types=['pest','disease','deficiency'];
     const sevColors={low:'#4a9e52',medium:'#f0b429',high:'#e8721a',critical:'#e05c3a'};
@@ -7692,7 +7781,7 @@ const Analytics={
   _ipmEfficacyCard(){
     let h='<div class="card chart-card"><div class="chart-title">&#128737; Treatment Efficacy</div>';
     h+='<div class="chart-subtitle">Success rate and resolution time by treatment</div>';
-    const logs=Store.ipmArray().filter(l=>l.treatment);
+    const logs=this._sc(Store.ipmArray()).filter(l=>l.treatment);
     if(logs.length<2){h+='<div class="chart-no-data">Need at least 2 IPM entries with treatments</div></div>';return h}
     const map={};
     logs.forEach(l=>{
@@ -7729,8 +7818,8 @@ const Analytics={
 
   /* ── Chart 21: Training → Yield Correlation ── */
   _trainingYieldCard(){
-    var harvests=Store.harvestsArray().filter(function(hv){return hv.dryWeight>0&&hv.motherId});
-    var training=Store.trainingLogsArray();
+    var harvests=this._sc(Store.harvestsArray()).filter(function(hv){return hv.dryWeight>0&&hv.motherId});
+    var training=this._sc(Store.trainingLogsArray());
     if(!harvests.length||!training.length) return '';
     var yieldByMother={};
     harvests.forEach(function(hv){
@@ -7766,8 +7855,9 @@ const Analytics={
 
   /* ── Chart 22: Trichome Maturity Timeline ── */
   _trichomeTimelineCard(){
+    if(this._ptype!=='all'&&!U.isCannabis({plantType:this._ptype})) return '';
     var cutoff=this._cutoff();var pf=this._plantFilter;
-    var readings=Store.trichomeReadingsArray().filter(function(r){
+    var readings=this._sc(Store.trichomeReadingsArray()).filter(function(r){
       if(cutoff&&r.timestamp<cutoff) return false;
       if(pf&&pf!=='all'&&r.motherId!==pf) return false;
       return true;
@@ -7807,7 +7897,10 @@ const Analytics={
 
   /* ── Chart 23: Grow Run Comparison ── */
   _growRunComparisonCard(){
-    var runs=Store.growRunsArray().filter(function(r){return r.status==='completed'&&r.plantIds&&r.plantIds.length});
+    var self=this;
+    var runs=Store.growRunsArray().filter(function(r){return r.status==='completed'&&r.plantIds&&r.plantIds.length})
+      .map(function(r){return self._ptype==='all'?r:Object.assign({},r,{plantIds:r.plantIds.filter(function(pid){return self._tmap[pid]===self._ptype})})})
+      .filter(function(r){return r.plantIds.length});
     if(runs.length<1){
       var h='<div class="card chart-card"><div class="chart-title">🌱 Grow Run Comparison</div>';
       h+='<div class="chart-subtitle">Yield, quality & efficiency by grow run</div>';
@@ -7890,7 +7983,7 @@ const Analytics={
   /* ── Chart 25: Health Trend Timeline ── */
   _healthTrendCard(){
     var cutoff=this._cutoff();var pf=this._plantFilter;
-    var checks=Store.healthChecksArray().filter(function(c){
+    var checks=this._sc(Store.healthChecksArray()).filter(function(c){
       if(cutoff&&c.timestamp<cutoff) return false;
       if(pf&&pf!=='all'&&c.motherId!==pf) return false;
       return c.score>0;
@@ -7964,7 +8057,7 @@ const Analytics={
   /* ── Chart 27: DryBack Curve Analysis ── */
   _dryBackCurveCard(){
     var pf=this._plantFilter;
-    var allDB=Store.dryBacksArray();
+    var allDB=this._sc(Store.dryBacksArray());
     if(pf&&pf!=='all') allDB=allDB.filter(function(d){return d.motherId===pf});
     var byPlant={};
     allDB.forEach(function(d){
@@ -8027,7 +8120,7 @@ const Analytics={
 
   /* ── Chart 28: Breeding Success Tracker ── */
   _breedingSuccessCard(){
-    var logs=Store.breedingLogsArray();
+    var logs=this._sc(Store.breedingLogsArray());
     if(logs.length<1) return '';
     var pollen=logs.filter(function(l){return l.type==='pollen'});
     var crosses=logs.filter(function(l){return l.type==='cross'});
@@ -8068,7 +8161,7 @@ const Analytics={
 
   /* ── Chart 29: Feeding → Yield Correlation ── */
   _feedingYieldCard(){
-    var harvests=Store.harvestsArray().filter(function(hv){return hv.dryWeight>0&&hv.motherId&&hv.floweringStart});
+    var harvests=this._sc(Store.harvestsArray()).filter(function(hv){return hv.dryWeight>0&&hv.motherId&&hv.floweringStart});
     if(harvests.length<2) return '';
     var points=[];
     harvests.forEach(function(hv){
@@ -8174,7 +8267,7 @@ const Analytics={
     let h='<div class="card chart-card"><div class="chart-title">Harvest Yield Over Time</div>';
     h+='<div class="chart-subtitle">Individual &amp; cumulative dry weight per harvest</div>';
     const cutoff=this._cutoff();
-    let harvests=Store.harvestsArray().filter(hv=>hv.dryWeight>0&&hv.harvestDate);
+    let harvests=this._sc(Store.harvestsArray()).filter(hv=>hv.dryWeight>0&&hv.harvestDate);
     if(this._plantFilter!=='all') harvests=harvests.filter(hv=>hv.motherId===this._plantFilter);
     if(cutoff>0) harvests=harvests.filter(hv=>new Date(hv.harvestDate+'T00:00:00').getTime()>=cutoff);
     harvests=harvests.sort((a,b)=>(a.harvestDate||'').localeCompare(b.harvestDate||'')).slice(0,40);
@@ -8202,7 +8295,7 @@ const Analytics={
   _yieldByStrainCard(){
     let h='<div class="card chart-card"><div class="chart-title">Yield By Strain</div>';
     h+='<div class="chart-subtitle">Total dry weight per strain (g)</div>';
-    const harvests=Store.harvestsArray().filter(hv=>hv.dryWeight>0);
+    const harvests=this._sc(Store.harvestsArray()).filter(hv=>hv.dryWeight>0);
     if(!harvests.length){h+='<div class="chart-no-data">No harvest data with dry weight</div></div>';return h}
     const byStrain={};
     harvests.forEach(hv=>{
@@ -8220,7 +8313,7 @@ const Analytics={
   _qualityDonutCard(){
     let h='<div class="card chart-card"><div class="chart-title">Harvest Quality Distribution</div>';
     h+='<div class="chart-subtitle">Star ratings across all harvests</div>';
-    const harvests=Store.harvestsArray().filter(hv=>hv.quality>0);
+    const harvests=this._sc(Store.harvestsArray()).filter(hv=>hv.quality>0);
     if(!harvests.length){h+='<div class="chart-no-data">No harvests with quality ratings</div></div>';return h}
     const counts={};let total=0;let sum=0;
     harvests.forEach(hv=>{const q=hv.quality;counts[q]=(counts[q]||0)+1;total++;sum+=q});
@@ -8240,7 +8333,7 @@ const Analytics={
   _floweringYieldCard(){
     let h='<div class="card chart-card"><div class="chart-title">Flowering Duration vs Yield</div>';
     h+='<div class="chart-subtitle">Dry weight by flowering days</div>';
-    const harvests=Store.harvestsArray().filter(hv=>hv.dryWeight>0&&hv.floweringStart);
+    const harvests=this._sc(Store.harvestsArray()).filter(hv=>hv.dryWeight>0&&hv.floweringStart);
     if(!harvests.length){h+='<div class="chart-no-data">Need harvests with flowering start date and dry weight</div></div>';return h}
     const data=harvests.slice(0,15).map((hv,i)=>{
       const m=hv.motherId?Store.getById('mothers',hv.motherId):null;
@@ -8255,7 +8348,7 @@ const Analytics={
   },
   /* ── Strain Performance Dashboard ── */
   _strainPerformanceCard(){
-    var harvests=Store.harvestsArray().filter(function(hv){return hv.dryWeight>0});
+    var harvests=this._sc(Store.harvestsArray()).filter(function(hv){return hv.dryWeight>0});
     if(!harvests.length) return '';
     var byStrain={};
     harvests.forEach(function(hv){
@@ -8316,7 +8409,7 @@ const Analytics={
   },
   /* ── Environment ↔ Outcome Correlations ── */
   _envCorrelationCard(){
-    var harvests=Store.harvestsArray().filter(function(hv){return hv.dryWeight>0&&hv.floweringStart&&hv.environmentId});
+    var harvests=this._sc(Store.harvestsArray()).filter(function(hv){return hv.dryWeight>0&&hv.floweringStart&&hv.environmentId});
     if(harvests.length<2) return '';
     var allLogs=Store.envArray();
     var tempBuckets={},rhBuckets={};
@@ -8566,7 +8659,8 @@ const Lineage={
     let h='<div class="card chart-card chart-card-wide">';
     h+='<div class="chart-title">&#127795; Clone Lineage / Family Tree</div>';
     h+='<div class="chart-subtitle">Trace genetics from seed mothers through clone generations</div>';
-    const roots=Store.rootMothers();
+    const roots=Store.rootMothers().filter(m=>Analytics._pOk(m));
+    if(this._selectedRoot!=='all'&&!roots.some(r=>r.id===this._selectedRoot)) this._selectedRoot='all';
     h+='<div style="display:flex;gap:var(--space-sm);margin-bottom:var(--space-md);align-items:center;flex-wrap:wrap">';
     h+='<select class="form-select" style="width:auto;min-width:140px" onchange="Lineage._onRootFilter(this.value)">';
     h+='<option value="all"'+(this._selectedRoot==='all'?' selected':'')+'>All Lineages</option>';
@@ -8574,7 +8668,7 @@ const Lineage={
     h+='</select>';
     h+='<button class="btn btn-ghost btn-sm" onclick="Lineage.openFullModal()">&#8599; Full View</button>';
     h+='</div>';
-    let forest=Store.lineageTree();
+    let forest=Store.lineageTree().filter(t=>Analytics._pOk(t.mother));
     if(this._selectedRoot!=='all') forest=forest.filter(t=>t.mother.id===this._selectedRoot);
     h+='<div class="tree-container">';
     h+=Chart.tree(forest,{nodeWidth:160,nodeHeight:56});
@@ -8582,7 +8676,7 @@ const Lineage={
     return h;
   },
   openFullModal(){
-    let forest=Store.lineageTree();
+    let forest=Store.lineageTree().filter(t=>Analytics._pOk(t.mother));
     if(this._selectedRoot!=='all') forest=forest.filter(t=>t.mother.id===this._selectedRoot);
     const svg=Chart.tree(forest,{nodeWidth:180,nodeHeight:60,hGap:50,vGap:80});
     Modal.open('Clone Lineage Tree','<div class="tree-container" style="max-height:80vh">'+svg+'</div>','<button class="btn btn-ghost" onclick="Modal.close()">Close</button>');
@@ -9197,6 +9291,11 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.29.1':[
+      '<b>Strains by plant type</b>: library entries take a plant type too, so seed-company varieties sit next to your cannabis genetics, with Days to harvest in place of Flowering time. Two or more types get a heading each and a filter',
+      '<b>Analytics by plant type</b>: a By Plant Type table shows plants, harvests, yield, and quality per type. Pick one to narrow the charts to that crop',
+      '<b>Fixed</b>: strains added without a photo showed a broken image',
+    ],
     '2.29.0':[
       '<b>Plant types for mixed gardens</b>: give each plant a type (Tomato, Lettuce, Basil, or anything you type) and its variety. Once you have two or more types, the Plants tab groups them under a heading each, with a filter to show just one',
       '<b>Varieties read naturally</b>: a Cherry tomato shows as "Cherry Tomato" on cards, Today, pickers, and Ctrl+K, and the indica/sativa picker, strain library, and Trichomes stay out of the way for other plants',
@@ -10465,6 +10564,11 @@ const StrainAC={
     /* Other crops: only varieties you've grown of that type, never the
        cannabis catalog. */
     if(pt){
+      Store.strainsArray().forEach(function(s){
+        var n=(s.name||'').toLowerCase();
+        if(U.ptKey(s)!==pt||!n.includes(q)||seen[n]) return;
+        seen[n]=1;results.push({name:s.name,type:'',breeder:s.breeder||'',src:'library',id:s.id});
+      });
       Store.allMothersArray().forEach(function(m){
         var n=(m.strainName||'').toLowerCase();
         if(U.ptKey(m)!==pt||!n.includes(q)||seen[n]) return;
@@ -10474,7 +10578,7 @@ const StrainAC={
     }
     /* user library first */
     Store.strainsArray().forEach(function(s){
-      if(s.name.toLowerCase().includes(q)){
+      if(U.isCannabis(s)&&s.name.toLowerCase().includes(q)){
         if(!seen[s.name.toLowerCase()]){seen[s.name.toLowerCase()]=1;results.push({name:s.name,type:s.type||'',breeder:s.breeder||'',src:'library',id:s.id})}
       }
     });
@@ -12960,8 +13064,8 @@ const HarvestEstimate={
     var byStrain={};
     harvests.forEach(function(hv){
       if(!hv.floweringStart||!hv.floweringEnd) return;
-      var m=Store.getById('mothers',hv.motherId);if(!m) return;
-      var name=m.strainName;
+      var m=Store.getById('mothers',hv.motherId);if(!m||!Analytics._pOk(m)) return;
+      var name=U.sn(m);
       var actual=U.daysBetween(U.parseDate(hv.floweringStart),U.parseDate(hv.floweringEnd));
       if(actual<=0) return;
       if(!byStrain[name]) byStrain[name]={name:name,actuals:[],catalogMin:null,catalogMax:null};
@@ -13233,22 +13337,24 @@ const CostTracker={
     const byStrain={};
     harvests.forEach(h=>{
       const m=h.motherId?Store.getById('mothers',h.motherId):null;
-      const strain=m?m.strainName:'Unknown';
-      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0};
+      const strain=m?U.sn(m):'Unknown';
+      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0,k:m?U.ptKey(m):''};
       byStrain[strain].yield+=parseFloat(h.dryWeight)||0;
     });
     const attributed={};
     expenses.forEach(e=>{
       if(e.motherId){
         const m=Store.getById('mothers',e.motherId);
-        const strain=m?m.strainName:'Unknown';
+        const strain=m?U.sn(m):'Unknown';
         if(byStrain[strain]) byStrain[strain].directCost+=e.amount;
         attributed[e.id]=true;
       }
     });
     const unattr=expenses.filter(e=>!attributed[e.id]).reduce((s,e)=>s+e.amount,0);
     const totalYield=Object.values(byStrain).reduce((s,v)=>s+v.yield,0);
-    const strains=Object.keys(byStrain).sort();
+    /* Costs split across the whole garden; a plant type filter only picks which rows show. */
+    const strains=Object.keys(byStrain).filter(s=>Analytics._ptype==='all'||byStrain[s].k===Analytics._ptype).sort();
+    if(!strains.length) return '<div class="card chart-card"><div class="chart-title">&#128176; Cost per Gram by Strain</div><div class="chart-no-data">No harvests with dry weight</div></div>';
     const data=strains.map((s,i)=>{
       const share=totalYield>0?(byStrain[s].yield/totalYield)*unattr:0;
       const cost=byStrain[s].directCost+share;
@@ -13339,8 +13445,8 @@ const CostTracker={
     const byStrain={};
     harvests.forEach(hv=>{
       const m=hv.motherId?Store.getById('mothers',hv.motherId):null;
-      const strain=m?m.strainName:'Unknown';
-      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0,qualities:[],count:0};
+      const strain=m?U.sn(m):'Unknown';
+      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0,qualities:[],count:0,k:m?U.ptKey(m):''};
       byStrain[strain].yield+=parseFloat(hv.dryWeight)||0;
       if(hv.quality) byStrain[strain].qualities.push(parseInt(hv.quality));
       byStrain[strain].count++;
@@ -13349,14 +13455,14 @@ const CostTracker={
     expenses.forEach(e=>{
       if(e.motherId){
         const m=Store.getById('mothers',e.motherId);
-        const strain=m?m.strainName:'Unknown';
+        const strain=m?U.sn(m):'Unknown';
         if(byStrain[strain]) byStrain[strain].directCost+=e.amount;
         attributed[e.id]=true;
       }
     });
     const unattr=expenses.filter(e=>!attributed[e.id]).reduce((s,e)=>s+e.amount,0);
     const totalYield=Object.values(byStrain).reduce((s,v)=>s+v.yield,0);
-    const strains=Object.keys(byStrain);
+    const strains=Object.keys(byStrain).filter(s=>Analytics._ptype==='all'||byStrain[s].k===Analytics._ptype);
     if(strains.length<2) return '';
     let rows=strains.map(name=>{
       const s=byStrain[name];
@@ -14365,7 +14471,7 @@ const Report={
       expenses.forEach(e=>{
         if(e.motherId){
           const m=Store.getById('mothers',e.motherId);
-          const strain=m?m.strainName:'Unknown';
+          const strain=m?U.sn(m):'Unknown';
           if(strainMap[strain]) strainMap[strain].directCost+=e.amount;
           attrExp[e.id]=true;
         }

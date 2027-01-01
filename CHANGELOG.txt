@@ -3,6 +3,51 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.29.1 — 2027-01-01
+--------------------
+FEATURE: Strains by plant type
+
+  The Strains library was cannabis-only, so there was nowhere to keep
+  seed-company varieties for the rest of the garden. Library entries now
+  start with a Plant type, like plants do. Other crops get Variety and
+  Seed company labels and Days to harvest in place of Flowering time, and
+  the indica/sativa picker, THC, CBD, terpenes, and effects are hidden.
+  With two or more types the library groups under a heading per type and
+  adds a type filter; filter to another crop and the catalog and cannabis
+  guides step aside. In the plant form, Pick from Strain Library lists
+  only varieties of that plant's type, and it appears for other crops once
+  the library has one. Name suggestions for other crops now include your
+  library varieties.
+
+FEATURE: Analytics by plant type
+
+  Every chart mixed all plants together, so tomato harvests sat in the
+  same yield totals as dried flower. A By Plant Type table at the top of
+  Analytics shows plants, harvests, yield, and average quality for each
+  type. Pick a type there, or in the new Plant type filter, and feedings,
+  health, IPM, harvests, lineage, grow runs, harvest estimate accuracy, and
+  the plant picker follow it. Room readings, spending totals, tasks, seeds,
+  and meters still cover the whole garden, and a note under the filters
+  says so. The trichome chart only shows for cannabis. Cost per gram and
+  ROI by strain still split shared costs across the whole garden but show
+  only the chosen type's rows.
+
+POLISH: Cost labels name the crop
+
+  Cost per gram and ROI by strain (and the printable report) label other
+  crops as variety plus type, so a tomato called Cherry no longer merges
+  with a cannabis strain of the same name.
+
+FIX: Strains without a photo showed a broken image
+
+  Saving a strain without a photo stored the page's own address as its
+  photo, so the library card drew a broken image. Those cards now show the
+  usual placeholder, and saving the strain again clears the bad value.
+
+DOCS: Help guide
+
+  The Plant Types section and FAQ cover the Strains library and Analytics.
+
 v2.29.0 — 2027-01-01
 --------------------
 FEATURE: Plant types for mixed gardens
