@@ -511,6 +511,14 @@ kbd {
         "@type": "Answer",
         "text": "Yes. Open any plant card and click the Tag button (under More) for an individual QR tag, or use the gear menu → Print Plant Tags / Clone Tags / Breeding Cross Tags for batch printing. Each tag includes a scannable QR code linking back to that plant in the app."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I track tomatoes, lettuce, or other plants?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Give each plant a Plant type (Tomato, Lettuce, Basil, or anything you type) and its variety, like Cherry or Romaine. Once you have two or more types, the Plants tab groups them under a heading per type and adds a filter to show just one, so all your tomatoes sit on one page. Plants you already had count as Cannabis."
+      }
     }
   ]
 }
@@ -527,7 +535,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.28.1: Complete Feature Reference</div>
+  <div class="hero-byline">v2.29.0: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -837,7 +845,10 @@ kbd {
       <li><strong>Archive</strong>, retire the plant from the active roster. You&rsquo;re asked why (Harvested, Retired, Died, or Culled); Died and Culled feed the &ldquo;money lost&rdquo; figure in Strain Comparison. Undo right away from the toast, or restore the plant any time from <strong>Archived</strong> in the status filter. Its tasks pause while it&rsquo;s archived and come back when you restore it.</li>
     </ul>
     <span class="detail-label">Search &amp; Filter</span>
-    <p>Use the search bar to find plants by strain name, breeder, environment, or notes. The dropdown filter narrows results by health status, and its <strong>Archived</strong> option lists archived plants with their reason and date, each with a <strong>Restore</strong> button.</p>
+    <p>Use the search bar to find plants by strain or variety, plant type, nickname, breeder, environment, or notes. The dropdown filter narrows results by health status, and its <strong>Archived</strong> option lists archived plants with their reason and date, each with a <strong>Restore</strong> button.</p>
+    <span class="detail-label">Plant Types (Mixed Gardens)</span>
+    <p>Growing more than cannabis? The plant form starts with <strong>Plant type</strong>: pick a suggestion (Tomato, Pepper, Lettuce, Basil, and others) or type your own. For anything other than cannabis the next field becomes <strong>Variety</strong> (Cherry, Romaine, Genovese), <strong>Breeder</strong> becomes <strong>Seed company</strong>, and the indica/sativa picker and strain library are hidden. Name suggestions come from varieties you&rsquo;ve already grown of that type, not the cannabis catalog. Plants show as variety plus type, for example <em>Cherry Tomato</em>.</p>
+    <p>Once your plants span two or more types, the Plants tab groups them under a heading for each type (with a count) and adds a filter to show one type at a time. Adding a plant while the filter is on starts with that type, and Keep one as a mother copies the parent&rsquo;s type. Typing <em>tomato</em> when you already have <em>Tomato</em> joins the existing type. Table view&rsquo;s Type column shows the plant type. Plants you had before v2.29.0 count as Cannabis.</p>
     <span class="detail-label">Health Check Dots</span>
     <p>Colored dots appear below each plant's name for recent health scores: green (4&ndash;5), gold (3), orange (2), and red (1).</p>
     <span class="detail-label">Batch Operations (Select Mode)</span>
@@ -1900,6 +1911,12 @@ kbd {
         <li style="padding-left:1.2rem;position:relative;margin-bottom:0.3rem"><span style="position:absolute;left:0;top:0.6rem;width:6px;height:6px;border-radius:50%;background:var(--cyan);display:block"></span><strong>Reports:</strong> Plant Report PDF includes a tag for hand-off or archiving</li>
       </ul>
       Each tag includes a scannable QR code that opens the plant directly in the app.
+    </div>
+  </details>
+  <details class="faq-item">
+    <summary class="faq-q">Can I track tomatoes, lettuce, or other plants?</summary>
+    <div class="faq-a">
+      Yes. Give each plant a <strong>Plant type</strong> (Tomato, Lettuce, Basil, or anything you type) and its variety, like Cherry or Romaine. Once you have two or more types, the Plants tab groups them under a heading per type and adds a filter to show just one, so all your tomatoes sit on one page. Plants you already had count as Cannabis.
     </div>
   </details>
 

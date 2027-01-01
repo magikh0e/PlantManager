@@ -3,6 +3,57 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.29.0 — 2027-01-01
+--------------------
+FEATURE: Plant types for mixed gardens
+
+  Every plant was assumed to be cannabis, so a garden with tomatoes,
+  lettuce, and basil piled into one Plants list, and splitting crops into
+  separate strains lost the grouping. The plant form now starts with a
+  Plant type (suggestions include Tomato, Pepper, Lettuce, and Basil, or
+  type your own), and the strain field becomes Variety for anything other
+  than cannabis. Once your plants span two or more types, the Plants tab
+  groups them under a heading per type, with a count, and adds a filter to
+  show one type at a time. Search matches the type too. Plants you already
+  have count as Cannabis, so nothing changes until you add another type.
+
+POLISH: Varieties read naturally
+
+  Other crops show as variety plus type, so a Cherry tomato reads "Cherry
+  Tomato" on cards, the plant detail, Today, plant pickers, and Ctrl+K. A
+  variety that already names the crop ("Sungold tomato") isn't doubled up.
+  Table view's Type column shows the plant type, and cannabis rows read
+  "Cannabis · hybrid" in a mixed garden.
+
+POLISH: Cannabis-only parts stay out of the way
+
+  For other plant types the form hides the indica/sativa picker and the
+  strain library, Breeder becomes Seed company, and name suggestions come
+  from varieties you've grown of that type instead of the cannabis
+  catalog. Trichomes leaves the plant's menus, and harvest forecasts no
+  longer borrow a flowering time from a cannabis strain that happens to
+  share the name.
+
+POLISH: Sensible defaults
+
+  Adding a plant while the Plants tab is filtered to one type starts with
+  that type, and Keep one as a mother copies the parent's type. Typing
+  "tomato" when you already have "Tomato" joins the existing type instead
+  of starting a second group. Select All in select mode respects the type
+  filter.
+
+FIX: Lone plants got a #1
+
+  Every new plant was numbered, so a plant that was the only one of its
+  strain still showed "#1". Numbers now start when a second plant shares
+  the name (the first becomes #1, the new one #2), and only count plants of
+  the same type.
+
+DOCS: Help guide
+
+  New Plant Types section and an FAQ entry on tracking vegetables and other
+  plants; search description updated.
+
 v2.28.1 — 2026-12-19
 --------------------
 FIX: Ticking a task couldn't be undone

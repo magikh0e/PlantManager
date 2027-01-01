@@ -66,10 +66,11 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.28.1",
+  "softwareVersion": "2.29.0",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
+    "Plant types and varieties for mixed gardens",
     "Strain library with a 400+ strain catalog",
     "Feeding and nutrient logging",
     "Grow environment and sensor readings",
@@ -1612,6 +1613,12 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
   .demo-banner-text{min-width:0}
 }
 
+/* ── Plant types: group headings on the Plants tab (.pt-*) ── */
+.pt-head{display:flex;align-items:baseline;gap:var(--space-sm);margin:var(--space-xl) 0 var(--space-sm);font-size:1rem;font-weight:700;color:var(--text-primary);letter-spacing:-.01em}
+.pt-head.pt-first{margin-top:var(--space-sm)}
+.pt-count{font-size:.8rem;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.plant-tag.tag-ptype{background:rgba(74,158,82,.1);border-color:rgba(74,158,82,.35);color:var(--leaf)}
+
 /* ── 12px floor for UI text on the core screens: tabs, labels, tags, hints,
    counters (they ran 9.6–11.2px). Kept last so it wins over the older
    per-breakpoint sizes. ── */
@@ -1867,7 +1874,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.28.1';
+const APP_VERSION = '2.29.0';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -1972,15 +1979,31 @@ const U = {
   },
   pn(m){
     if(!m) return '';
-    if(m.nickname) return m.strainName+' \u00b7 '+m.nickname;
-    if(m.plantNumber) return m.strainName+' #'+m.plantNumber;
-    return m.strainName;
+    const s=U.sn(m);
+    if(m.nickname) return s+' \u00b7 '+m.nickname;
+    if(m.plantNumber) return s+' #'+m.plantNumber;
+    return s;
   },
   pnShort(m){
     if(!m) return '';
     if(m.nickname) return m.nickname;
-    if(m.plantNumber) return m.strainName+' #'+m.plantNumber;
-    return m.strainName;
+    const s=U.sn(m);
+    if(m.plantNumber) return s+' #'+m.plantNumber;
+    return s;
+  },
+  /* Plant type (v2.29.0). Blank means Cannabis: every plant made before
+     types existed, so old data needs no migration. */
+  ptype(m){const t=m&&m.plantType?String(m.plantType).trim():'';return t||'Cannabis'},
+  ptKey(m){return U.ptype(m).toLowerCase()},
+  isCannabis(m){return /^(cannabis|hemp|marijuana)$/.test(U.ptKey(m))},
+  /* Strain or variety as shown. Other crops read "Cherry Tomato", unless the
+     variety already names the crop ("Sungold tomato"). */
+  sn(m){
+    if(!m) return '';
+    const s=m.strainName||'';
+    if(U.isCannabis(m)) return s;
+    const t=U.ptype(m),k=t.toLowerCase().replace(/ies$/,'y').replace(/(es|s)$/,'');
+    return s.toLowerCase().includes(k)?s:(s?s+' '+t:t);
   }
 };
 
@@ -3245,8 +3268,8 @@ const CommandPalette={
     try{
       return Store.mothersArray().map(m=>{
         const env=m.environmentId?Store.getById('environments',m.environmentId):null;
-        return{name:m.nickname?m.nickname+' \u00b7 '+m.strainName:U.pnShort(m),section:'Plant',icon:leaf,
-          keywords:[m.strainName,m.nickname,m.plantNumber?'#'+m.plantNumber:'',m.breeder,env?env.name:'','plant mother'].filter(Boolean).join(' '),
+        return{name:m.nickname?m.nickname+' \u00b7 '+U.sn(m):U.pnShort(m),section:'Plant',icon:leaf,
+          keywords:[m.strainName,U.ptype(m),m.nickname,m.plantNumber?'#'+m.plantNumber:'',m.breeder,env?env.name:'','plant mother'].filter(Boolean).join(' '),
           run:()=>Plants.openDetail(m.id)};
       });
     }catch(e){return []}
@@ -3839,8 +3862,14 @@ const Plants={
     if(this._filter==='archived'&&!archived.length) this._filter='all';
     const showArc=this._filter==='archived';
     let filtered=mothers;
+    /* Plant types: the filter and the headings only appear once the garden
+       has two or more. */
+    const types=Plants._types(mothers);
+    Plants._multi=types.length>1;
+    if(this._ptype!=='all'&&!types.some(t=>t.key===this._ptype)) this._ptype='all';
+    if(this._ptype!=='all'&&!showArc) filtered=filtered.filter(m=>U.ptKey(m)===this._ptype);
     if(this._filter!=='all'&&!showArc) filtered=filtered.filter(m=>m.healthStatus===this._filter);
-    if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(m=>{const env=m.environmentId?Store.getById('environments',m.environmentId):null;return(m.strainName+' '+(m.nickname||'')+' '+m.breeder+' '+(env?env.name:m.location||'')+' '+m.notes).toLowerCase().includes(q)})}
+    if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(m=>{const env=m.environmentId?Store.getById('environments',m.environmentId):null;return(m.strainName+' '+U.sn(m)+' '+U.ptype(m)+' '+(m.nickname||'')+' '+(m.breeder||'')+' '+(env?env.name:m.location||'')+' '+(m.notes||'')).toLowerCase().includes(q)})}
 
     let h='<div class="toolbar">';
     h+='<button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add plant</button>';
@@ -3853,7 +3882,14 @@ const Plants={
       h+='<option value="'+s+'"'+(this._filter===s?' selected':'')+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>';
     });
     if(archived.length) h+='<option value="archived"'+(showArc?' selected':'')+'>Archived ('+archived.length+')</option>';
-    h+='</select></div>';
+    h+='</select>';
+    if(Plants._multi&&!showArc){
+      h+='<select class="filter-select" aria-label="Plant type" onchange="Plants._onPtFilter(this.value)">';
+      h+='<option value="all"'+(this._ptype==='all'?' selected':'')+'>All plant types</option>';
+      types.forEach(t=>{h+='<option value="'+U.esc(t.key)+'"'+(this._ptype===t.key?' selected':'')+'>'+U.esc(t.name)+' ('+t.n+')</option>'});
+      h+='</select>';
+    }
+    h+='</div>';
     h+=_guideLinks([['Mother Plants','mother-plant-guide.html'],['Plant Training (LST)','plant-training-guide.html'],['Deficiency Guide','plant-deficiency-guide.html'],['Pheno-Hunting','pheno-hunting-guide.html'],['Vegetative Stage','vegetative-stage-guide.html']]);
 
     if(showArc){
@@ -3888,8 +3924,11 @@ const Plants={
     }else if(this._viewMode==='table'){
       h+=FleetView.renderTable(filtered);
     }else{
+      const groups=Plants._groupList(filtered);
+      groups.forEach((g,gi)=>{
+      if(g.name) h+='<h3 class="pt-head'+(gi?'':' pt-first')+'">'+U.esc(g.name)+' <span class="pt-count">'+g.list.length+'</span></h3>';
       h+='<div class="plant-grid">';
-      filtered.forEach(m=>{
+      g.list.forEach(m=>{
         const rate=Store.cloneSuccessRate(m.id);
         const isSel=this._selected.includes(m.id);
         h+='<div class="card plant-card'+(this._selectMode?' in-select':'')+(m.growthStage?' stage-'+m.growthStage:'')+'">';
@@ -3904,8 +3943,8 @@ const Plants={
         h+='<div class="plant-info">';
         /* A nickname is how you tell your plants apart, so it leads; the
            strain moves underneath. Numbered plants keep strain + #n. */
-        h+='<button type="button" class="plant-name pd-open" onclick="Plants.openDetail(\''+m.id+'\')" aria-label="Open '+U.esc(U.pn(m))+'">'+U.esc(m.nickname||m.strainName)+'</button>';
-        if(m.nickname) h+='<div class="pn-strain">'+U.esc(m.strainName)+(m.plantNumber?' #'+m.plantNumber:'')+'</div>';
+        h+='<button type="button" class="plant-name pd-open" onclick="Plants.openDetail(\''+m.id+'\')" aria-label="Open '+U.esc(U.pn(m))+'">'+U.esc(m.nickname||U.sn(m))+'</button>';
+        if(m.nickname) h+='<div class="pn-strain">'+U.esc(U.sn(m))+(m.plantNumber?' #'+m.plantNumber:'')+'</div>';
         else if(m.plantNumber) h+='<div class="pnn-nickname">#'+m.plantNumber+'</div>';
         /* Phone row summary: stage, last water or feed, and a health flag
            only when something's wrong. Hidden on wider screens. */
@@ -3915,7 +3954,8 @@ const Plants={
         h+='<div class="pc-sub">'+(_bad?'<span class="pc-warn">'+U.esc(m.healthStatus)+'</span> &middot; ':'')+[m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'',_lf?(_lf.nutrientName==='Water Only'?'watered ':'fed ')+U.relTime(_lf.timestamp).toLowerCase():'nothing logged yet'].filter(Boolean).join(' &middot; ')+'</div>';
         h+=HealthCheck.dotsHtml(m.id);
         h+='<div class="plant-meta">';
-        h+='<span class="plant-tag tag-type-'+(m.strainType||'unknown')+'">'+U.esc(m.strainType||'—')+'</span>';
+        if(U.isCannabis(m)) h+='<span class="plant-tag tag-type-'+(m.strainType||'unknown')+'">'+U.esc(m.strainType||'—')+'</span>';
+        else h+='<span class="plant-tag tag-ptype">'+U.esc(U.ptype(m))+'</span>';
         if(m.breeder) h+='<span class="plant-tag tag-breeder">'+U.esc(m.breeder)+'</span>';
         if(m.source) h+='<span class="plant-tag tag-source">'+U.esc(m.source)+'</span>';
         h+='</div>';
@@ -3956,7 +3996,7 @@ const Plants={
         h+='<button onclick="Lineage.openForPlant(\''+m.id+'\')">&#127795; Lineage</button>';
         h+='<button onclick="Report.openPlantReport(\''+m.id+'\')">&#128196; Plant Report</button>';
         h+='<button onclick="PlantCompare.open(\''+m.id+'\')">&#128200; Compare</button>';
-        h+='<button onclick="TrichomeTracker.openForMother(\''+m.id+'\')">&#128300; Trichome</button>';
+        if(U.isCannabis(m)) h+='<button onclick="TrichomeTracker.openForMother(\''+m.id+'\')">&#128300; Trichome</button>';
         h+='<button onclick="TrainingLog.openForMother(\''+m.id+'\')">&#9986; Training Log</button>';
         h+='<button onclick="BreedingTracker.openForMother(\''+m.id+'\')">&#129516; Breeding</button>';
         h+='<button class="pol-archive" onclick="Plants.handleDelete(\''+m.id+'\')">Archive Plant</button>';
@@ -3966,6 +4006,7 @@ const Plants={
         h+='</div>';
       });
       h+='</div>';
+      });
     }
     if(archived.length) h+='<div class="arc-foot"><button class="arc-link" onclick="Plants.showArchived()">'+archived.length+' archived plant'+(archived.length>1?'s':'')+'</button></div>';
     document.getElementById('panel-plants').innerHTML=h;
@@ -4003,7 +4044,7 @@ const Plants={
     const ago=ts=>U.relTime(ts).toLowerCase();
     const env=m.environmentId?Store.getById('environments',m.environmentId):null;
     const stage=m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'';
-    const title=m.nickname||(m.strainName+(m.plantNumber?' #'+m.plantNumber:''));
+    const title=m.nickname||(U.sn(m)+(m.plantNumber?' #'+m.plantNumber:''));
     const feed=Store.feedingsForMother(id)[0];
     const batches=Store.clonesForMother(id).slice().sort((a,b)=>String(b.cloneDate||'').localeCompare(String(a.cloneDate||'')));
     let s=0,f=0,p=0;batches.forEach(c=>{const n=Clones._n(c);s+=n.s;f+=n.f;if(Clones._active(c)) p+=n.p});
@@ -4014,7 +4055,8 @@ const Plants={
     let h='<div class="pd">';
     h+='<div class="pd-head">';
     h+=m.photo?'<img class="pd-photo" src="'+U.esc(m.photo)+'" alt="">':'<div class="pd-photo pd-ph" style="--pn-h:'+Plants._hue(m)+'" aria-hidden="true">'+U.esc(Plants._initial(m))+'</div>';
-    h+='<div class="pd-id"><div class="pd-strain">'+U.esc(m.nickname?m.strainName:(m.strainType||''))+(m.nickname&&m.strainType?' &middot; '+U.esc(m.strainType):'')+'</div>';
+    const _c=U.isCannabis(m);
+    h+='<div class="pd-id"><div class="pd-strain">'+U.esc(_c?(m.nickname?m.strainName:(m.strainType||'')):(m.nickname?U.sn(m):''))+(_c&&m.nickname&&m.strainType?' &middot; '+U.esc(m.strainType):'')+'</div>';
     h+='<div class="pd-meta">'+[stage,env?U.esc(env.name):'',m.dateAcquired?U.age(m.dateAcquired)+' old':''].filter(Boolean).join(' &middot; ')+'</div></div>';
     if(m.healthStatus) h+='<span class="health-badge badge-'+m.healthStatus+' pd-health">'+U.esc(m.healthStatus)+'</span>';
     h+='</div>';
@@ -4048,7 +4090,7 @@ const Plants={
     h+='</div>';
     /* The rest of the card's More menu, so compact phone rows lose nothing. */
     h+='<details class="fd-more pd-tools"><summary>More tools</summary><div class="pd-more">';
-    [['+ IPM log','IPM.openAddModal'],['+ Harvest','Harvest.openAddModal'],['Trichomes','TrichomeTracker.openForMother'],['Training','TrainingLog.openForMother'],['Dry-back','DryBack.openForMother'],['Breeding','BreedingTracker.openForMother'],['QR tag','QRTag.openForPlant'],['Compare','PlantCompare.open'],['Plant report','Report.openPlantReport']].forEach(b=>{h+='<button type="button" class="btn btn-ghost btn-sm" onclick="'+b[1]+'(\''+id+'\')">'+b[0]+'</button>'});
+    [['+ IPM log','IPM.openAddModal'],['+ Harvest','Harvest.openAddModal'],['Trichomes','TrichomeTracker.openForMother'],['Training','TrainingLog.openForMother'],['Dry-back','DryBack.openForMother'],['Breeding','BreedingTracker.openForMother'],['QR tag','QRTag.openForPlant'],['Compare','PlantCompare.open'],['Plant report','Report.openPlantReport']].filter(b=>_c||b[1]!=='TrichomeTracker.openForMother').forEach(b=>{h+='<button type="button" class="btn btn-ghost btn-sm" onclick="'+b[1]+'(\''+id+'\')">'+b[0]+'</button>'});
     h+='<button type="button" class="btn btn-ghost btn-sm" onclick="PestID.open()">Identify an issue</button>';
     h+='</div></details></div>';
     Modal.open(U.esc(title),h,'<button class="btn btn-ghost" onclick="Modal.close()">Close</button><button class="btn btn-outline" onclick="Plants.openEditModal(\''+id+'\')">Edit</button>');
@@ -4077,7 +4119,7 @@ const Plants={
   _toggleView(){this._viewMode=this._viewMode==='grid'?'table':'grid';this.render()},
   _toggleSelect(){this._selectMode=!this._selectMode;if(!this._selectMode)this._selected=[];this.render()},
   _toggleOne(id){const i=this._selected.indexOf(id);if(i===-1)this._selected.push(id);else this._selected.splice(i,1);this.render()},
-  _selectAll(){this._selected=Store.mothersArray().map(m=>m.id);this.render()},
+  _selectAll(){this._selected=Store.mothersArray().filter(m=>this._ptype==='all'||U.ptKey(m)===this._ptype).map(m=>m.id);this.render()},
   _deselectAll(){this._selected=[];this.render()},
   _batchHealth(){
     let h='<p style="font-size:.85rem;margin-bottom:var(--space-md)">Set health status for <b>'+this._selected.length+'</b> plants:</p>';
@@ -4129,17 +4171,21 @@ const Plants={
   _onSourceChange(val){const g=document.getElementById('parentMotherGroup');if(g) g.style.display=val==='clone'?'block':'none'},
   _buildForm(m){
     m=m||{};
-    let h='<div class="form-group"><label class="form-label">Strain Name *</label><input class="form-input" id="f_strainName" value="'+U.esc(m.strainName||'')+'" required></div>';
+    /* Plant type comes first: it decides whether the next field is a strain
+       or a variety. Editing an older plant (no type) shows Cannabis. */
+    const pt=m.plantType||(m.id?'Cannabis':Plants._defaultType());
+    let h='<div class="form-group"><label class="form-label">Plant type</label><input class="form-input" id="f_plantType" list="f_ptList" value="'+U.esc(pt)+'" oninput="Plants._onType(this.value)" onfocus="this.select()" autocomplete="off" placeholder="e.g. Cannabis, Tomato, Lettuce"><datalist id="f_ptList">'+Plants._typeOptions()+'</datalist></div>';
+    h+='<div class="form-group"><label class="form-label" id="f_snLabel">Strain name *</label><input class="form-input" id="f_strainName" value="'+U.esc(m.strainName||'')+'" required></div>';
     h+='<input type="hidden" id="f_strainId" value="'+(m.strainId||'')+'">';
-    h+='<div style="margin-bottom:var(--space-md)"><button type="button" class="btn btn-outline btn-sm" onclick="Plants._openStrainPicker()">&#129516; Pick from Strain Library</button></div>';
+    h+='<div id="f_libBtn" style="margin-bottom:var(--space-md)"><button type="button" class="btn btn-outline btn-sm" onclick="Plants._openStrainPicker()">&#129516; Pick from Strain Library</button></div>';
     h+='<div class="form-group"><label class="form-label">Nickname <span style="font-weight:400;color:var(--text-tertiary)">(optional)</span></label>';
     h+='<div class="pnn-nick-row"><input class="form-input pnn-nick-input" id="f_nickname" value="'+U.esc(m.nickname||'')+'" placeholder="e.g. Mom A, North Tent">';
     h+='<button type="button" class="btn btn-outline pnn-suggest-btn" onclick="Plants._suggestName()" title="Random Hawaiian name">&#127922;</button></div></div>';
     h+='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">Type</label><select class="form-select" id="f_strainType">';
+    h+='<div class="form-group" id="f_stGroup"><label class="form-label">Strain type</label><select class="form-select" id="f_strainType">';
     ['hybrid','sativa','indica','ruderalis'].forEach(t=>{h+='<option value="'+t+'"'+(m.strainType===t?' selected':'')+'>'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>'});
     h+='</select></div>';
-    h+='<div class="form-group"><label class="form-label">Breeder</label><input class="form-input" id="f_breeder" value="'+U.esc(m.breeder||'')+'"></div>';
+    h+='<div class="form-group"><label class="form-label" id="f_brLabel">Breeder</label><input class="form-input" id="f_breeder" value="'+U.esc(m.breeder||'')+'"></div>';
     h+='</div>';
     h+='<div class="form-row">';
     h+='<div class="form-group"><label class="form-label">Date Acquired</label><input class="form-input" id="f_dateAcquired" type="date" value="'+(m.dateAcquired||U.today())+'"></div>';
@@ -4178,6 +4224,42 @@ const Plants={
     h+='<div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="f_notes">'+U.esc(m.notes||'')+'</textarea></div>';
     return h;
   },
+  _ptype:'all',_multi:false,
+  /* Distinct plant types with counts: Cannabis first, the rest A to Z. */
+  _types(list){
+    const by={};
+    (list||Store.allMothersArray()).forEach(m=>{const k=U.ptKey(m);if(!by[k]) by[k]={key:k,name:U.ptype(m),n:0};by[k].n++});
+    return Object.values(by).sort((a,b)=>(U.isCannabis({plantType:b.name})-U.isCannabis({plantType:a.name}))||a.name.localeCompare(b.name));
+  },
+  _groupList(list){
+    if(!Plants._multi||Plants._ptype!=='all') return [{name:'',list}];
+    return Plants._types(list).map(t=>({name:t.name,list:list.filter(m=>U.ptKey(m)===t.key)}));
+  },
+  _onPtFilter(v){this._ptype=v;this._selected=[];this.render()},
+  /* A new plant starts as the type you're looking at, else Cannabis. */
+  _defaultType(){if(Plants._ptype!=='all'){const t=Plants._types().find(x=>x.key===Plants._ptype);if(t) return t.name}return 'Cannabis'},
+  _typeOptions(){
+    const seen=new Set(),o=[];
+    Plants._types().map(t=>t.name).concat(['Cannabis','Tomato','Pepper','Lettuce','Basil','Cucumber','Kale','Squash','Strawberry','Bean','Eggplant','Mint']).forEach(n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);o.push('<option value="'+U.esc(n)+'">')}});
+    return o.join('');
+  },
+  /* "tomato" or "Tomato " joins an existing "Tomato" instead of starting a
+     second group; a new type gets a capital first letter. */
+  _normType(v){
+    v=String(v||'').replace(/\s+/g,' ').trim();
+    if(!v) return 'Cannabis';
+    const hit=Plants._types().find(t=>t.key===v.toLowerCase());
+    return hit?hit.name:v.charAt(0).toUpperCase()+v.slice(1);
+  },
+  /* Other crops: the name field becomes Variety, suggests your own varieties
+     of that type, and the cannabis-only strain type and library step aside. */
+  _onType(v){
+    const c=U.isCannabis({plantType:v}),sn=document.getElementById('f_strainName'),L=document.getElementById('f_snLabel'),B=document.getElementById('f_brLabel');
+    if(L) L.textContent=c?'Strain name *':'Variety *';
+    if(B) B.textContent=c?'Breeder':'Seed company';
+    if(sn){sn.placeholder=c?'':'e.g. Cherry, Romaine, Genovese';sn.dataset.ptype=c?'':String(v||'').replace(/\s+/g,' ').trim().toLowerCase()}
+    ['f_stGroup','f_libBtn'].forEach(id=>{const e=document.getElementById(id);if(e) e.style.display=c?'':'none'});
+  },
   _suggestName(){
     const used=new Set(Store.mothersArray().map(m=>(m.nickname||'').toLowerCase()));
     const avail=_HAWAIIAN_NAMES.filter(n=>!used.has(n.toLowerCase()));
@@ -4195,12 +4277,15 @@ const Plants={
     });
   },
   _readForm(){
+    const plantType=Plants._normType((document.getElementById('f_plantType')||{}).value);
+    const c=U.isCannabis({plantType});
     const name=document.getElementById('f_strainName').value.trim();
-    if(!name){Modal.fieldError('f_strainName','Enter a strain name.');return null}
+    if(!name){Modal.fieldError('f_strainName',c?'Enter a strain name.':'Enter a variety, for example "Cherry".');return null}
     return{
+      plantType,
       strainName:name,
       nickname:document.getElementById('f_nickname').value.trim(),
-      strainType:document.getElementById('f_strainType').value,
+      strainType:c?document.getElementById('f_strainType').value:'',
       breeder:document.getElementById('f_breeder').value.trim(),
       dateAcquired:document.getElementById('f_dateAcquired').value,
       source:document.getElementById('f_source').value,
@@ -4212,7 +4297,7 @@ const Plants={
       environmentId:document.getElementById('f_environmentId').value,
       notes:document.getElementById('f_notes').value.trim(),
       photo:Plants._photoData||'',
-      strainId:(document.getElementById('f_strainId')?document.getElementById('f_strainId').value:'')
+      strainId:(c&&document.getElementById('f_strainId')?document.getElementById('f_strainId').value:'')
     };
   },
 
@@ -4274,7 +4359,7 @@ const Plants={
     Modal.open(pf?'Keep as a Mother':'Add Plant',Plants._buildForm(pf||undefined),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="savePlant">Save</button>'
     );
-    StrainAC.attach('f_strainName');
+    StrainAC.attach('f_strainName');Plants._onType(document.getElementById('f_plantType').value);
     /* Keeping a cutting: strain and lineage are filled in, so the one thing
        to type is its nickname. */
     if(pf) setTimeout(()=>{const n=document.getElementById('f_nickname');if(n) n.focus()},150);
@@ -4283,8 +4368,8 @@ const Plants={
       const id=U.id('m');
       data.id=id;data.archived=false;data.createdAt=Date.now();
       /* Auto-number: assign plantNumber for same-strain tracking */
-      const sameStrain=Store.mothersArray().filter(x=>x.strainName===data.strainName);
-      data.plantNumber=sameStrain.length+1;
+      const sameStrain=Store.mothersArray().filter(x=>x.strainName===data.strainName&&U.ptKey(x)===U.ptKey(data));
+      data.plantNumber=sameStrain.length?sameStrain.length+1:null;
       if(sameStrain.length===1&&!sameStrain[0].plantNumber){sameStrain[0].plantNumber=1;Store.set('mothers',sameStrain[0].id,sameStrain[0])}
       Store.set('mothers',id,data);
       if(fromBatch){const b=Store.getById('clones',fromBatch);if(b){b.keptMotherIds=(b.keptMotherIds||[]).concat(id);Store.set('clones',fromBatch,b)}}
@@ -4300,7 +4385,7 @@ const Plants={
     Modal.open('Edit Plant',Plants._buildForm(m),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="savePlant">Save</button>'
     );
-    StrainAC.attach('f_strainName');
+    StrainAC.attach('f_strainName');Plants._onType(document.getElementById('f_plantType').value);
     document.getElementById('savePlant').addEventListener('click',()=>{
       const data=Plants._readForm();if(!data) return;
       const oldHealth=m.healthStatus;
@@ -4729,7 +4814,7 @@ const Clones={
     const c=Store.getById('clones',id);if(!c) return;
     const p=Store.getById('mothers',c.motherId);
     Plants.openAddModal({
-      strainName:p?p.strainName:'',strainId:p?(p.strainId||''):'',strainType:p?p.strainType:'hybrid',breeder:p?(p.breeder||''):'',
+      plantType:p?U.ptype(p):'Cannabis',strainName:p?p.strainName:'',strainId:p?(p.strainId||''):'',strainType:p?p.strainType:'hybrid',breeder:p?(p.breeder||''):'',
       source:'clone',parentMotherId:p&&!p.archived?p.id:'',dateAcquired:U.today(),growthStage:'vegetative',healthStatus:'healthy',
       /* The parent's tent if it's a mother tent (veg/mature); otherwise the
          tent most of your mothers live in, never the flower room by default. */
@@ -9112,6 +9197,11 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.29.0':[
+      '<b>Plant types for mixed gardens</b>: give each plant a type (Tomato, Lettuce, Basil, or anything you type) and its variety. Once you have two or more types, the Plants tab groups them under a heading each, with a filter to show just one',
+      '<b>Varieties read naturally</b>: a Cherry tomato shows as "Cherry Tomato" on cards, Today, pickers, and Ctrl+K, and the indica/sativa picker, strain library, and Trichomes stay out of the way for other plants',
+      '<b>Nothing to set up</b>: every plant you already have counts as Cannabis, so nothing changes until you add another type',
+    ],
     '2.28.1':[
       '<b>Undo a ticked task</b>: completing a task now shows an Undo, so a mis-tap on Today doesn\'t push the next due date out',
       '<b>Back to the plant</b>: after Water, Feed, Cut clones, or Edit from a plant\'s sheet, the sheet opens again with the updated facts',
@@ -10325,8 +10415,8 @@ const SetupWizard={
       envId=sel?sel.value:'';
     }
     var id=U.id('m');
-    var sameStrain=Store.mothersArray().filter(function(x){return x.strainName===name});
-    var plantNumber=sameStrain.length+1;
+    var sameStrain=Store.mothersArray().filter(function(x){return x.strainName===name&&U.isCannabis(x)});
+    var plantNumber=sameStrain.length?sameStrain.length+1:null;
     if(sameStrain.length===1&&!sameStrain[0].plantNumber){sameStrain[0].plantNumber=1;Store.set('mothers',sameStrain[0].id,sameStrain[0])}
     Store.set('mothers',id,{id:id,strainName:name,nickname:'',plantNumber:plantNumber,strainType:strainType,source:source,growthStage:growthStage,environmentId:envId,breeder:'',dateAcquired:U.today(),parentMotherId:'',healthStatus:'healthy',floweringStart:'',floweringEnd:'',notes:'',photo:'',strainId:'',archived:false,createdAt:Date.now()});
     Store.addActivity('plant_added','Added plant: '+name,id);
@@ -10369,9 +10459,19 @@ const StrainAC={
     inp.addEventListener('focus',function(){if(inp.value.trim().length>=2)StrainAC._onInput(inputId,opts)});
     document.addEventListener('click',function(e){if(!wrap.contains(e.target))StrainAC._close(inputId)});
   },
-  _getSuggestions(query){
+  _getSuggestions(query,pt){
     var q=query.toLowerCase();
     var seen={};var results=[];
+    /* Other crops: only varieties you've grown of that type, never the
+       cannabis catalog. */
+    if(pt){
+      Store.allMothersArray().forEach(function(m){
+        var n=(m.strainName||'').toLowerCase();
+        if(U.ptKey(m)!==pt||!n.includes(q)||seen[n]) return;
+        seen[n]=1;results.push({name:m.strainName,type:'',breeder:m.breeder||'',src:'plant'});
+      });
+      return results.slice(0,12);
+    }
     /* user library first */
     Store.strainsArray().forEach(function(s){
       if(s.name.toLowerCase().includes(q)){
@@ -10388,7 +10488,7 @@ const StrainAC={
     }
     /* also check existing mother plant strain names */
     Store.mothersArray().forEach(function(m){
-      if(m.strainName.toLowerCase().includes(q)){
+      if(U.isCannabis(m)&&m.strainName.toLowerCase().includes(q)){
         if(!seen[m.strainName.toLowerCase()]){seen[m.strainName.toLowerCase()]=1;results.push({name:m.strainName,type:m.strainType||'',breeder:m.breeder||'',src:'plant'})}
       }
     });
@@ -10398,7 +10498,7 @@ const StrainAC={
     var inp=document.getElementById(inputId);
     var q=inp.value.trim();
     if(q.length<2){this._close(inputId);return}
-    var items=this._getSuggestions(q);
+    var items=this._getSuggestions(q,inp.dataset.ptype||'');
     if(!items.length){this._close(inputId);return}
     var list=document.getElementById(inputId+'_acList');
     var h='';
@@ -12820,7 +12920,7 @@ const HarvestEstimate={
     const userStrain=m.strainId?Store.strainById(m.strainId):null;
     if(userStrain&&userStrain.floweringTime) return userStrain.floweringTime;
     const target=(m.strainName||'').toString().toLowerCase();
-    const cat=target?Strains._catalog.find(c=>c&&typeof c.name==='string'&&c.name.toLowerCase()===target):null;
+    const cat=target&&U.isCannabis(m)?Strains._catalog.find(c=>c&&typeof c.name==='string'&&c.name.toLowerCase()===target):null;
     if(cat&&cat.floweringTime) return cat.floweringTime;
     return m.floweringTime||null;
   },
@@ -16548,7 +16648,7 @@ const FleetView={
 
     var cols=[
       {key:'_chk',label:'<input type="checkbox" class="fv-chk" onchange="FleetView._toggleAll(this.checked,'+JSON.stringify(list.map(function(m){return m.id})).replace(/"/g,'&quot;')+')" '+(this._selected.size===list.length&&list.length?'checked':'')+'>' },
-      {key:'strainName',label:'Strain'},
+      {key:'strainName',label:Plants._multi?'Strain / variety':'Strain'},
       {key:'label',label:'Label'},
       {key:'strainType',label:'Type'},
       {key:'growthStage',label:'Stage'},
@@ -16577,9 +16677,9 @@ const FleetView={
       var isSel=self._selected.has(m.id);
       h+='<tr class="'+(isSel?'fv-sel':'')+'" style="cursor:pointer">';
       h+='<td onclick="event.stopPropagation()"><input type="checkbox" class="fv-chk"'+(isSel?' checked':'')+' onchange="FleetView._toggleCheck(\''+m.id+'\',event)"></td>';
-      h+='<td onclick="Plants.openDetail(\''+m.id+'\')"><strong>'+U.esc(m.strainName)+'</strong></td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')"><strong>'+U.esc(U.sn(m))+'</strong></td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')" style="color:var(--cyan);font-size:.8rem">'+(m.nickname?U.esc(m.nickname):(m.plantNumber?'#'+m.plantNumber:'\u2014'))+'</td>';
-      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(m.strainType||'—')+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+U.esc(self._type(m))+'</td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'—')+'</td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')"><span class="badge-'+m.healthStatus+'" style="font-size:.65rem;padding:1px 6px;border-radius:3px">'+m.healthStatus+'</span></td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+U.age(m.dateAcquired)+'</td>';
@@ -16595,9 +16695,9 @@ const FleetView={
   },
   _sortVal(m,col){
     switch(col){
-      case 'strainName':return m.strainName||'';
+      case 'strainName':return U.sn(m);
       case 'label':return m.nickname||(m.plantNumber?'#'+m.plantNumber:'');
-      case 'strainType':return m.strainType||'';
+      case 'strainType':return FleetView._type(m);
       case 'growthStage':return m.growthStage||'';
       case 'healthStatus':return m.healthStatus||'';
       case 'age':return m.dateAcquired?U.daysBetween(U.parseDate(m.dateAcquired),new Date()):0;
@@ -16608,6 +16708,8 @@ const FleetView={
       default:return '';
     }
   },
+  /* Cannabis shows its strain type; other crops their plant type. */
+  _type(m){return U.isCannabis(m)?(Plants._multi?'Cannabis'+(m.strainType?' \u00b7 '+m.strainType:''):(m.strainType||'\u2014')):U.ptype(m)},
   _lastFed(mid){var f=Store.feedingsForMother(mid);return f.length?U.relTime(f[0].timestamp):'\u2014'},
   _daysSinceIpm(mid){var l=Store.ipmForMother(mid);if(!l.length)return '\u2014';return U.daysBetween(new Date(l[0].timestamp),new Date())+'d'},
   _yieldForMother(mid){var y=Store.harvestsForMother(mid).reduce(function(s,h){return s+(parseFloat(h.dryWeight)||0)},0);return y?y.toFixed(0)+'g':'\u2014'}
