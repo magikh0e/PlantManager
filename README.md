@@ -27,6 +27,10 @@ plants. It follows a garden from seed or clone through veg, flower, harvest,
 and cure, then on to the next generation, and turns the whole record into
 charts and analytics. None of it leaves your device.
 
+It started with cannabis mothers and clones, and it handles mixed gardens too:
+tomatoes, lettuce, herbs, or anything else you grow can sit alongside, each
+with its own plant type and variety.
+
 ---
 
 ## Screenshots
@@ -53,13 +57,22 @@ Shown with the built-in demo garden (Hawaiian heritage landraces). Try it live: 
 ## Features
 
 ### Plants & genetics
-- **Mother plants:** add, edit, search, archive; track strain, genetics,
-  source, acquisition date, growth stage, and health status
-- **Clone tracking:** log clone batches per mother with cut date, quantity,
-  medium, and rooting hormone; auto-calculated success rate
+- **Mother plants:** add, edit, search, archive; track strain or variety,
+  plant type, genetics, source, acquisition date, growth stage, and health status
+- **Plant types for mixed gardens:** give each plant a type (Tomato, Lettuce,
+  Basil, or your own) and a variety. The Plants tab, strain library, and
+  Analytics group and filter by type, and cannabis-only fields step aside for
+  other crops
+- **Plant detail sheet:** tap any plant for its last watering, feed, and cut,
+  its clone batches and open tasks, with Water, Feed, and Cut clones up top
+- **Clone tracking:** cut clones straight from a mother's card with date,
+  count, and medium. Rooting rate counts rooted out of finished cuttings, a
+  rooting clock flags batches running long for their medium, and "Keep one as
+  a mother" turns a rooted cut into a new plant with its lineage filled in
 - **Clone lineage / family tree:** visual SVG genealogy across generations
 - **Strain library:** personal genetics database with type, breeder, lineage,
-  flowering time, THC/CBD, terpenes, effects, flavors, and yield
+  flowering time, THC/CBD, terpenes, effects, flavors, and yield; other crops
+  get varieties with seed company and days to harvest
 - **Strain catalog:** 370+ built-in strains across multiple breeders and clone
   providers, including the Hawaiian heritage landraces, with autocomplete on
   every strain-name input
@@ -72,16 +85,21 @@ Shown with the built-in demo garden (Hawaiian heritage landraces). Try it live: 
   duplicates that share a strain
 
 ### Care & monitoring
+- **Today view:** the dashboard opens on what's due or overdue, which plants
+  need feeding, and IPM re-treatments; tick tasks off right there, with undo
+- **Quick Water:** a checklist grouped by tent, so watering a whole tent takes
+  two taps
 - **Task scheduling:** one-time and recurring care tasks with priorities,
   overdue/due-today highlighting, and auto-advancing due dates
 - **Feeding / nutrient log:** track nutrients, amounts, pH in/out, EC/PPM, and
-  pH-drift warnings; a large built-in product catalog across the major nutrient lines
+  pH-drift warnings, with a "Same as last time" button; a large built-in
+  product catalog across the major nutrient lines
 - **Feed schedule templates:** built-in (GH Flora, Fox Farm, Gaia Green, Down To
   Earth, KNF) plus custom template builder; apply a schedule to a plant as tasks
 - **Grow environments:** tents, rooms, greenhouses, etc. with dimensions,
   light setup, and per-environment sensor readings
 - **Environment readings:** temp, humidity, light hours, pH, EC/PPM with
-  trend sparklines and threshold alerts
+  trend sparklines and threshold alerts; temperatures in °F or °C
 - **IPM log:** pest, disease, and deficiency tracking with severity badges,
   treatment efficacy, reapplication reminders, and a 50+ treatment catalog
 - **Pest identification:** photo-based ID via Google Cloud Vision (optional)
@@ -100,7 +118,8 @@ Shown with the built-in demo garden (Hawaiian heritage landraces). Try it live: 
 - **Analytics tab:** 30+ charts and data tables, all pure inline SVG:
   yield over time, yield by strain, cost per gram, strain ROI ranking,
   environment ↔ outcome correlations, feeding/training → yield correlations,
-  and more
+  and more. In a mixed garden, a By Plant Type table and filter narrow the
+  charts to one crop
 - **Cost tracker:** expenses across categories with cost-efficiency analytics
 - **Grow run manager:** group plants into named runs and compare them
 - **Export reports:** print-to-PDF Plant, Garden, and Analytics reports
@@ -228,7 +247,12 @@ falls back to Google Lens and the built-in pest guide when there's no key.
 - **PWA.** A service worker caches the app shell and assets for offline use; a
   web manifest enables home-screen install.
 - **Themes.** Light/dark with system-preference detection.
-- **Responsive.** Works on phones, tablets, and desktop.
+- **Responsive.** Works on phones, tablets, and desktop. On phones you get
+  bottom navigation and compact plant rows, and the Android back gesture
+  closes an open sheet before it leaves the app.
+- **Accessible.** Every form field has a label, task checkboxes work with a
+  keyboard and screen reader, and the light theme's colors were reworked to
+  meet WCAG AA text contrast.
 
 ---
 
