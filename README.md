@@ -36,6 +36,11 @@ with its own plant type and variety.
 
 ## Screenshots
 
+<p align="center">
+  <a href="https://tracker.tropicalrootsmaui.com/img/promo/plant-manager-reel.mp4"><img src="docs/screenshots/tour-poster.jpg" width="220" alt="Play the one-minute tour video of Plant Manager"></a><br>
+  <sub><a href="https://tracker.tropicalrootsmaui.com/img/promo/plant-manager-reel.mp4">Watch the one-minute tour</a> (56 seconds, with sound)</sub>
+</p>
+
 <table>
   <tr>
     <td><img src="docs/screenshots/dashboard.png" width="160" alt="Today on a phone in the Dark theme: three tasks with check circles, two overdue, and a plant due for feeding"></td>
