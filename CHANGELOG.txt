@@ -3,6 +3,23 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.29.2 — 2027-01-01
+--------------------
+FEATURE: Celsius
+
+  Every temperature was in Fahrenheit, with Celsius only in the Unit
+  Converter. The gear menu (and Ctrl+K) now has Show temps in °C. Reading
+  and environment forms, alert ranges and their notifications, the
+  Readings tab, Analytics charts, the VPD calculator (leaf offset
+  included), weather, the water quality log, environment recipes, and the
+  built-in grow tips all switch together. Shared VPD links carry their
+  unit, so a °F link opens correctly for a °C user; older links are read
+  as °F.
+
+  Temperatures are still saved in °F, so switching never changes a
+  reading, an alert range, or a backup. Saving a form without touching a
+  temperature keeps the exact value instead of rounding through °C.
+
 v2.29.1 — 2027-01-01
 --------------------
 FEATURE: Strains by plant type

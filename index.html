@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.29.1",
+  "softwareVersion": "2.29.2",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -1664,6 +1664,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
         <button class="settings-menu-item" onclick="CommandPalette.open()" style="border-bottom:1px solid var(--border-subtle);font-weight:600;color:var(--cyan)"><span class="smi-icon">&#128269;</span>Search Commands<span style="margin-left:auto;font-size:.75rem;padding:1px 6px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:3px;color:var(--text-tertiary);font-weight:500">Ctrl K</span></button>
         <div class="smi-section-hdr">&#9889; Quick Actions</div>
         <button class="settings-menu-item" id="notifyBell"><span class="smi-icon">&#128276;</span>Notifications</button>
+        <button class="settings-menu-item" id="tempUnitBtn" aria-label="Show temperatures in Celsius" onclick="TempUnit.toggle()"><span class="smi-icon" id="tempUnitIcon" aria-hidden="true" style="font-size:.85rem;font-weight:700">&deg;F</span><span id="tempUnitLbl">Show temps in &deg;C</span></button>
         <button class="settings-menu-item" id="heroToggle"><span class="smi-icon">&#127956;</span>Toggle Banner</button>
         <button class="settings-menu-item" id="exportBtn"><span class="smi-icon">&#8681;</span>Export Data</button>
         <button class="settings-menu-item" id="importBtn"><span class="smi-icon">&#8679;</span>Import Data</button>
@@ -1882,7 +1883,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.29.1';
+const APP_VERSION = '2.29.2';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -2004,6 +2005,26 @@ const U = {
   ptype(m){const t=m&&m.plantType?String(m.plantType).trim():'';return t||'Cannabis'},
   ptKey(m){return U.ptype(m).toLowerCase()},
   isCannabis(m){return /^(cannabis|hemp|marijuana)$/.test(U.ptKey(m))},
+  /* Temperature unit (v2.29.2). Readings, thresholds and recipes are always
+     stored in °F, so data and backups never change; these convert only where
+     a temperature is typed or shown. */
+  tC(){try{return Store.setting('tempUnit')==='C'}catch(e){return false}},
+  tU(){return U.tC()?'\u00b0C':'\u00b0F'},
+  /* stored °F -> number in the chosen unit (°C to one decimal) */
+  tv(f){if(f==null||f===''||isNaN(f)) return f;return U.tC()?Math.round((f-32)*50/9)/10:+f},
+  tf(f){return f==null||f===''||isNaN(f)?'\u2014':U.tv(f)+U.tU()},
+  /* typed number in the chosen unit -> stored °F */
+  tIn(v){if(v==null||v===''||isNaN(v)) return null;return U.tC()?Math.round((v*9/5+32)*100)/100:+v},
+  /* a difference (leaf offset), not a reading */
+  td(df){return U.tC()?Math.round(df*50/9)/10:df},
+  /* Edit forms: keep the stored °F on the input so saving an untouched
+     field doesn't drift (75°F -> 23.9°C -> 75.02°F). */
+  tAttr(f){return f==null||f===''?'value=""':'value="'+U.tv(f)+'" data-f="'+f+'"'},
+  tRead(id){const el=document.getElementById(id);if(!el) return null;const v=String(el.value).trim();if(v==='') return null;if(el.dataset.f&&v===String(U.tv(+el.dataset.f))) return +el.dataset.f;return U.tIn(parseFloat(v))},
+  /* Built-in advice text: "65-68°F" reads "18-20°C" in Celsius. */
+  tTxt(s){if(!U.tC()) return s;const c=x=>Math.round((x-32)*5/9);return String(s).replace(/(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*(?:\u00b0|&deg;)F\b/g,(m,a,b)=>c(+a)+(b?'-'+c(+b):'')+'\u00b0C')},
+  tSet(u){Store.setting('tempUnit',u==='C'?'C':'F');U.tLabel();Store.notify();Toast.show('Temperatures now show in '+U.tU(),'success')},
+  tLabel(){const i=document.getElementById('tempUnitIcon'),l=document.getElementById('tempUnitLbl');if(i) i.textContent=U.tU();if(l) l.textContent='Show temps in '+(U.tC()?'\u00b0F':'\u00b0C');const b=document.getElementById('tempUnitBtn');if(b) b.setAttribute('aria-label','Show temperatures in '+(U.tC()?'Fahrenheit':'Celsius'))},
   /* Strain or variety as shown. Other crops read "Cherry Tomato", unless the
      variety already names the crop ("Sungold tomato"). */
   sn(m){
@@ -2873,14 +2894,16 @@ const ToolShare={
      worked calculation is worth sharing carry state (Soil Mix = share a saved
      recipe instead; Nutrient rows are too variable for a URL). */
   _read:{
-    vpd(){return{t:ToolShare._gv('f_vpdTemp'),rh:ToolShare._gv('f_vpdHum'),leaf:ToolShare._gv('f_vpdOff')};},
+    vpd(){return{t:ToolShare._gv('f_vpdTemp'),rh:ToolShare._gv('f_vpdHum'),leaf:ToolShare._gv('f_vpdOff'),u:U.tC()?'C':'F'};},
     dli(){return{type:ToolShare._gv('f_dliType'),w:ToolShare._gv('f_dliWatt'),ppfd:ToolShare._gv('f_dliPpfd'),hrs:ToolShare._gv('f_dliHours')};},
     medium(){var s={shape:ToolShare._gv('mcShape'),unit:ToolShare._gv('mcUnit'),qty:ToolShare._gv('mcQty'),fill:ToolShare._gv('mcFill'),h:ToolShare._gv('mcH')};if(ToolShare._gv('mcShape')==='round'){s.d=ToolShare._gv('mcD');}else{s.l=ToolShare._gv('mcL');s.w=ToolShare._gv('mcW');}return s;},
     knf(){return{vol:ToolShare._gv('knfVolume'),unit:ToolShare._gv('knfUnit'),mode:(typeof KNFCalc!=='undefined'?KNFCalc._mode:'')};}
   },
   /* Per-tool appliers: URL params -> set inputs + trigger the tool's recalc. */
   _apply:{
-    vpd(p){ToolShare._setV('f_vpdTemp',p.t);ToolShare._setV('f_vpdHum',p.rh);ToolShare._setV('f_vpdOff',p.leaf);ToolShare._fire('f_vpdTemp');},
+    vpd(p){var t=p.t,l=p.leaf,from=p.u==='C'?'C':'F',me=U.tC()?'C':'F';
+      if(from!==me){if(t!==undefined&&t!==''&&!isNaN(t)) t=from==='C'?Math.round((t*9/5+32)*10)/10:Math.round((t-32)*50/9)/10;if(l!==undefined&&l!==''&&!isNaN(l)) l=from==='C'?Math.round(l*18)/10:Math.round(l*50/9)/10;}
+      ToolShare._setV('f_vpdTemp',t);ToolShare._setV('f_vpdHum',p.rh);ToolShare._setV('f_vpdOff',l);ToolShare._fire('f_vpdTemp');},
     dli(p){ToolShare._setV('f_dliType',p.type);ToolShare._setV('f_dliWatt',p.w);ToolShare._setV('f_dliHours',p.hrs);ToolShare._fire('f_dliType','change');if(p.ppfd){ToolShare._setV('f_dliPpfd',p.ppfd);ToolShare._fire('f_dliPpfd');}},
     medium(p){ToolShare._setV('mcShape',p.shape);if(typeof MediumCalc!=='undefined'&&MediumCalc._render)MediumCalc._render();ToolShare._setV('mcUnit',p.unit);ToolShare._setV('mcL',p.l);ToolShare._setV('mcW',p.w);ToolShare._setV('mcH',p.h);ToolShare._setV('mcD',p.d);ToolShare._setV('mcQty',p.qty);ToolShare._setV('mcFill',p.fill);if(typeof MediumCalc!=='undefined'&&MediumCalc._calc)MediumCalc._calc();},
     knf(p){ToolShare._setV('knfVolume',p.vol);ToolShare._fire('knfVolume');ToolShare._setV('knfUnit',p.unit);ToolShare._fire('knfUnit','change');if((p.mode==='foliar'||p.mode==='drench')&&typeof KNFCalc!=='undefined'&&KNFCalc._setMode)KNFCalc._setMode(p.mode);}
@@ -3027,6 +3050,10 @@ window.Modal=Modal;
 /* ═══════════════════════════════════════════════
    ROUTER
    ═══════════════════════════════════════════════ */
+/* Temperature unit switch for the gear menu and Ctrl+K (U isn't global). */
+const TempUnit={toggle(){U.tSet(U.tC()?'F':'C')}};
+window.TempUnit=TempUnit;
+
 const Router={
   _current:'dashboard',
   init(){
@@ -3194,6 +3221,7 @@ const CommandPalette={
     {name:'Pest ID API Settings',section:'Settings',icon:'🤖',keywords:'pest api key vision google',run:()=>PestID.openSettings()},
     {name:'Show What’s New',section:'Settings',icon:'🎉',keywords:'whats new release notes updates version',run:()=>WhatsNew.show()},
     {name:'View Changelog',section:'Settings',icon:'📄',keywords:'changelog history release notes versions full all updates',run:()=>Changelog.open()},
+    {name:'Temperature unit (\u00b0F / \u00b0C)',section:'Settings',icon:'\ud83c\udf21',keywords:'celsius fahrenheit temperature unit metric degrees',run:()=>TempUnit.toggle()},
     {name:'Load Demo Data',section:'Settings',icon:'🌿',keywords:'sample example fixture demo seed populate try',run:()=>SetupWizard.loadDemoData()},
     {name:'Clear Demo Data',section:'Settings',icon:'🧹',keywords:'remove demo sample fixture cleanup reset clear',run:()=>DemoData.clearDemoData()},
     {name:'Show Demo Banner',section:'Settings',icon:'🌿',keywords:'demo banner show restore reset hidden',run:()=>{Store.setting('demoBannerDismissed',false);if(DemoData.hasDemo()){Router.switchTo('dashboard');Toast.show('Demo banner restored','info');}else{Toast.show('No demo data is loaded','info');}}},
@@ -3803,9 +3831,9 @@ const Dashboard={
       if(!logs.length) return;
       const r=logs[0];
       if(env.tempMax!=null&&r.temperature!=null&&r.temperature>env.tempMax)
-        alerts.push({env:env.name,msg:'Temp '+r.temperature+'\u00B0F exceeds max '+env.tempMax+'\u00B0F'});
+        alerts.push({env:env.name,msg:'Temp '+U.tf(r.temperature)+' exceeds max '+U.tf(env.tempMax)});
       if(env.tempMin!=null&&r.temperature!=null&&r.temperature<env.tempMin)
-        alerts.push({env:env.name,msg:'Temp '+r.temperature+'\u00B0F below min '+env.tempMin+'\u00B0F'});
+        alerts.push({env:env.name,msg:'Temp '+U.tf(r.temperature)+' below min '+U.tf(env.tempMin)});
       if(env.humidityMax!=null&&r.humidity!=null&&r.humidity>env.humidityMax)
         alerts.push({env:env.name,msg:'Humidity '+r.humidity+'% exceeds max '+env.humidityMax+'%'});
       if(env.humidityMin!=null&&r.humidity!=null&&r.humidity<env.humidityMin)
@@ -4504,7 +4532,7 @@ const Environments={
         const _tOob=latest.temperature!=null&&((env.tempMax!=null&&latest.temperature>env.tempMax)||(env.tempMin!=null&&latest.temperature<env.tempMin));
         const _hOob=latest.humidity!=null&&((env.humidityMax!=null&&latest.humidity>env.humidityMax)||(env.humidityMin!=null&&latest.humidity<env.humidityMin));
         const _pOob=latest.ph!=null&&((env.phMax!=null&&latest.ph>env.phMax)||(env.phMin!=null&&latest.ph<env.phMin));
-        h+='<div class="env-stat"><div class="es-val" style="color:'+(_tOob?'#e05c3a':'var(--cyan)')+'">'+(latest.temperature!=null?latest.temperature+'&deg;':'—')+'</div><div class="es-label">Temp</div></div>';
+        h+='<div class="env-stat"><div class="es-val" style="color:'+(_tOob?'#e05c3a':'var(--cyan)')+'">'+(latest.temperature!=null?U.tv(latest.temperature)+'&deg;':'—')+'</div><div class="es-label">Temp</div></div>';
         h+='<div class="env-stat"><div class="es-val" style="color:'+(_hOob?'#e05c3a':'var(--cyan)')+'">'+(latest.humidity!=null?latest.humidity+'%':'—')+'</div><div class="es-label">RH</div></div>';
         h+='<div class="env-stat"><div class="es-val" style="color:'+(_pOob?'#e05c3a':'var(--cyan)')+'">'+(latest.ph!=null?latest.ph:'—')+'</div><div class="es-label">pH</div></div>';
         h+='</div>';
@@ -4539,8 +4567,8 @@ const Environments={
     h+='<div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="f_envNotes">'+U.esc(env.notes||'')+'</textarea></div>';
     h+='<div style="margin-top:var(--space-lg);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary)">&#128276; Alert Thresholds <span style="font-weight:400;text-transform:none">(optional — leave blank to skip)</span></div>';
     h+='<div class="threshold-row" style="margin-top:var(--space-sm)">';
-    h+='<div class="form-group"><label class="form-label">Temp Min (&deg;F)</label><input class="form-input" id="f_tempMin" type="number" step="1" value="'+(env.tempMin!=null?env.tempMin:'')+'"></div>';
-    h+='<div class="form-group"><label class="form-label">Temp Max (&deg;F)</label><input class="form-input" id="f_tempMax" type="number" step="1" value="'+(env.tempMax!=null?env.tempMax:'')+'"></div>';
+    h+='<div class="form-group"><label class="form-label">Temp Min ('+U.tU()+')</label><input class="form-input" id="f_tempMin" type="number" step="'+(U.tC()?'0.1':'1')+'" '+U.tAttr(env.tempMin)+'></div>';
+    h+='<div class="form-group"><label class="form-label">Temp Max ('+U.tU()+')</label><input class="form-input" id="f_tempMax" type="number" step="'+(U.tC()?'0.1':'1')+'" '+U.tAttr(env.tempMax)+'></div>';
     h+='</div>';
     h+='<div class="threshold-row">';
     h+='<div class="form-group"><label class="form-label">Humidity Min (%)</label><input class="form-input" id="f_humidityMin" type="number" step="1" value="'+(env.humidityMin!=null?env.humidityMin:'')+'"></div>';
@@ -4563,7 +4591,7 @@ const Environments={
       lightType:document.getElementById('f_envLightType').value.trim(),
       lightSchedule:document.getElementById('f_envLightSchedule').value.trim(),
       notes:document.getElementById('f_envNotes').value.trim(),
-      tempMin:pf('f_tempMin'),tempMax:pf('f_tempMax'),
+      tempMin:U.tRead('f_tempMin'),tempMax:U.tRead('f_tempMax'),
       humidityMin:pf('f_humidityMin'),humidityMax:pf('f_humidityMax'),
       phMin:pf('f_phMin'),phMax:pf('f_phMax')
     };
@@ -5063,7 +5091,7 @@ const Environment={
     h+=_guideLinks([['Temp & Humidity (VPD)','temperature-humidity-vpd-guide.html'],['Water Alchemy','water-alchemy-guide.html'],['Chloramine Guide','chloramine-neutralization-guide.html'],['Aquifer Protocol (SIP)','aquifer-protocol-sip-guide.html']]);
 
     h+='<div class="env-readings">';
-    h+='<div class="card env-reading-card"><div class="env-val">'+(latest.temperature!=null?latest.temperature+'&deg;F':'—')+'</div><div class="env-label">Temperature</div></div>';
+    h+='<div class="card env-reading-card"><div class="env-val">'+(latest.temperature!=null?U.tf(latest.temperature):'—')+'</div><div class="env-label">Temperature</div></div>';
     h+='<div class="card env-reading-card"><div class="env-val">'+(latest.humidity!=null?latest.humidity+'%':'—')+'</div><div class="env-label">Humidity</div></div>';
     h+='<div class="card env-reading-card"><div class="env-val">'+(latest.lightHours!=null?latest.lightHours+'h':'—')+'</div><div class="env-label">Light Hours</div></div>';
     h+='<div class="card env-reading-card"><div class="env-val">'+(latest.ph!=null?latest.ph:'—')+'</div><div class="env-label">pH</div></div>';
@@ -5079,7 +5107,7 @@ const Environment={
       h+='<div class="section-title">Trends (last '+last30.length+' readings)</div>';
 
       h+='<div class="env-table-wrap"><table class="env-table"><thead><tr>';
-      h+='<th>Date</th><th>Temp</th><th>RH</th><th>Light</th><th>pH</th><th>EC/PPM</th><th>CO&#8322;</th><th>Moon</th><th>Notes</th></tr></thead><tbody>';
+      h+='<th>Date</th><th>Temp '+U.tU()+'</th><th>RH</th><th>Light</th><th>pH</th><th>EC/PPM</th><th>CO&#8322;</th><th>Moon</th><th>Notes</th></tr></thead><tbody>';
 
       // Sparkline row
       h+='<tr style="background:var(--bg-card)">';
@@ -5094,7 +5122,7 @@ const Environment={
         const d=new Date(e.timestamp);
         h+='<tr>';
         h+='<td>'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</td>';
-        h+='<td>'+(e.temperature!=null?e.temperature:'—')+'</td>';
+        h+='<td>'+(e.temperature!=null?U.tv(e.temperature):'—')+'</td>';
         h+='<td>'+(e.humidity!=null?e.humidity+'%':'—')+'</td>';
         h+='<td>'+(e.lightHours!=null?e.lightHours+'h':'—')+'</td>';
         h+='<td>'+(e.ph!=null?e.ph:'—')+'</td>';
@@ -5130,7 +5158,7 @@ const Environment={
     envs.forEach(e=>{h+='<option value="'+e.id+'"'+(sel===e.id?' selected':'')+'>'+U.esc(e.name)+'</option>'});
     h+='</select></div>';
     h+='<div class="form-row">';
-    h+='<div class="form-group"><label class="form-label">Temperature (&deg;F)</label><input class="form-input" id="f_temp" type="number" step="0.1"></div>';
+    h+='<div class="form-group"><label class="form-label">Temperature ('+U.tU()+')</label><input class="form-input" id="f_temp" type="number" step="0.1"></div>';
     h+='<div class="form-group"><label class="form-label">Humidity (%)</label><input class="form-input" id="f_humidity" type="number" step="1"></div>';
     h+='</div>';
     if(Weather.isConfigured()){h+='<div style="margin-bottom:var(--space-md)"><button type="button" class="btn btn-outline btn-sm" onclick="Weather.fillEnvForm()">&#127780; Fetch Weather</button></div>'}
@@ -5152,7 +5180,7 @@ const Environment={
         id:id,
         environmentId:document.getElementById('f_envTarget').value,
         timestamp:Date.now(),
-        temperature:document.getElementById('f_temp').value?parseFloat(document.getElementById('f_temp').value):null,
+        temperature:U.tRead('f_temp'),
         humidity:document.getElementById('f_humidity').value?parseInt(document.getElementById('f_humidity').value):null,
         lightHours:document.getElementById('f_lightHours').value?parseFloat(document.getElementById('f_lightHours').value):null,
         ph:document.getElementById('f_ph').value?parseFloat(document.getElementById('f_ph').value):null,
@@ -7630,10 +7658,10 @@ const Analytics={
     if(logs.length<2){h+='<div class="chart-no-data">Need at least 2 readings for a trend chart</div></div>';return h}
     const ds=[];
     const makeDs=(key,label,color)=>{
-      const vals=logs.filter(l=>l[key]!=null&&l[key]!=='').map(l=>({x:l.timestamp,y:parseFloat(l[key])}));
+      const vals=logs.filter(l=>l[key]!=null&&l[key]!=='').map(l=>({x:l.timestamp,y:key==='temperature'?U.tv(parseFloat(l[key])):parseFloat(l[key])}));
       if(vals.length) ds.push({label:label,values:vals,color:color});
     };
-    makeDs('temperature','Temp (°F)','#e8721a');
+    makeDs('temperature','Temp ('+U.tU()+')','#e8721a');
     makeDs('humidity','RH (%)','#00c8c0');
     makeDs('ph','pH','#4a9e52');
     makeDs('ecPpm','EC/PPM','#f0b429');
@@ -8421,12 +8449,12 @@ const Analytics={
       var temps=[],rhs=[];
       logs.forEach(function(l){if(l.temperature) temps.push(l.temperature);if(l.humidity) rhs.push(l.humidity)});
       if(!temps.length||!rhs.length) return;
-      var avgTemp=Math.round(temps.reduce(function(a,b){return a+b},0)/temps.length);
+      var avgTemp=Math.round(U.tv(temps.reduce(function(a,b){return a+b},0)/temps.length));
       var avgRH=Math.round(rhs.reduce(function(a,b){return a+b},0)/rhs.length);
       var dw=parseFloat(hv.dryWeight)||0;
       var q=parseInt(hv.quality)||0;
-      /* Temp buckets (5°F) */
-      var tb=Math.floor(avgTemp/5)*5;var tbk=tb+'-'+(tb+5)+'°F';
+      /* Temp buckets (5°F, or 3°C) */
+      var bw=U.tC()?3:5;var tb=Math.floor(avgTemp/bw)*bw;var tbk=tb+'-'+(tb+bw)+U.tU();
       if(!tempBuckets[tbk]) tempBuckets[tbk]={label:tbk,yields:[],sort:tb};
       tempBuckets[tbk].yields.push(dw);
       /* RH buckets (10%) */
@@ -9291,6 +9319,10 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.29.2':[
+      '<b>Celsius</b>: gear menu (or Ctrl+K) &rarr; <b>Show temps in &deg;C</b>. Readings, alert ranges, charts, the VPD calculator, weather, water log, and recipes all switch over',
+      '<b>Your data stays put</b>: temperatures are still saved in &deg;F behind the scenes, so switching back and forth never changes a reading or a backup',
+    ],
     '2.29.1':[
       '<b>Strains by plant type</b>: library entries take a plant type too, so seed-company varieties sit next to your cannabis genetics, with Days to harvest in place of Flowering time. Two or more types get a heading each and a filter',
       '<b>Analytics by plant type</b>: a By Plant Type table shows plants, harvests, yield, and quality per type. Pick one to narrow the charts to that crop',
@@ -10733,9 +10765,9 @@ const Notify={
         if(!logs.length) return;
         const r=logs[0];
         if(env.tempMax!=null&&r.temperature!=null&&r.temperature>env.tempMax)
-          this._fire('env_temp_hi_'+env.id,'High Temperature',env.name+': '+r.temperature+'°F (max '+env.tempMax+'°F)');
+          this._fire('env_temp_hi_'+env.id,'High Temperature',env.name+': '+U.tf(r.temperature)+' (max '+U.tf(env.tempMax)+')');
         if(env.tempMin!=null&&r.temperature!=null&&r.temperature<env.tempMin)
-          this._fire('env_temp_lo_'+env.id,'Low Temperature',env.name+': '+r.temperature+'°F (min '+env.tempMin+'°F)');
+          this._fire('env_temp_lo_'+env.id,'Low Temperature',env.name+': '+U.tf(r.temperature)+' (min '+U.tf(env.tempMin)+')');
         if(env.humidityMax!=null&&r.humidity!=null&&r.humidity>env.humidityMax)
           this._fire('env_rh_hi_'+env.id,'High Humidity',env.name+': '+r.humidity+'% (max '+env.humidityMax+'%)');
         if(env.humidityMin!=null&&r.humidity!=null&&r.humidity<env.humidityMin)
@@ -10770,9 +10802,9 @@ const Notify={
     const env=Store.getById('environments',entry.environmentId);
     if(!env) return;
     if(env.tempMax!=null&&entry.temperature!=null&&entry.temperature>env.tempMax)
-      this._fire('env_temp_hi_'+env.id,'High Temperature',env.name+': '+entry.temperature+'°F (max '+env.tempMax+'°F)');
+      this._fire('env_temp_hi_'+env.id,'High Temperature',env.name+': '+U.tf(entry.temperature)+' (max '+U.tf(env.tempMax)+')');
     if(env.tempMin!=null&&entry.temperature!=null&&entry.temperature<env.tempMin)
-      this._fire('env_temp_lo_'+env.id,'Low Temperature',env.name+': '+entry.temperature+'°F (min '+env.tempMin+'°F)');
+      this._fire('env_temp_lo_'+env.id,'Low Temperature',env.name+': '+U.tf(entry.temperature)+' (min '+U.tf(env.tempMin)+')');
     if(env.humidityMax!=null&&entry.humidity!=null&&entry.humidity>env.humidityMax)
       this._fire('env_rh_hi_'+env.id,'High Humidity',env.name+': '+entry.humidity+'% (max '+env.humidityMax+'%)');
     if(env.humidityMin!=null&&entry.humidity!=null&&entry.humidity<env.humidityMin)
@@ -10931,7 +10963,7 @@ const Weather={
     if(cached){
       h+='<div style="margin-top:var(--space-md);padding:var(--space-md);background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-sm)">';
       h+='<div style="font-size:.75rem;font-weight:600;text-transform:uppercase;color:var(--text-secondary)">Last Reading</div>';
-      h+='<div style="font-size:1.2rem;font-weight:700">'+cached.temp+'\u00b0F &nbsp; '+cached.humidity+'% RH</div>';
+      h+='<div style="font-size:1.2rem;font-weight:700">'+U.tf(cached.temp)+' &nbsp; '+cached.humidity+'% RH</div>';
       h+='<div style="font-size:.75rem;color:var(--text-tertiary)">'+U.esc(cached.description||'')+' \u2014 '+U.relTime(cached.ts)+'</div>';
       h+='</div>';
     }
@@ -10956,7 +10988,7 @@ const Weather={
       Weather._cache=null;
       Weather.fetch(function(err,data){
         if(err){el.textContent='\u2717 '+err;el.style.color='#e05c3a'}
-        else{el.textContent='\u2713 '+data.temp+'\u00b0F, '+data.humidity+'% RH ('+data.name+')';el.style.color='var(--leaf)'}
+        else{el.textContent='\u2713 '+U.tf(data.temp)+', '+data.humidity+'% RH ('+data.name+')';el.style.color='var(--leaf)'}
         Store.setting('weatherApiKey',origKey);Store.setting('weatherLocation',origLoc);
       });
     });
@@ -10978,7 +11010,7 @@ const Weather={
     var stale=(Date.now()-d.ts)>3600000;
     var h='<div class="card stat-card" style="border-top-color:var(--cyan)" id="wxDashWidget">';
     h+='<div class="stat-icon">&#127780;</div>';
-    h+='<div class="stat-value">'+d.temp+'\u00b0F</div>';
+    h+='<div class="stat-value">'+U.tf(d.temp)+'</div>';
     h+='<div class="stat-label">Weather ('+d.humidity+'% RH)</div>';
     if(d.description) h+='<div style="font-size:.75rem;color:var(--text-tertiary);margin-top:1px">'+U.esc(d.description)+'</div>';
     if(stale) h+='<div style="font-size:.75rem;color:var(--text-tertiary);margin-top:2px">'+U.relTime(d.ts)+'</div>';
@@ -10990,9 +11022,9 @@ const Weather={
     Weather.fetch(function(err,data){
       if(err){Toast.show(err);return}
       var tempEl=document.getElementById('f_temp'),humEl=document.getElementById('f_humidity');
-      if(tempEl&&!tempEl.value) tempEl.value=data.temp;
+      if(tempEl&&!tempEl.value) tempEl.value=U.tv(data.temp);
       if(humEl&&!humEl.value) humEl.value=data.humidity;
-      Toast.show('Weather filled: '+data.temp+'\u00b0F, '+data.humidity+'% RH');
+      Toast.show('Weather filled: '+U.tf(data.temp)+', '+data.humidity+'% RH');
     });
   }
 };
@@ -11531,7 +11563,7 @@ const Snapshot={
     const phase=Moon.phase(now);
     if(phase){txt+='Moon: '+phase.name+' ('+Math.round(phase.illumination*100)+'%)\n'}
     const wd=Store.setting('weatherLastData');
-    if(wd){txt+='Weather: '+Math.round(wd.temp)+'°F, '+wd.humidity+'% humidity\n'}
+    if(wd){txt+='Weather: '+Math.round(U.tv(wd.temp))+U.tU()+', '+wd.humidity+'% humidity\n'}
     const today=U.today();
     const allTasks=Store.activeTasksArray();
     const overdue=allTasks.filter(t=>t.nextDueDate<today);
@@ -11568,7 +11600,7 @@ const Snapshot={
     const wd=Store.setting('weatherLastData');
     if(wd){
       h+='<div class="snap-section"><div class="snap-heading">&#127780; Weather</div>';
-      h+='<div class="snap-item">'+Math.round(wd.temp)+'\u00B0F &middot; '+wd.humidity+'% humidity'+(wd.description?' &middot; '+U.esc(wd.description):'')+'</div></div>';
+      h+='<div class="snap-item">'+Math.round(U.tv(wd.temp))+U.tU()+' &middot; '+wd.humidity+'% humidity'+(wd.description?' &middot; '+U.esc(wd.description):'')+'</div></div>';
     }
 
     /* Tasks */
@@ -13597,7 +13629,7 @@ const GrowCycle={
     let h='<p style="font-size:.78rem;color:var(--text-secondary);margin-bottom:var(--space-md)">'+U.esc(t.desc)+'</p>';
     t.phases.forEach(p=>{
       h+='<div class="gc-phase"><span class="gc-wk">Wk '+p.wk+'</span><span class="gc-name">'+U.esc(p.phase)+'</span><span class="gc-light">'+U.esc(p.light)+'</span>';
-      h+='<span class="gc-tasks">'+p.tasks.map(t=>U.esc(t)).join('<br>')+'</span></div>';
+      h+='<span class="gc-tasks">'+p.tasks.map(t=>U.esc(U.tTxt(t))).join('<br>')+'</span></div>';
     });
     const plants=Store.mothersArray();
     h+='<div style="display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;margin-top:var(--space-md)">';
@@ -13617,7 +13649,7 @@ const GrowCycle={
       p.tasks.forEach(task=>{
         const due=new Date(today);due.setDate(due.getDate()+(startWk-1)*7);
         const id=U.id('task');
-        Store.set('tasks',id,{id,motherId:mid,taskType:'grow-cycle',description:'['+t.name+'] Wk '+p.wk+' '+p.phase+': '+task,scheduleType:'one-time',nextDueDate:U.ymd(due),enabled:true,createdAt:Date.now()});
+        Store.set('tasks',id,{id,motherId:mid,taskType:'grow-cycle',description:'['+t.name+'] Wk '+p.wk+' '+p.phase+': '+U.tTxt(task),scheduleType:'one-time',nextDueDate:U.ymd(due),enabled:true,createdAt:Date.now()});
         count++;
       });
     });
@@ -13786,7 +13818,7 @@ const PreGrow={
         if(item.category!==cat)return;
         h+='<div class="pgc-item'+(item.checked?' checked':'')+'" data-idx="'+i+'">';
         h+='<input type="checkbox"'+(item.checked?' checked':'')+' data-idx="'+i+'">';
-        h+='<span>'+U.esc(item.text)+'</span></div>';
+        h+='<span>'+U.esc(U.tTxt(item.text))+'</span></div>';
       });
     });
     h+='<div class="pgc-add"><input type="text" id="pgcNewItem" placeholder="Add custom item...">';
@@ -14931,19 +14963,19 @@ const VPDCalc={
       var all=Store.envArray();if(all.length){var l=all[0];if(l.temperature)temp=l.temperature;if(l.humidity)hum=l.humidity}
     }
     var self=this;
-    var h='<div class="form-row"><div class="form-group"><label class="form-label">Temperature (&deg;F)</label>';
-    h+='<input class="form-input" type="number" id="f_vpdTemp" value="'+temp+'" step="0.1"></div>';
+    var h='<div class="form-row"><div class="form-group"><label class="form-label">Temperature ('+U.tU()+')</label>';
+    h+='<input class="form-input" type="number" id="f_vpdTemp" value="'+U.tv(temp)+'" step="0.1"></div>';
     h+='<div class="form-group"><label class="form-label">Humidity (%)</label>';
     h+='<input class="form-input" type="number" id="f_vpdHum" value="'+hum+'" step="0.1"></div>';
-    h+='<div class="form-group"><label class="form-label">Leaf Offset (&deg;F)</label>';
-    h+='<input class="form-input" type="number" id="f_vpdOff" value="'+offset+'" step="0.5"></div></div>';
+    h+='<div class="form-group"><label class="form-label">Leaf Offset ('+U.tU()+')</label>';
+    h+='<input class="form-input" type="number" id="f_vpdOff" value="'+U.td(offset)+'" step="'+(U.tC()?'0.1':'0.5')+'"></div></div>';
     h+='<div id="vpdResult"></div>';
     h+='<div class="vpd-ranges" id="vpdRanges"></div>';
     Modal.open('&#127777; VPD Calculator'+U.helpIcon('readings','Help: VPD targets by growth stage'),h,ToolShare.btn('vpd','VPD Calculator')+'<button class="btn btn-ghost" onclick="Modal.close()">Close</button>');
     function calc(){
-      var t=parseFloat(document.getElementById('f_vpdTemp').value)||75;
+      var t=U.tIn(parseFloat(document.getElementById('f_vpdTemp').value))||75;
       var hu=parseFloat(document.getElementById('f_vpdHum').value)||50;
-      var off=parseFloat(document.getElementById('f_vpdOff').value)||-2;
+      var off=parseFloat(document.getElementById('f_vpdOff').value);off=isNaN(off)||!off?-2:(U.tC()?off*9/5:off);
       var vpd=self.calculate(t,hu,off);
       var zone=self._zoneName(vpd);
       document.getElementById('vpdResult').innerHTML='<div class="vpd-zone '+zone.cls+'">'+vpd.toFixed(2)+' kPa</div><div style="text-align:center;font-size:.82rem;margin-top:var(--space-xs);color:var(--text-secondary)">'+zone.label+'</div>';
@@ -15191,7 +15223,7 @@ const DeficiencyWizard={
   },
   _renderResult(result){
     var h='<div class="dw-result"><h3>'+result.icon+' '+result.name+'</h3>';
-    h+='<p>'+result.desc+'</p>';
+    h+='<p>'+U.tTxt(result.desc)+'</p>';
     h+='<p style="color:var(--leaf)"><strong>Fix:</strong> '+result.fix+'</p></div>';
     h+='<div style="margin-top:var(--space-md);text-align:center">';
     var pestType=result.name.indexOf('Burn')!==-1||result.name.indexOf('Toxicity')!==-1||result.name.indexOf('Excess')!==-1?'nutrient burn':'nutrient deficiency';
@@ -15631,7 +15663,7 @@ const WaterLog={
     h+='<div style="display:flex;gap:var(--space-sm);flex-wrap:wrap">';
     h+='<div class="form-group" style="flex:1;min-width:80px"><label class="form-label">Alkalinity (ppm)</label><input type="number" class="form-input" id="wql_alk" value="'+(e?.alkalinity||'')+'" placeholder="40"></div>';
     h+='<div class="form-group" style="flex:1;min-width:80px"><label class="form-label">Chlorine (ppm)</label><input type="number" step="0.1" class="form-input" id="wql_cl" value="'+(e?.chlorine||'')+'" placeholder="0.5"></div>';
-    h+='<div class="form-group" style="flex:1;min-width:80px"><label class="form-label">Temp (&deg;F)</label><input type="number" class="form-input" id="wql_temp" value="'+(e?.temperature||'')+'" placeholder="68"></div>';
+    h+='<div class="form-group" style="flex:1;min-width:80px"><label class="form-label">Temp ('+U.tU()+')</label><input type="number" step="0.1" class="form-input" id="wql_temp" '+U.tAttr(e?.temperature||null)+' placeholder="'+U.tv(68)+'"></div>';
     h+='</div>';
     h+='<div class="form-group"><label class="form-label">Notes</label><input class="form-input" id="wql_notes" value="'+U.esc(e?.notes||'')+'" placeholder="e.g. after filter change, seasonal reading"></div>';
     let footer='<button class="btn btn-ghost" onclick="WaterLog.open()">Cancel</button>';
@@ -15651,7 +15683,7 @@ const WaterLog={
       tds:parseInt(document.getElementById('wql_tds')?.value)||null,
       alkalinity:parseInt(document.getElementById('wql_alk')?.value)||null,
       chlorine:parseFloat(document.getElementById('wql_cl')?.value)||null,
-      temperature:parseInt(document.getElementById('wql_temp')?.value)||null,
+      temperature:U.tRead('wql_temp'),
       notes:(document.getElementById('wql_notes')?.value||'').trim(),
       timestamp:id?Store.getById('waterLogs',id)?.timestamp||Date.now():Date.now()
     };
@@ -17584,7 +17616,7 @@ const EnvRecipe={
     Object.keys(this._builtIn).forEach(k=>{
       const r=this._builtIn[k];
       h+='<div class="fs-card" onclick="EnvRecipe.view(\''+k+'\',true)"><h3>'+U.esc(r.name)+'</h3>';
-      h+='<p>'+r.tempMin+'-'+r.tempMax+'°F &middot; '+r.humMin+'-'+r.humMax+'% RH &middot; VPD '+r.vpdTarget+'</p>';
+      h+='<p>'+U.tv(r.tempMin)+'-'+U.tv(r.tempMax)+U.tU()+' &middot; '+r.humMin+'-'+r.humMax+'% RH &middot; VPD '+r.vpdTarget+'</p>';
       h+='<p style="color:var(--cyan);font-size:.7rem;margin-top:4px">'+r.lightHours+'h light &rarr;</p></div>';
     });
     h+='</div>';
@@ -17595,7 +17627,7 @@ const EnvRecipe={
       skeys.forEach(id=>{
         const r=saved[id];
         h+='<div class="pgc-saved-item" onclick="EnvRecipe.view(\''+id+'\',false)"><div><div style="font-weight:600;font-size:.82rem">'+U.esc(r.name)+'</div>';
-        h+='<div style="font-size:.68rem;color:var(--text-tertiary)">'+r.tempMin+'-'+r.tempMax+'°F &middot; '+r.humMin+'-'+r.humMax+'%</div></div></div>';
+        h+='<div style="font-size:.68rem;color:var(--text-tertiary)">'+U.tv(r.tempMin)+'-'+U.tv(r.tempMax)+U.tU()+' &middot; '+r.humMin+'-'+r.humMax+'%</div></div></div>';
       });
     }
     Modal.open('\ud83c\udf21 Environment Recipes',h,
@@ -17604,7 +17636,7 @@ const EnvRecipe={
   view(id,isBuiltIn){
     const r=isBuiltIn?this._builtIn[id]:(Store.setting('envRecipes')||{})[id];if(!r)return;
     let h='<div style="margin-bottom:var(--space-md)">';
-    h+=this._paramRow('Temperature',r.tempMin+' - '+r.tempMax+'°F');
+    h+=this._paramRow('Temperature',U.tv(r.tempMin)+' - '+U.tv(r.tempMax)+U.tU());
     h+=this._paramRow('Humidity',r.humMin+' - '+r.humMax+'%');
     h+=this._paramRow('VPD Target',r.vpdTarget+' kPa');
     h+=this._paramRow('CO₂',r.co2||'—');
@@ -17630,20 +17662,20 @@ const EnvRecipe={
     if(!logs.length){el.innerHTML='<p style="font-size:.78rem;color:var(--text-tertiary)">No readings for this environment.</p>';return}
     const r=logs[0];
     let h='';
-    if(r.temperature!=null) h+=this._compareRow('Temp',r.temperature+'°F',recipe.tempMin,recipe.tempMax,r.temperature);
+    if(r.temperature!=null) h+=this._compareRow('Temp',U.tf(r.temperature),recipe.tempMin,recipe.tempMax,r.temperature,U.tv(recipe.tempMin)+'-'+U.tv(recipe.tempMax));
     if(r.humidity!=null) h+=this._compareRow('Humidity',r.humidity+'%',recipe.humMin,recipe.humMax,r.humidity);
     if(r.lightHours!=null) h+='<div class="er-param"><span>Light</span><span class="er-actual '+(Math.abs(r.lightHours-recipe.lightHours)<1?'er-ok':'er-warn')+'">'+r.lightHours+'h (target: '+recipe.lightHours+'h)</span></div>';
     el.innerHTML=h;
   },
-  _compareRow(label,display,min,max,val){
+  _compareRow(label,display,min,max,val,target){
     const cls=val>=min&&val<=max?'er-ok':(val>=min-3&&val<=max+3?'er-warn':'er-bad');
-    return '<div class="er-param"><span>'+label+'</span><span class="er-actual '+cls+'">'+display+' (target: '+min+'-'+max+')</span></div>';
+    return '<div class="er-param"><span>'+label+'</span><span class="er-actual '+cls+'">'+display+' (target: '+(target||min+'-'+max)+')</span></div>';
   },
   openForm(editId){
     const r=editId?(Store.setting('envRecipes')||{})[editId]:null;
     let h='<div class="form-group"><label class="form-label">Recipe Name</label><input class="form-input" id="erName" value="'+(r?U.esc(r.name):'')+'"></div>';
-    h+='<div class="form-row"><div class="form-group"><label class="form-label">Temp Min (°F)</label><input class="form-input" type="number" id="erTMin" value="'+(r?r.tempMin:75)+'"></div>';
-    h+='<div class="form-group"><label class="form-label">Temp Max (°F)</label><input class="form-input" type="number" id="erTMax" value="'+(r?r.tempMax:80)+'"></div></div>';
+    h+='<div class="form-row"><div class="form-group"><label class="form-label">Temp Min ('+U.tU()+')</label><input class="form-input" type="number" step="0.1" id="erTMin" '+U.tAttr(r?r.tempMin:75)+'></div>';
+    h+='<div class="form-group"><label class="form-label">Temp Max ('+U.tU()+')</label><input class="form-input" type="number" step="0.1" id="erTMax" '+U.tAttr(r?r.tempMax:80)+'></div></div>';
     h+='<div class="form-row"><div class="form-group"><label class="form-label">Humidity Min %</label><input class="form-input" type="number" id="erHMin" value="'+(r?r.humMin:50)+'"></div>';
     h+='<div class="form-group"><label class="form-label">Humidity Max %</label><input class="form-input" type="number" id="erHMax" value="'+(r?r.humMax:60)+'"></div></div>';
     h+='<div class="form-row"><div class="form-group"><label class="form-label">VPD Target (kPa)</label><input class="form-input" type="number" id="erVPD" step="0.1" value="'+(r?r.vpdTarget:1.0)+'"></div>';
@@ -17657,7 +17689,7 @@ const EnvRecipe={
     const name=document.getElementById('erName').value.trim();if(!name){Toast.show('Name required','error');return}
     const id=editId||U.id('er');
     const recipes=Store.setting('envRecipes')||{};
-    recipes[id]={name:name,tempMin:parseFloat(document.getElementById('erTMin').value)||75,tempMax:parseFloat(document.getElementById('erTMax').value)||80,
+    recipes[id]={name:name,tempMin:U.tRead('erTMin')||75,tempMax:U.tRead('erTMax')||80,
       humMin:parseFloat(document.getElementById('erHMin').value)||50,humMax:parseFloat(document.getElementById('erHMax').value)||60,
       vpdTarget:parseFloat(document.getElementById('erVPD').value)||1.0,co2:document.getElementById('erCO2').value.trim(),
       lightHours:parseFloat(document.getElementById('erLight').value)||18,notes:document.getElementById('erNotes').value.trim()};
@@ -18446,6 +18478,7 @@ function init(){
     }).catch(function(){});
   }
   Theme.init();
+  U.tLabel();
   HeroToggle.init();
   InstallPrompt.init();
   Offline.init();
