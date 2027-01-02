@@ -2,7 +2,7 @@
 // Bump CACHE_VERSION on every release that ships a meaningful HTML/CSS/JS
 // change. The activate handler purges every other trm-pm-* cache, so the
 // old shell (and stale index.html) gets evicted on the next page load.
-var CACHE_VERSION='2.30.0';
+var CACHE_VERSION='2.30.1';
 var CACHE_NAME='trm-pm-v'+CACHE_VERSION;
 
 // Network-first fetches give the network ~3s before falling back to cache.
@@ -29,7 +29,14 @@ var PRECACHE=[
   '/CHANGELOG.txt'
 ];
 
-// Install: precache shell. Intentionally does NOT call skipWaiting() — a new
+// Install: precache shell, one file at a time. A file the server answers
+// with an error status (404 and the like) is skipped instead of failing the
+// whole install: a copy self-hosted from the GitHub source leaves out the
+// icons, logo, and host-only pages, and cache.addAll used to reject on the
+// first missing one, so those copies never got a service worker or offline
+// mode. A network error still fails the install, and the browser tries again
+// on a later visit, same as before.
+// Intentionally does NOT call skipWaiting() — a new
 // SW must WAIT rather than auto-activate, so the page can surface a passive
 // "new version available" toast and let the user choose when to swap in (the
 // message handler below skips waiting only when the page posts SKIP_WAITING,
@@ -39,7 +46,11 @@ var PRECACHE=[
 // and force-reloaded the shell).
 self.addEventListener('install',function(e){
   e.waitUntil(
-    caches.open(CACHE_NAME).then(function(c){return c.addAll(PRECACHE)})
+    caches.open(CACHE_NAME).then(function(c){
+      return Promise.all(PRECACHE.map(function(u){
+        return fetch(u).then(function(r){if(r.ok) return c.put(u,r)});
+      }));
+    })
   );
 });
 

@@ -66,7 +66,7 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.30.0",
+  "softwareVersion": "2.30.1",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
@@ -1898,7 +1898,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.30.0';
+const APP_VERSION = '2.30.1';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -9450,6 +9450,9 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.30.1':[
+      '<b>Self-hosted copies work offline</b>: a copy run from the GitHub source lost offline mode if any icon or page the hosted app has was missing from it. Now it saves what it can find and works offline anyway. Nothing changes on the hosted app',
+    ],
     '2.30.0':[
       '<b>Areas</b>: split a tent, room, or greenhouse into trays, beds, or sections, each with its own light or sun (Edit environment &rarr; Areas). Plants, Quick Water, and Table view show the area',
       '<b>Where it&rsquo;s grown</b>: moving a plant is logged, so its sheet lists each spot and how long it spent there, and its timeline shows the moves',

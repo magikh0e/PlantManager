@@ -10,6 +10,7 @@ ads. Your data stays on your device.
 
 **Live app:** https://tracker.tropicalrootsmaui.com/
 **Latest release:** [see the Releases page](https://github.com/magikh0e/PlantManager/releases/latest)
+**Questions and ideas:** [Discussions](https://github.com/magikh0e/PlantManager/discussions)
 **License:** [GPL-3.0-or-later](#license)
 
 ---
@@ -168,7 +169,8 @@ browser. On mobile or desktop, use your browser's "Install" / "Add to Home
 Screen" option to install it as an app for offline use.
 
 New here? Add `?demo` to the URL (or **Setup → Load demo data**) to explore a
-fully-populated garden first. Nothing is saved until you clear the demo.
+fully-populated garden first. Demo records are tagged, so **Clear Demo Data**
+removes them later and leaves anything you added.
 
 ### Run it yourself
 Because it's a single static file, hosting is trivial:
@@ -269,6 +271,13 @@ Safari.
 ---
 
 ## Contributing
+
+Questions, ideas, and grow photos go in
+[Discussions](https://github.com/magikh0e/PlantManager/discussions). Bugs and
+specific feature requests go in
+[issues](https://github.com/magikh0e/PlantManager/issues/new/choose). Setup,
+backup, self-hosting, and troubleshooting docs live in the
+[wiki](https://github.com/magikh0e/PlantManager/wiki).
 
 Issues and pull requests are welcome. Because the app is a single file, please:
 

@@ -3,6 +3,20 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.30.1 — 2027-01-01
+--------------------
+FIX: Self-hosted copies work offline
+
+  The service worker saved its offline files in one batch, and the batch
+  failed if any single file was missing. A copy run from the GitHub source
+  doesn't include the app icons, the header logo, or the privacy and
+  comparison pages, so the service worker never installed there, which
+  meant no offline mode. Each file is now saved on its own, and one the
+  server doesn't have is skipped. A dropped connection during the update
+  still fails it, so the browser tries again later. Nothing changes on the
+  hosted app.
+
+
 v2.30.0 — 2027-01-01
 --------------------
 FEATURE: Areas inside a grow space
