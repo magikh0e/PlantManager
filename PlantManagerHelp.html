@@ -535,7 +535,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.30.1: Complete Feature Reference</div>
+  <div class="hero-byline">v2.31.0: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -630,7 +630,7 @@ kbd {
       <li><strong>&#127769; Moon Phase</strong>, view the current lunar phase, illumination percentage, KNF planting guidance, and upcoming phases.</li>
       <li><strong>&#9729; Cloud Sync</strong>, back up your data to Firebase. Syncs across devices and prevents data loss if the browser is cleared.</li>
       <li><strong>&#128190; Backup Nudge</strong>, a passive indicator that appears here only when your last export is getting stale. Border turns amber after 14 days, red after 30 days. Click to export immediately. Hides itself when backups are fresh or when you have no data yet.</li>
-      <li><strong>&#9790; Theme Toggle</strong>, cycles between three modes: <strong>Dark</strong> &rarr; <strong>Light</strong> &rarr; <strong>Auto</strong>. Auto follows your operating system&rsquo;s <em>prefers-color-scheme</em> setting and switches in real time when your OS theme flips (sunset/sunrise schedules, manual toggles, etc.). A small <strong>A</strong> badge appears on the toggle whenever Auto mode is active so you can tell at a glance.</li>
+      <li><strong>&#9790; Theme</strong>, opens a menu of four themes. <strong>Auto</strong> follows your device&rsquo;s light or dark setting and switches in real time when it flips. <strong>Dark</strong> suits grow rooms and night, <strong>Light</strong> suits indoors by day, and <strong>Daylight</strong> is a high-contrast light theme with an extra-legible typeface for reading in direct sun. The button&rsquo;s icon shows the theme you&rsquo;re using.</li>
       <li><strong>&#9881; Gear Menu</strong>, opens the settings dropdown with additional tools.</li>
     </ul>
 
@@ -1417,8 +1417,8 @@ kbd {
     <span class="detail-label">Notifications</span>
     <p>Enable browser notifications from the gear menu. The app will send alerts for overdue tasks and environment readings that exceed your thresholds.</p>
 
-    <span class="detail-label">Theme Toggle</span>
-    <p>The theme toggle in the header cycles between three modes: <strong>Dark</strong> (default, dark green/black), <strong>Light</strong> (cream/white), and <strong>Auto</strong> (follows your operating system&rsquo;s color-scheme preference). Auto reacts in real time when your OS theme flips; a small <strong>A</strong> badge appears on the toggle button when Auto is active.</p>
+    <span class="detail-label">Themes</span>
+    <p>The theme button in the header opens a menu with four choices: <strong>Auto</strong> (follows your device&rsquo;s color-scheme setting and reacts in real time when it flips), <strong>Dark</strong> (black and jungle green with gold), <strong>Light</strong> (parchment with deep gold), and <strong>Daylight</strong> (bright paper, near-black text, deep green buttons and the Atkinson Hyperlegible typeface, made for direct sun). New installs start on Auto. If you already use the app, your theme stays as it was.</p>
 
     <span class="detail-label">Setup Wizard</span>
     <p>An optional first-run wizard appears when the database is empty. Three options:</p>
@@ -1658,7 +1658,7 @@ kbd {
     <p>On devices that support <code>navigator.vibrate</code>, Plant Manager fires a brief tactile pulse on a couple of key actions so the interaction feels physical: a 10ms tick when you press <strong>Undo</strong> on a toast (so the undo lands before the toast fades), and a 15ms tick when you mark a task as complete. No-op on desktop and on devices where the OS blocks vibration; the parent action runs identically either way.</p>
 
     <span class="detail-label">Contrast (WCAG AA)</span>
-    <p>Body text and secondary text both pass WCAG AA contrast ratios on small body copy in both dark and light themes. Tertiary/dim text (used for captions, timestamps, metadata) sits at the AA threshold and is bumped from earlier versions to ensure readability.</p>
+    <p>Body text and secondary text both pass WCAG AA contrast ratios on small body copy in every theme (Dark, Light and Daylight). Tertiary/dim text (used for captions, timestamps, metadata) sits at the AA threshold and is bumped from earlier versions to ensure readability.</p>
 
     <span class="detail-label">Reporting Issues</span>
     <p>If you hit a screen reader, keyboard, or contrast issue that this section doesn&rsquo;t cover, the GitHub repo accepts accessibility reports as issues: <a href="https://github.com/magikh0e/PlantManager/issues" target="_blank" rel="noopener">github.com/magikh0e/PlantManager/issues</a>. Tag with the <code>a11y</code> label.</p>
@@ -1719,7 +1719,7 @@ kbd {
       <li><strong>Show What&rsquo;s New</strong>, shows the notes for the last three releases, newest first. The popup that appears on its own after an update lists every version since you last opened the app.</li>
       <li><strong>View Changelog</strong>, renders the full <code>CHANGELOG.txt</code> in a styled in-app modal (version dividers, FEATURE/POLISH/FIX section labels, scrollable history back to v1.0.0)</li>
       <li><strong>Run Setup Wizard</strong>, replays the first-run wizard at any time, even after you&rsquo;ve dismissed it</li>
-      <li><strong>Toggle Theme</strong>, cycles Dark &rarr; Light &rarr; Auto without leaving the keyboard</li>
+      <li><strong>Change Theme</strong>, opens the theme menu (Auto, Dark, Light, Daylight) without leaving the keyboard</li>
       <li><strong>Copy Demo Share Link</strong>, copies the <code>?demo</code> sharable URL to the clipboard</li>
     </ul>
 

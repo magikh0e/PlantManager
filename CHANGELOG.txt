@@ -3,6 +3,49 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.31.0 — 2027-01-01
+--------------------
+FEATURE: Tropical Roots look
+
+  The app now wears the same look as tropicalrootsmaui.com and the help
+  guide. Gold is the one color for buttons and the active tab, and screen
+  titles, section headings, and dialog titles are set in Cinzel, the
+  brand's display face. Cyan is kept for links and the keyboard focus
+  ring. Numbers, dates, and readings use plain text colors, so only the
+  things you can tap look tappable.
+
+FEATURE: Daylight theme and a theme menu
+
+  The theme button in the header opens a menu with four choices: Auto
+  (follows your device), Dark, Light, and Daylight. Daylight is a
+  high-contrast light theme for reading in direct sun: bright paper,
+  near-black text, deep green buttons, and the Atkinson Hyperlegible
+  typeface. New installs start on Auto. If you already use the app, your
+  theme stays as it was.
+
+FIX: Readings and trends with several environments
+
+  With All Environments picked, the Readings table mixed rooms into one
+  list and its sparklines zigzagged between them. Each row now names its
+  environment, a color key sits above the table, and each sparkline draws
+  one line per room. In Analytics, Environment Trends gives temperature,
+  humidity, pH, and EC/PPM a chart each on its own scale, with one line
+  per environment, so pH and EC no longer lie flat under temperature.
+
+FIX: First visit
+
+  A brand-new install no longer opens with release notes over the
+  Welcome screen.
+
+A11Y: Easier to read in every theme
+
+  Task circles, form field borders, and outlined buttons now stand out at
+  3:1 or better, health and count badges meet 4.5:1 text contrast,
+  Thriving is the brightest green, placeholders are darker, and labels on
+  Today, Environments, Readings, and Analytics are at least 12px. All
+  text passes WCAG AA contrast in Dark, Light, and Daylight.
+
+
 v2.30.1 — 2027-01-01
 --------------------
 FIX: Self-hosted copies work offline

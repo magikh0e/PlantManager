@@ -252,13 +252,15 @@ falls back to Google Lens and the built-in pest guide when there's no key.
   charts and QR codes are generated with hand-rolled inline SVG.
 - **PWA.** A service worker caches the app shell and assets for offline use; a
   web manifest enables home-screen install.
-- **Themes.** Light/dark with system-preference detection.
+- **Themes.** Dark, Light, and Daylight (a high-contrast light theme for
+  reading in direct sun), plus Auto to follow your device. The look matches
+  the Tropical Roots site: gold actions and Cinzel headings.
 - **Responsive.** Works on phones, tablets, and desktop. On phones you get
   bottom navigation and compact plant rows, and the Android back gesture
   closes an open sheet before it leaves the app.
 - **Accessible.** Every form field has a label, task checkboxes work with a
-  keyboard and screen reader, and the light theme's colors were reworked to
-  meet WCAG AA text contrast.
+  keyboard and screen reader, and text meets WCAG AA contrast in every theme,
+  with interface labels at least 12px.
 
 ---
 
