@@ -38,20 +38,22 @@ with its own plant type and variety.
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/dashboard.png" width="200" alt="Dashboard with stat cards"></td>
-    <td><img src="docs/screenshots/plants.png" width="200" alt="Plants and genetics"></td>
-    <td><img src="docs/screenshots/analytics.png" width="200" alt="Analytics charts"></td>
-    <td><img src="docs/screenshots/calculators.png" width="200" alt="KNF input calculator"></td>
+    <td><img src="docs/screenshots/dashboard.png" width="160" alt="Today on a phone in the Dark theme: three tasks with check circles, two overdue, and a plant due for feeding"></td>
+    <td><img src="docs/screenshots/plants.png" width="160" alt="Plants list on a phone: compact rows with each plant's stage, last feeding, and a Water button"></td>
+    <td><img src="docs/screenshots/analytics.png" width="160" alt="Analytics Environment Trends: temperature and humidity charts with one line per grow space"></td>
+    <td><img src="docs/screenshots/calculators.png" width="160" alt="KNF input calculator showing amounts per gallon for each input"></td>
+    <td><img src="docs/screenshots/daylight.png" width="160" alt="Today on a phone in the Daylight theme: dark text on bright paper with deep green buttons"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Dashboard</sub></td>
-    <td align="center"><sub>Plants &amp; genetics</sub></td>
+    <td align="center"><sub>Today</sub></td>
+    <td align="center"><sub>Plants</sub></td>
     <td align="center"><sub>Analytics</sub></td>
     <td align="center"><sub>KNF calculator</sub></td>
+    <td align="center"><sub>Daylight theme</sub></td>
   </tr>
 </table>
 
-Shown with the built-in demo garden (Hawaiian heritage landraces). Try it live: [tracker.tropicalrootsmaui.com/?demo](https://tracker.tropicalrootsmaui.com/?demo)
+Shown on a phone with the built-in demo garden (Hawaiian heritage landraces), in the Dark theme and in Daylight, the high-contrast theme for direct sun. Try it live: [tracker.tropicalrootsmaui.com/?demo](https://tracker.tropicalrootsmaui.com/?demo)
 
 ---
 
