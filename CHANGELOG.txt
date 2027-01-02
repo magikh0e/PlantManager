@@ -3,6 +3,49 @@ CHANGELOG — Tropical Roots Maui - Plant Manager
 https://github.com/magikh0e/PlantManager
 
 
+v2.30.0 — 2027-01-01
+--------------------
+FEATURE: Areas inside a grow space
+
+  One environment had one set of conditions, so a greenhouse where the sun
+  doesn't reach every bed, or a tent with two lights, couldn't be told
+  apart without splitting it into fake environments (and splitting its
+  readings with it). Edit environment now has Areas: name each tray, bed,
+  or section and give it a light, either a grow light or a sun exposure
+  like Full sun or Partial sun. The plant form gets an Area picker under
+  Environment (it defaults to the whole space), and the plant card, detail
+  sheet, Quick Water (a group per area), Table view, plant tags, Plant
+  Compare, and reports show "Greenhouse · North bed". Batch move and
+  search include areas, and the Environments card lists each area with its
+  plant count. Readings stay with the whole space.
+
+FEATURE: Where a plant has grown
+
+  Changing a plant's environment kept no record of where it had been. Every
+  change of environment or area, from the plant form, batch move, or Table
+  view, is now logged on the plant. Its detail sheet lists Where it's
+  grown with the days spent in each spot, and its timeline shows each move
+  with a Move filter.
+
+FEATURE: Analytics by area
+
+  A By Area table shows plants, harvests, yield, and quality for each area
+  with its light, so a tray under one light can be compared with a tray
+  under another. Pick an area there, or pick an environment and then an
+  area, and the charts narrow to it; room readings follow the area's
+  environment. Harvests remember the area they came from, and older records
+  count toward wherever the plant was at the time, using the move log.
+
+POLISH: Removing an area
+
+  A removed area's plants move back to the whole space (and the move is
+  logged), and the area stays on past harvests so their history keeps its
+  name.
+
+DOCS: Help guide
+
+  New Areas and Where a Plant Has Grown sections under Environments.
+
 v2.29.2 — 2027-01-01
 --------------------
 FEATURE: Celsius

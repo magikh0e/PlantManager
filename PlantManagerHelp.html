@@ -535,7 +535,7 @@ kbd {
 <div class="recipe-hero">
   <div class="hero-eyebrow">Tropical Roots Maui</div>
   <h1 class="hero-title">Plant Manager<br><span class="gold">Help Guide</span></h1>
-  <div class="hero-byline">v2.29.2: Complete Feature Reference</div>
+  <div class="hero-byline">v2.30.0: Complete Feature Reference</div>
   <p class="hero-sub">Everything you need to know about tracking plants, clones, feedings, harvests, and more in the Tropical Roots Maui Plant Manager.</p>
 </div>
 
@@ -891,10 +891,16 @@ kbd {
       <li><strong>Type</strong>, Tent, Room, Greenhouse, Outdoor, Closet, or Other.</li>
       <li><strong>Dimensions</strong>, e.g., 4x4x6.5.</li>
       <li><strong>Light Type &amp; Schedule</strong>, e.g., LED 600W, 18/6.</li>
+      <li><strong>Areas</strong> (optional), trays, beds, or sections inside the space, each with its own light or sun.</li>
       <li><strong>Alert Thresholds</strong>, set min/max for temperature, humidity, and pH. When readings exceed these limits, the Dashboard will show environment alerts.</li>
     </ul>
+    <span class="detail-label">Areas (Trays, Beds, Sections)</span>
+    <p>One space often isn&rsquo;t one set of conditions: a greenhouse where the sun doesn&rsquo;t reach every bed, a tent with two lights, a hybrid setup with full sun and shade. Open <strong>Edit</strong> on an environment and use <strong>+ Add area</strong> to name each part (Tray 1, North bed, Shade side) and give it a light, either a grow light like <em>LED 300W</em> or a sun exposure like <em>Full sun</em> or <em>Partial sun</em>. Once a space has areas, the plant form shows an <strong>Area</strong> picker under Environment (or leave it on the whole space), and the plant card, detail sheet, Quick Water, Table view, tags, and reports show it as <em>Greenhouse &middot; North bed</em>. Batch move can send plants straight to an area.</p>
+    <p>Environment readings stay with the whole space. Removing an area moves its plants back to the whole space, and its name stays on past harvests.</p>
+    <span class="detail-label">Where a Plant Has Grown</span>
+    <p>Every time a plant changes environment or area (from its form, batch move, or Table view) the move is logged. The plant&rsquo;s detail sheet lists <strong>Where it&rsquo;s grown</strong> with the days spent in each spot, and its timeline shows each move. Harvests remember the area they came from, and older records count toward wherever the plant was at the time.</p>
     <span class="detail-label">Environment Cards</span>
-    <p>Each card shows the environment type badge, name, dimensions, light info, plant count, and the latest reading values (temp, humidity, pH). Values that exceed your thresholds appear in red. A pH/EC calibration badge shows days since last calibration (with a warning color if overdue).</p>
+    <p>Each card shows the environment type badge, name, dimensions, light info, its areas with a plant count for each, the total plant count, and the latest reading values (temp, humidity, pH). Values that exceed your thresholds appear in red. A pH/EC calibration badge shows days since last calibration (with a warning color if overdue).</p>
     <span class="detail-label">Environment Card Actions</span>
     <p>Each environment card has: <strong>Edit</strong>, <strong>+ Log Reading</strong>, <strong>&#127777; VPD</strong> (open VPD Calculator pre-filled with this environment&rsquo;s latest reading), <strong>&#128208; Layout</strong> (open the Room Diagram for this environment), and <strong>Archive</strong>.</p>
   </div>

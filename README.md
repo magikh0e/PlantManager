@@ -98,6 +98,10 @@ Shown with the built-in demo garden (Hawaiian heritage landraces). Try it live: 
   Earth, KNF) plus custom template builder; apply a schedule to a plant as tasks
 - **Grow environments:** tents, rooms, greenhouses, etc. with dimensions,
   light setup, and per-environment sensor readings
+- **Areas:** split a space into trays, beds, or sections, each with its own
+  light or sun, and compare them in Analytics
+- **Move history:** every change of environment or area is logged, so each
+  plant shows where it grew and for how long
 - **Environment readings:** temp, humidity, light hours, pH, EC/PPM with
   trend sparklines and threshold alerts; temperatures in °F or °C
 - **IPM log:** pest, disease, and deficiency tracking with severity badges,

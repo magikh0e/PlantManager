@@ -66,11 +66,13 @@
   "description": "Free, open-source cannabis grow journal. Track mothers, clones, feedings, environments and harvests with 30+ charts. Works offline, no account, your data stays yours.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
-  "softwareVersion": "2.29.2",
+  "softwareVersion": "2.30.0",
   "screenshot": "https://tracker.tropicalrootsmaui.com/play-store-screenshot-1.png",
   "featureList": [
     "Mother plant and clone tracking",
     "Plant types and varieties for mixed gardens",
+    "Areas inside a grow space (trays, beds, sections) with their own light",
+    "Plant move history: where each plant grew and for how long",
     "Strain library with a 400+ strain catalog",
     "Feeding and nutrient logging",
     "Grow environment and sensor readings",
@@ -1623,9 +1625,22 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 .pt-tbl{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
 .pt-tbl th{padding:6px 8px;border-bottom:1px solid var(--border-subtle);color:var(--text-tertiary);font-size:.75rem;font-weight:600;text-align:right}
 .pt-tbl td{padding:2px 8px;border-bottom:1px solid var(--border-subtle);text-align:right}
-.pt-tbl th:first-child,.pt-tbl td:first-child{text-align:left}
+.pt-tbl th:first-child,.pt-tbl td:first-child{text-align:left;width:40%}
 .pt-link{display:inline-block;padding:8px 0;border:0;background:none;font:inherit;font-weight:600;color:var(--cyan);cursor:pointer;text-align:left}
 .pt-link:hover{text-decoration:underline}
+@media (max-width:480px){.pt-tbl th,.pt-tbl td{padding-left:4px;padding-right:4px}}
+
+/* ── Areas (.ar-*): trays, beds or sections inside an environment ── */
+.ar-sec{margin:0 0 var(--space-lg)}
+.ar-hint{margin:2px 0 var(--space-sm);font-size:.8rem;color:var(--text-secondary)}
+.ar-row{display:grid;grid-template-columns:1fr 1fr 40px;gap:var(--space-sm);align-items:center;margin-bottom:var(--space-sm)}
+.ar-del{width:40px;height:40px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:none;color:var(--text-secondary);font-size:1.2rem;line-height:1;cursor:pointer}
+.ar-del:hover,.ar-del:focus-visible{color:#e05c3a;border-color:#e05c3a}
+.ar-list{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin:var(--space-sm) 0}
+.ar-chip{display:inline-flex;align-items:baseline;gap:6px;padding:3px 10px;border:1px solid var(--border-subtle);border-radius:999px;font-size:.75rem;color:var(--text-secondary)}
+.ar-chip b{font-weight:600;color:var(--text-primary)}
+.ar-sub{display:block;margin:-6px 0 6px;font-size:.75rem;color:var(--text-tertiary)}
+@media (max-width:480px){.ar-row{grid-template-columns:1fr 40px;padding-bottom:var(--space-sm);border-bottom:1px solid var(--border-subtle)}.ar-row .ar-name{grid-column:1;grid-row:1}.ar-row .ar-light{grid-column:1;grid-row:2}.ar-row .ar-del{grid-column:2;grid-row:1}}
 
 /* ── 12px floor for UI text on the core screens: tabs, labels, tags, hints,
    counters (they ran 9.6–11.2px). Kept last so it wins over the older
@@ -1883,7 +1898,7 @@ body{background:var(--bg-primary);color:var(--text-primary);min-height:100vh;tra
 (function(){
 'use strict';
 
-const APP_VERSION = '2.29.2';
+const APP_VERSION = '2.30.0';
 
 /* ═══════════════════════════════════════════════
    UTILS
@@ -2023,6 +2038,14 @@ const U = {
   tRead(id){const el=document.getElementById(id);if(!el) return null;const v=String(el.value).trim();if(v==='') return null;if(el.dataset.f&&v===String(U.tv(+el.dataset.f))) return +el.dataset.f;return U.tIn(parseFloat(v))},
   /* Built-in advice text: "65-68°F" reads "18-20°C" in Celsius. */
   tTxt(s){if(!U.tC()) return s;const c=x=>Math.round((x-32)*5/9);return String(s).replace(/(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*(?:\u00b0|&deg;)F\b/g,(m,a,b)=>c(+a)+(b?'-'+c(+b):'')+'\u00b0C')},
+  /* Areas (v2.30.0): trays, beds or sections inside an environment, kept on
+     env.areas as {id,name,light,archived}. A plant's areaId is '' for the
+     whole space. Removed areas stay (archived) so harvest history keeps its name. */
+  areas(env){return env&&Array.isArray(env.areas)?env.areas.filter(a=>a&&!a.archived):[]},
+  areaOf(m){if(!m||!m.areaId||!m.environmentId) return null;const e=Store.getById('environments',m.environmentId);return e&&Array.isArray(e.areas)?e.areas.find(a=>a&&a.id===m.areaId)||null:null},
+  /* "Greenhouse · North bed", or just the environment name. */
+  placeName(eid,aid){const e=eid?Store.getById('environments',eid):null;if(!e) return '';const a=aid&&Array.isArray(e.areas)?e.areas.find(x=>x&&x.id===aid):null;return a?e.name+' \u00b7 '+a.name:e.name},
+  place(m){const e=m&&m.environmentId?Store.getById('environments',m.environmentId):null;if(!e) return '';const a=U.areaOf(m);return a&&!a.archived?e.name+' \u00b7 '+a.name:e.name},
   tSet(u){Store.setting('tempUnit',u==='C'?'C':'F');U.tLabel();Store.notify();Toast.show('Temperatures now show in '+U.tU(),'success')},
   tLabel(){const i=document.getElementById('tempUnitIcon'),l=document.getElementById('tempUnitLbl');if(i) i.textContent=U.tU();if(l) l.textContent='Show temps in '+(U.tC()?'\u00b0F':'\u00b0C');const b=document.getElementById('tempUnitBtn');if(b) b.setAttribute('aria-label','Show temperatures in '+(U.tC()?'Fahrenheit':'Celsius'))},
   /* Strain or variety as shown. Other crops read "Cherry Tomato", unless the
@@ -3905,7 +3928,7 @@ const Plants={
     if(this._ptype!=='all'&&!types.some(t=>t.key===this._ptype)) this._ptype='all';
     if(this._ptype!=='all'&&!showArc) filtered=filtered.filter(m=>U.ptKey(m)===this._ptype);
     if(this._filter!=='all'&&!showArc) filtered=filtered.filter(m=>m.healthStatus===this._filter);
-    if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(m=>{const env=m.environmentId?Store.getById('environments',m.environmentId):null;return(m.strainName+' '+U.sn(m)+' '+U.ptype(m)+' '+(m.nickname||'')+' '+(m.breeder||'')+' '+(env?env.name:m.location||'')+' '+(m.notes||'')).toLowerCase().includes(q)})}
+    if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(m=>{const env=m.environmentId?Store.getById('environments',m.environmentId):null;return(m.strainName+' '+U.sn(m)+' '+U.ptype(m)+' '+(m.nickname||'')+' '+(m.breeder||'')+' '+(env?U.place(m):m.location||'')+' '+(m.notes||'')).toLowerCase().includes(q)})}
 
     let h='<div class="toolbar">';
     h+='<button class="btn btn-primary" onclick="Plants.openAddModal()">+ Add plant</button>';
@@ -3998,7 +4021,7 @@ const Plants={
         h+='<div class="plant-details">';
         h+='<span>Age: '+U.age(m.dateAcquired)+'</span>';
         const _env=m.environmentId?Store.getById('environments',m.environmentId):null;
-        if(_env) h+='<span>Env: '+U.esc(_env.name)+'</span>';
+        if(_env) h+='<span>Env: '+U.esc(U.place(m))+'</span>';
         else if(m.location) h+='<span>Location: '+U.esc(m.location)+'</span>';
         if(m.growthStage) h+='<span>Stage: '+m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1)+'</span>';
         if(m.floweringStart){const _fs=new Date(m.floweringStart+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});const _feEnd=m.floweringEnd?new Date(m.floweringEnd+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'present';const _fd=U.daysBetween(U.parseDate(m.floweringStart),m.floweringEnd?U.parseDate(m.floweringEnd):new Date());h+='<span class="flower-info">&#127804; '+_fs+' → '+_feEnd+' ('+_fd+'d)</span>';}
@@ -4093,7 +4116,7 @@ const Plants={
     h+=m.photo?'<img class="pd-photo" src="'+U.esc(m.photo)+'" alt="">':'<div class="pd-photo pd-ph" style="--pn-h:'+Plants._hue(m)+'" aria-hidden="true">'+U.esc(Plants._initial(m))+'</div>';
     const _c=U.isCannabis(m);
     h+='<div class="pd-id"><div class="pd-strain">'+U.esc(_c?(m.nickname?m.strainName:(m.strainType||'')):(m.nickname?U.sn(m):''))+(_c&&m.nickname&&m.strainType?' &middot; '+U.esc(m.strainType):'')+'</div>';
-    h+='<div class="pd-meta">'+[stage,env?U.esc(env.name):'',m.dateAcquired?U.age(m.dateAcquired)+' old':''].filter(Boolean).join(' &middot; ')+'</div></div>';
+    h+='<div class="pd-meta">'+[stage,env?U.esc(U.place(m)):'',m.dateAcquired?U.age(m.dateAcquired)+' old':''].filter(Boolean).join(' &middot; ')+'</div></div>';
     if(m.healthStatus) h+='<span class="health-badge badge-'+m.healthStatus+' pd-health">'+U.esc(m.healthStatus)+'</span>';
     h+='</div>';
     h+='<div class="pd-actions">';
@@ -4108,6 +4131,12 @@ const Plants={
     h+='<div><dt>Rooting rate</dt><dd>'+(rate!==null?rate+'% &middot; '+s+' rooted, '+f+' failed':'No results yet')+(p?' &middot; '+p+' rooting':'')+'</dd></div>';
     if(ipm) h+='<div><dt>IPM</dt><dd class="pd-warn">'+ipm+' open issue'+(ipm>1?'s':'')+'</dd></div>';
     h+='</dl>';
+    const stays=Plants._stays(m);
+    if(stays.length){
+      h+='<div class="pd-sec"><div class="pd-sec-head"><span>Where it&rsquo;s grown</span>'+(stays.length>4?'<button type="button" class="pd-link" onclick="PlantTimeline.openForPlant(\''+id+'\')">All '+stays.length+'</button>':'')+'</div>';
+      stays.slice().reverse().slice(0,4).forEach(s=>{h+='<div class="pd-row pd-row-static"><span>'+U.esc(s.name)+'</span><span class="pd-row-r">'+s.label+'</span></div>'});
+      h+='</div>';
+    }
     if(batches.length){
       h+='<div class="pd-sec"><div class="pd-sec-head"><span>Clone batches</span><button type="button" class="pd-link" onclick="Plants._batchesFor(\''+id+'\')">All '+batches.length+'</button></div>';
       batches.slice(0,3).forEach(c=>{
@@ -4189,14 +4218,14 @@ const Plants={
     const envs=Store.environmentsArray();
     let h='<p style="font-size:.85rem;margin-bottom:var(--space-md)">Move <b>'+this._selected.length+'</b> plants to environment:</p>';
     h+='<select class="form-select" id="batch_env"><option value="">— No Environment —</option>';
-    envs.forEach(e=>{h+='<option value="'+e.id+'">'+U.esc(e.name)+'</option>'});
+    envs.forEach(e=>{h+='<option value="'+e.id+'">'+U.esc(e.name)+'</option>';U.areas(e).forEach(a=>{h+='<option value="'+e.id+'|'+U.esc(a.id)+'">'+U.esc(e.name)+' \u00b7 '+U.esc(a.name)+'</option>'})});
     h+='</select>';
     Modal.open('Batch Move Environment',h,'<button class="btn btn-primary" onclick="Plants._applyBatchEnv()">Apply</button><button class="btn btn-outline" onclick="Modal.close()">Cancel</button>');
   },
   _applyBatchEnv(){
-    const val=document.getElementById('batch_env').value;
-    const envName=val?Store.getById('environments',val).name:'none';
-    this._selected.forEach(id=>{const m=Store.getById('mothers',id);if(m){m.environmentId=val;Store.set('mothers',id,m)}});
+    const parts=document.getElementById('batch_env').value.split('|'),val=parts[0],ar=parts[1]||'';
+    const envName=val?U.place({environmentId:val,areaId:ar}):'none';
+    this._selected.forEach(id=>{const m=Store.getById('mothers',id);if(m){const fe=m.environmentId,fa=m.areaId;m.environmentId=val;m.areaId=ar;Plants._logMove(m,fe,fa);Store.set('mothers',id,m)}});
     Store.addActivity('batch','Batch moved '+this._selected.length+' plants to '+envName);
     Toast.show(this._selected.length+' plants moved','success');
     this._selected=[];this._selectMode=false;Modal.close();
@@ -4248,10 +4277,11 @@ const Plants={
     h+='<div class="form-group"><label class="form-label">Flowering End</label><input class="form-input" id="f_flowerEnd" type="date" value="'+(m.floweringEnd||'')+'"></div>';
     h+='</div>';
     const _envs=Store.environmentsArray();
-    h+='<div class="form-group"><label class="form-label">Environment</label><select class="form-select" id="f_environmentId">';
+    h+='<div class="form-group"><label class="form-label">Environment</label><select class="form-select" id="f_environmentId" onchange="Plants._onEnv(this.value)">';
     h+='<option value="">Unassigned</option>';
     _envs.forEach(e=>{h+='<option value="'+e.id+'"'+(m.environmentId===e.id?' selected':'')+'>'+U.esc(e.name)+'</option>'});
     h+='</select></div>';
+    h+='<div class="form-group" id="f_areaGroup"'+(U.areas(m.environmentId?Store.getById('environments',m.environmentId):null).length?'':' style="display:none"')+'><label class="form-label">Area</label><select class="form-select" id="f_areaId">'+Plants._areaOpts(m.environmentId,m.areaId)+'</select></div>';
     h+='<div class="form-group"><label class="form-label">Photo</label>';
     h+='<div class="photo-preview" id="photoPreview" onclick="document.getElementById(\'f_photo\').click()">';
     if(m.photo) h+='<img src="'+U.esc(m.photo)+'" id="photoImg">';
@@ -4302,6 +4332,24 @@ const Plants={
   },
   /* Library entries of the plant type the form is set to. */
   _libFor(){const k=U.ptKey({plantType:(document.getElementById('f_plantType')||{}).value||''});return Store.strainsArray().filter(s=>U.ptKey(s)===k)},
+  /* Moves (v2.30.0): a change of environment or area is logged on the plant,
+     so its detail sheet and timeline show where it grew and for how long. */
+  _logMove(m,fe,fa){const te=m.environmentId||'',ta=m.areaId||'';fe=fe||'';fa=fa||'';if(fe===te&&fa===ta) return;(m.moves=Array.isArray(m.moves)?m.moves.slice():[]).push({ts:Date.now(),fromEnv:fe,fromArea:fa,toEnv:te,toArea:ta})},
+  /* The area a plant was in at a given time (records from before it moved). */
+  _areaAt(m,ts){if(!m) return '';const mv=Array.isArray(m.moves)?m.moves.slice().sort((x,y)=>x.ts-y.ts):[];if(!mv.length||!ts) return m.areaId||'';let a=mv[0].fromArea||'';mv.forEach(x=>{if(x.ts<=ts) a=x.toArea||''});return a},
+  /* One stay per spot, oldest first, from the acquired date to each move. */
+  _stays(m){
+    const mv=Array.isArray(m.moves)?m.moves.slice().sort((a,b)=>a.ts-b.ts):[];if(!mv.length) return [];
+    const start=m.dateAcquired?U.parseDate(m.dateAcquired).getTime():(m.createdAt||mv[0].ts);
+    const out=[];let t0=Math.min(start,mv[0].ts),e=mv[0].fromEnv,a=mv[0].fromArea;
+    mv.forEach(x=>{out.push({e,a,from:t0,to:x.ts});t0=x.ts;e=x.toEnv;a=x.toArea});
+    out.push({e,a,from:t0,to:null});
+    return out.map(s=>{const d=Math.max(0,Math.round(((s.to||Date.now())-s.from)/86400000));return{name:U.placeName(s.e,s.a)||'No environment',now:!s.to,label:d?d+(d===1?' day':' days')+(s.to?'':' so far'):(s.to?'Under a day':'Since today')}});
+  },
+  /* Areas of the chosen environment; the first option is the whole space. */
+  _areaOpts(envId,sel){const e=envId?Store.getById('environments',envId):null;return '<option value="">Whole '+U.esc(e?e.name:'space')+'</option>'+U.areas(e).map(a=>'<option value="'+U.esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+U.esc(a.name)+(a.light?' \u00b7 '+U.esc(a.light):'')+'</option>').join('')},
+  _onEnv(v){const g=document.getElementById('f_areaGroup'),s=document.getElementById('f_areaId');if(!g||!s) return;s.innerHTML=Plants._areaOpts(v,'');g.style.display=U.areas(v?Store.getById('environments',v):null).length?'':'none'},
+  _areaVal(){const s=document.getElementById('f_areaId'),e=document.getElementById('f_environmentId');if(!s||!e||!s.value) return '';return U.areas(Store.getById('environments',e.value)).some(a=>a.id===s.value)?s.value:''},
   _suggestName(){
     const used=new Set(Store.mothersArray().map(m=>(m.nickname||'').toLowerCase()));
     const avail=_HAWAIIAN_NAMES.filter(n=>!used.has(n.toLowerCase()));
@@ -4337,6 +4385,7 @@ const Plants={
       floweringStart:document.getElementById('f_flowerStart').value,
       floweringEnd:document.getElementById('f_flowerEnd').value,
       environmentId:document.getElementById('f_environmentId').value,
+      areaId:Plants._areaVal(),
       notes:document.getElementById('f_notes').value.trim(),
       photo:Plants._photoData||'',
       strainId:(c&&document.getElementById('f_strainId')?document.getElementById('f_strainId').value:'')
@@ -4433,6 +4482,7 @@ const Plants={
       const data=Plants._readForm();if(!data) return;
       const oldHealth=m.healthStatus;
       const updated=Object.assign({},m,data);
+      Plants._logMove(updated,m.environmentId,m.areaId);
       if(Plants._photoData) updated.photo=Plants._photoData;
       else if(!Plants._photoData && m.photo) updated.photo=m.photo;
       Store.set('mothers',id,updated);
@@ -4501,7 +4551,7 @@ const Environments={
   render(){
     const envs=Store.environmentsArray();
     let filtered=envs;
-    if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(e=>(e.name+' '+e.type+' '+(e.dimensions||'')+' '+(e.lightType||'')+' '+(e.notes||'')).toLowerCase().includes(q))}
+    if(this._search){const q=this._search.toLowerCase();filtered=filtered.filter(e=>(e.name+' '+e.type+' '+(e.dimensions||'')+' '+(e.lightType||'')+' '+(e.notes||'')+' '+U.areas(e).map(a=>a.name+' '+(a.light||'')).join(' ')).toLowerCase().includes(q))}
 
     let h='<div class="toolbar">';
     h+='<button class="btn btn-primary" onclick="Environments.openAddModal()">+ Add Environment</button>';
@@ -4527,6 +4577,8 @@ const Environments={
         if(env.lightSchedule) h+='<span>Schedule: '+U.esc(env.lightSchedule)+'</span>';
         if(env.notes) h+='<span>'+U.esc(env.notes)+'</span>';
         h+='</div>';
+        const _ars=U.areas(env);
+        if(_ars.length){h+='<div class="ar-list" aria-label="Areas">';_ars.forEach(a=>{const n=plants.filter(m=>m.areaId===a.id).length;h+='<span class="ar-chip"><b>'+U.esc(a.name)+'</b>'+(a.light?U.esc(a.light)+' &middot; ':'')+n+' plant'+(n===1?'':'s')+'</span>'});h+='</div>'}
         h+='<div class="env-stats">';
         h+='<div class="env-stat"><div class="es-val" style="color:var(--leaf)">'+plants.length+'</div><div class="es-label">Plants</div></div>';
         const _tOob=latest.temperature!=null&&((env.tempMax!=null&&latest.temperature>env.tempMax)||(env.tempMin!=null&&latest.temperature<env.tempMin));
@@ -4564,6 +4616,11 @@ const Environments={
     h+='<div class="form-group"><label class="form-label">Light Type</label><input class="form-input" id="f_envLightType" value="'+U.esc(env.lightType||'')+'" placeholder="e.g. LED 600W"></div>';
     h+='<div class="form-group"><label class="form-label">Light Schedule</label><input class="form-input" id="f_envLightSchedule" value="'+U.esc(env.lightSchedule||'')+'" placeholder="e.g. 18/6"></div>';
     h+='</div>';
+    h+='<div class="ar-sec"><div class="form-label">Areas <span style="font-weight:400;text-transform:none;color:var(--text-tertiary)">(optional)</span></div>';
+    h+='<p class="ar-hint">Split this space into trays, beds, or sections, each with its own light or sun.</p>';
+    h+='<div id="f_arRows">'+U.areas(env).map(a=>Environments._areaRow(a)).join('')+'</div>';
+    h+='<datalist id="f_arLights">'+['Full sun','Partial sun','Shade','LED','HPS','CMH','T5 fluorescent'].map(o=>'<option value="'+o+'">').join('')+'</datalist>';
+    h+='<button type="button" class="btn btn-outline btn-sm" onclick="Environments._addArea()">+ Add area</button></div>';
     h+='<div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="f_envNotes">'+U.esc(env.notes||'')+'</textarea></div>';
     h+='<div style="margin-top:var(--space-lg);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary)">&#128276; Alert Thresholds <span style="font-weight:400;text-transform:none">(optional — leave blank to skip)</span></div>';
     h+='<div class="threshold-row" style="margin-top:var(--space-sm)">';
@@ -4584,8 +4641,19 @@ const Environments={
     const name=document.getElementById('f_envName').value.trim();
     if(!name){Modal.fieldError('f_envName','Enter a name for this tent or room.');return null}
     const pf=function(id){const v=document.getElementById(id).value.trim();return v?parseFloat(v):null};
+    /* Areas: blank rows are skipped; a light with no name, or two areas with
+       one name, is flagged on the field. */
+    const areas=[],seen={};let bad=null;
+    document.querySelectorAll('#f_arRows .ar-row').forEach(r=>{
+      const ni=r.querySelector('.ar-name'),n=ni.value.replace(/\s+/g,' ').trim(),l=r.querySelector('.ar-light').value.trim();
+      if(!n){if(l&&!bad) bad=[ni.id,'Name this area, or remove it.'];return}
+      if(seen[n.toLowerCase()]&&!bad) bad=[ni.id,'Two areas share this name.'];
+      seen[n.toLowerCase()]=1;areas.push({id:r.dataset.id||U.id('ar'),name:n,light:l});
+    });
+    if(bad){Modal.fieldError(bad[0],bad[1]);return null}
     return{
       name:name,
+      areas:areas,
       type:document.getElementById('f_envType').value,
       dimensions:document.getElementById('f_envDimensions').value.trim(),
       lightType:document.getElementById('f_envLightType').value.trim(),
@@ -4596,6 +4664,10 @@ const Environments={
       phMin:pf('f_phMin'),phMax:pf('f_phMax')
     };
   },
+  _arN:0,
+  _areaRow(a){const i=Environments._arN++;return '<div class="ar-row" data-id="'+U.esc(a.id||'')+'"><input class="form-input ar-name" id="f_arName_'+i+'" value="'+U.esc(a.name||'')+'" placeholder="e.g. Tray 1, North bed" aria-label="Area name"><input class="form-input ar-light" list="f_arLights" value="'+U.esc(a.light||'')+'" placeholder="Light or sun" aria-label="Area light or sun"><button type="button" class="ar-del" onclick="Environments._delArea(this)" aria-label="Remove area">&times;</button></div>'},
+  _addArea(){const w=document.getElementById('f_arRows');if(!w) return;w.insertAdjacentHTML('beforeend',Environments._areaRow({}));w.lastElementChild.querySelector('.ar-name').focus()},
+  _delArea(b){const r=b.closest('.ar-row');if(r) r.remove()},
   openAddModal(){
     Modal.open('Add Environment',Environments._buildForm(),
       '<button class="btn btn-ghost" onclick="Modal.close()">Cancel</button><button class="btn btn-primary" id="saveEnvItem">Save</button>'
@@ -4616,6 +4688,11 @@ const Environments={
     );
     document.getElementById('saveEnvItem').addEventListener('click',()=>{
       const data=Environments._readForm();if(!data) return;
+      /* Removed areas stay archived for harvest history; their plants move to the whole space. */
+      const keep=data.areas.map(a=>a.id),gone=(env.areas||[]).filter(a=>a&&keep.indexOf(a.id)<0).map(a=>Object.assign({},a,{archived:true}));
+      data.areas=data.areas.concat(gone);
+      const goneIds=gone.map(a=>a.id);
+      Store.allMothersArray().filter(m=>m.environmentId===id&&m.areaId&&goneIds.indexOf(m.areaId)>=0).forEach(m=>{const fa=m.areaId;m.areaId='';Plants._logMove(m,m.environmentId,fa);Store.set('mothers',m.id,m)});
       const updated=Object.assign({},env,data);
       Store.set('environments',id,updated);
       Store.addActivity('env_updated','Updated environment: '+data.name,id);
@@ -4862,6 +4939,7 @@ const Clones={
       /* The parent's tent if it's a mother tent (veg/mature); otherwise the
          tent most of your mothers live in, never the flower room by default. */
       environmentId:(()=>{if(p&&Plants._canCut(p)&&p.environmentId) return p.environmentId;const c={};Store.mothersArray().filter(x=>Plants._canCut(x)&&x.environmentId).forEach(x=>{c[x.environmentId]=(c[x.environmentId]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''})(),
+      areaId:p&&Plants._canCut(p)&&p.environmentId?(p.areaId||''):'',
       notes:'Kept from a clone batch cut '+U.formatDate(c.cloneDate)+(p?' from '+U.pnShort(p):'')+'.'
     },id);
   }
@@ -5548,7 +5626,7 @@ const Feeding={
     }
     const pre=typeof preselect==='string'?preselect:'';
     const envs=Store.environmentsArray(),groups=[];
-    envs.forEach(e=>{const ps=mothers.filter(m=>m.environmentId===e.id);if(ps.length) groups.push({name:e.name,ps:ps})});
+    envs.forEach(e=>{const ps=mothers.filter(m=>m.environmentId===e.id);if(!ps.length) return;const as=U.areas(e);const rest=ps.filter(m=>!as.some(a=>a.id===m.areaId));if(rest.length) groups.push({name:e.name,ps:rest});as.forEach(a=>{const q=ps.filter(m=>m.areaId===a.id);if(q.length) groups.push({name:e.name+' \u00b7 '+a.name,ps:q})})});
     const loose=mothers.filter(m=>!m.environmentId||!envs.some(e=>e.id===m.environmentId));
     if(loose.length) groups.push({name:groups.length?'No environment':'Your plants',ps:loose});
     const last=m=>{const f=Store.feedingsForMother(m.id)[0];return f?(f.nutrientName==='Water Only'?'Watered ':'Fed ')+U.relTime(f.timestamp).toLowerCase():'No water or feed logged'};
@@ -6715,6 +6793,8 @@ const Harvest={
       data.id=id;data.createdAt=Date.now();data.updatedAt=Date.now();
       if(!data.photo) data.photo='';
       data.cureLog=[];
+      const _hm=Store.getById('mothers',data.motherId);
+      data.areaId=_hm&&_hm.areaId&&_hm.environmentId===data.environmentId?_hm.areaId:'';
       Store.set('harvests',id,data);
       const m=Store.getById('mothers',data.motherId);
       Store.addActivity('harvest_logged','Logged harvest: '+(m?U.pn(m):'Unknown')+' — '+data.dryWeight+'g dry',id);
@@ -6734,6 +6814,7 @@ const Harvest={
       if(!data.photo&&item.photo&&Harvest._photoData==='') data.photo='';
       else if(!data.photo&&item.photo) data.photo=item.photo;
       const updated=Object.assign({},item,data,{updatedAt:Date.now()});
+      if(updated.environmentId!==item.environmentId||updated.motherId!==item.motherId){const _hm=Store.getById('mothers',updated.motherId);updated.areaId=_hm&&_hm.areaId&&_hm.environmentId===updated.environmentId?_hm.areaId:''}
       Store.set('harvests',id,updated);
       const m=Store.getById('mothers',updated.motherId);
       Store.addActivity('harvest_updated','Updated harvest: '+(m?U.pn(m):'Unknown'),id);
@@ -7542,13 +7623,14 @@ const Analytics={
   _dateRange:'90',
   _envFilter:'all',
   _plantFilter:'all',
-  _ptype:'all',_multi:false,_tmap:{},
+  _ptype:'all',_multi:false,_tmap:{},_area:'all',_amap:{},_mm:{},
 
   render(){
     const types=Plants._types(Store.allMothersArray());
     this._multi=types.length>1;
     if(this._ptype!=='all'&&!types.some(t=>t.key===this._ptype)) this._ptype='all';
-    this._tmap={};Store.allMothersArray().forEach(m=>{this._tmap[m.id]=U.ptKey(m)});
+    this._tmap={};this._amap={};this._mm={};Store.allMothersArray().forEach(m=>{this._tmap[m.id]=U.ptKey(m);this._amap[m.id]=m.areaId||'';this._mm[m.id]=m});
+    if(this._area!=='all'&&!this._areaObj()) this._area='all';
     let h='<div class="toolbar">';
     h+='<div style="display:flex;gap:var(--space-sm);flex-wrap:wrap">';
     h+='<select class="form-select" style="width:auto;min-width:110px" onchange="Analytics._onDateRange(this.value)">';
@@ -7560,6 +7642,14 @@ const Analytics={
     h+='<option value="all">All Environs</option>';
     envs.forEach(e=>{h+='<option value="'+e.id+'"'+(this._envFilter===e.id?' selected':'')+'>'+U.esc(e.name)+'</option>'});
     h+='</select>';
+    // area filter, once an environment with areas is picked
+    const _fas=U.areas(this._envFilter!=='all'?Store.getById('environments',this._envFilter):null),_cur=this._areaObj();
+    if(_fas.length||_cur){
+      h+='<select class="form-select" style="width:auto;min-width:120px" aria-label="Area" onchange="Analytics._onArea(this.value)">';
+      h+='<option value="all">All areas</option>';
+      (_cur&&_cur.archived?_fas.concat([_cur]):_fas).forEach(a=>{h+='<option value="'+U.esc(a.id)+'"'+(this._area===a.id?' selected':'')+'>'+U.esc(a.name)+'</option>'});
+      h+='</select>';
+    }
     // plant type filter (mixed gardens)
     if(this._multi){
       h+='<select class="form-select" style="width:auto;min-width:130px" aria-label="Plant type" onchange="Analytics._onPtFilter(this.value)">';
@@ -7574,10 +7664,11 @@ const Analytics={
     h+='<option value="all">All Plants</option>';
     plants.forEach(m=>{h+='<option value="'+m.id+'"'+(this._plantFilter===m.id?' selected':'')+'>'+U.esc(U.pn(m))+'</option>'});
     h+='</select></div></div>';
-    if(this._ptype!=='all'){const t=types.find(x=>x.key===this._ptype);h+='<p class="pt-note">Showing '+U.esc(t?t.name:'')+' plants and their records. Room readings, spending totals, tasks, seeds, and meters cover the whole garden.</p>'}
+    h+=this._scopeNote(types);
 
     h+='<div class="analytics-grid">';
     h+=this._typeSummaryCard();
+    h+=this._areaSummaryCard();
     h+=this._envTrendsCard();
     h+=this._phDriftCard();
     h+=this._cloneSuccessCard();
@@ -7621,21 +7712,61 @@ const Analytics={
   },
 
   _onDateRange(v){this._dateRange=v;this.render()},
-  _onEnvFilter(v){this._envFilter=v;this.render()},
+  _onEnvFilter(v){this._envFilter=v;this._area='all';this.render()},
+  _onArea(v){this._area=v;this._plantFilter='all';this.render()},
+  _pickArea(e,a){this._envFilter=e;this._area=a;this._plantFilter='all';this.render()},
+  _areaObj(){if(this._area==='all'||this._envFilter==='all') return null;const e=Store.getById('environments',this._envFilter);return e&&Array.isArray(e.areas)?e.areas.find(a=>a&&a.id===this._area)||null:null},
   _onPlantFilter(v){this._plantFilter=v;this.render()},
   _onPtFilter(v){this._ptype=v;this._plantFilter='all';this.render()},
   /* Plant type scope: a plant of the chosen type, or a record tied to one.
      Records with no plant (room-level IPM, pollen) only show under All. */
-  _pOk(m){return this._ptype==='all'||!!m&&U.ptKey(m)===this._ptype},
-  _sc(arr){if(this._ptype==='all') return arr;const t=this._tmap,k=this._ptype;return arr.filter(r=>r&&r.motherId&&t[r.motherId]===k)},
+  _pOk(m){return(this._ptype==='all'||!!m&&U.ptKey(m)===this._ptype)&&(this._area==='all'||!!m&&m.areaId===this._area)},
+  _all(){return this._ptype==='all'&&this._area==='all'},
+  /* A record's area: the one saved on it (harvests), else where its plant was
+     at the time, from the plant's move log. */
+  _arOf(r){if('areaId' in r) return r.areaId;const ts=r.timestamp||(r.harvestDate?U.parseDate(r.harvestDate).getTime():r.createdAt);return Plants._areaAt(this._mm[r.motherId],ts)},
+  _arOk(r){return this._area==='all'||this._arOf(r)===this._area},
+  _idOk(mid){return(this._ptype==='all'||this._tmap[mid]===this._ptype)&&(this._area==='all'||this._amap[mid]===this._area)},
+  _sc(arr){if(this._all()) return arr;const t=this._tmap,k=this._ptype;return arr.filter(r=>r&&r.motherId&&(k==='all'||t[r.motherId]===k)&&this._arOk(r))},
+  _scopeNote(types){
+    if(this._all()) return '';
+    const t=types.find(x=>x.key===this._ptype),a=this._areaObj(),e=a?Store.getById('environments',this._envFilter):null;
+    const who=(t?U.esc(t.name)+' plants':'plants')+(a?' in '+U.esc(a.name)+' ('+U.esc(e.name)+')':'');
+    return '<p class="pt-note">Showing '+who+' and their records. '+(a?'Room readings are for all of '+U.esc(e.name)+'; spending totals':'Room readings, spending totals')+', tasks, seeds, and meters cover the whole garden.</p>';
+  },
+  /* Areas: one row per tray, bed or section; pick one to scope every card to it. */
+  _areaSummaryCard(){
+    if(this._area!=='all') return '';
+    const envs=Store.environmentsArray().filter(e=>this._envFilter==='all'||e.id===this._envFilter),hvs=Store.harvestsArray(),rows=[];
+    envs.forEach(e=>(Array.isArray(e.areas)?e.areas:[]).forEach(a=>{
+      if(!a) return;
+      const hs=hvs.filter(hv=>this._arOf(hv)===a.id&&(this._ptype==='all'||this._tmap[hv.motherId]===this._ptype));
+      if(a.archived&&!hs.length) return;
+      const ps=Store.mothersArray().filter(m=>m.environmentId===e.id&&m.areaId===a.id&&(this._ptype==='all'||U.ptKey(m)===this._ptype));
+      let g=0;const q=[];hs.forEach(hv=>{g+=parseFloat(hv.dryWeight)||0;if(hv.quality>0) q.push(+hv.quality)});
+      rows.push({e,a,plants:ps.length,hv:hs.length,g,q});
+    }));
+    if(!rows.length) return '';
+    const multiEnv=new Set(rows.map(r=>r.e.id)).size>1;
+    let h='<div class="card chart-card"><div class="chart-title">By Area</div>';
+    h+='<div class="chart-subtitle">Pick an area to focus the charts on it</div>';
+    h+='<table class="pt-tbl"><thead><tr><th>Area</th><th>Plants</th><th>Harvests</th><th>Yield (g)</th><th>Quality</th></tr></thead><tbody>';
+    rows.forEach(r=>{
+      const q=r.q.length?(r.q.reduce((a,b)=>a+b,0)/r.q.length).toFixed(1)+'★':'\u2014';
+      const sub=[multiEnv?r.e.name:'',r.a.light||'',r.a.archived?'removed':''].filter(Boolean).join(' \u00b7 ');
+      h+='<tr><td><button type="button" class="pt-link" data-e="'+U.esc(r.e.id)+'" data-a="'+U.esc(r.a.id)+'" onclick="Analytics._pickArea(this.dataset.e,this.dataset.a)">'+U.esc(r.a.name)+'</button>'+(sub?'<span class="ar-sub">'+U.esc(sub)+'</span>':'')+'</td><td>'+r.plants+'</td><td>'+r.hv+'</td><td>'+(r.g?Math.round(r.g*10)/10:'\u2014')+'</td><td>'+q+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    return h;
+  },
 
   /* Mixed gardens: one row per plant type; pick a type to scope every card to it. */
   _typeSummaryCard(){
     if(!this._multi||this._ptype!=='all') return '';
     const t=this._tmap,rows={};
     Plants._types(Store.allMothersArray()).forEach(x=>{rows[x.key]={key:x.key,name:x.name,plants:0,hv:0,g:0,q:[]}});
-    Store.mothersArray().forEach(m=>{const r=rows[t[m.id]];if(r) r.plants++});
-    Store.harvestsArray().forEach(hv=>{const r=rows[t[hv.motherId]];if(!r) return;r.hv++;r.g+=parseFloat(hv.dryWeight)||0;if(hv.quality>0) r.q.push(+hv.quality)});
+    Store.mothersArray().forEach(m=>{const r=rows[t[m.id]];if(r&&(this._area==='all'||m.areaId===this._area)) r.plants++});
+    Store.harvestsArray().forEach(hv=>{const r=rows[t[hv.motherId]];if(!r||!this._arOk(hv)) return;r.hv++;r.g+=parseFloat(hv.dryWeight)||0;if(hv.quality>0) r.q.push(+hv.quality)});
     let h='<div class="card chart-card"><div class="chart-title">By Plant Type</div>';
     h+='<div class="chart-subtitle">Pick a type to focus the charts on those plants</div>';
     h+='<table class="pt-tbl"><thead><tr><th>Type</th><th>Plants</th><th>Harvests</th><th>Yield (g)</th><th>Quality</th></tr></thead><tbody>';
@@ -7927,7 +8058,7 @@ const Analytics={
   _growRunComparisonCard(){
     var self=this;
     var runs=Store.growRunsArray().filter(function(r){return r.status==='completed'&&r.plantIds&&r.plantIds.length})
-      .map(function(r){return self._ptype==='all'?r:Object.assign({},r,{plantIds:r.plantIds.filter(function(pid){return self._tmap[pid]===self._ptype})})})
+      .map(function(r){return self._all()?r:Object.assign({},r,{plantIds:r.plantIds.filter(function(pid){return self._idOk(pid)})})})
       .filter(function(r){return r.plantIds.length});
     if(runs.length<1){
       var h='<div class="card chart-card"><div class="chart-title">🌱 Grow Run Comparison</div>';
@@ -9319,6 +9450,11 @@ window.DemoData=DemoData;
    ═══════════════════════════════════════════════ */
 const WhatsNew={
   _notes:{
+    '2.30.0':[
+      '<b>Areas</b>: split a tent, room, or greenhouse into trays, beds, or sections, each with its own light or sun (Edit environment &rarr; Areas). Plants, Quick Water, and Table view show the area',
+      '<b>Where it&rsquo;s grown</b>: moving a plant is logged, so its sheet lists each spot and how long it spent there, and its timeline shows the moves',
+      '<b>Analytics by area</b>: a By Area table, and an Area filter once you pick an environment, to compare the tray under the old light with the one under the new bar',
+    ],
     '2.29.2':[
       '<b>Celsius</b>: gear menu (or Ctrl+K) &rarr; <b>Show temps in &deg;C</b>. Readings, alert ranges, charts, the VPD calculator, weather, water log, and recipes all switch over',
       '<b>Your data stays put</b>: temperatures are still saved in &deg;F behind the scenes, so switching back and forth never changes a reading or a backup',
@@ -11925,7 +12061,7 @@ const QRTag={
     if(offspring.length) h+='<div class="qr-tag-detail" style="color:var(--cyan);font-size:.7rem">↓ '+offspring.length+' offspring</div>';
     if(m.strainType) h+='<div class="qr-tag-detail">'+m.strainType.charAt(0).toUpperCase()+m.strainType.slice(1)+'</div>';
     if(m.growthStage) h+='<div class="qr-tag-detail">Stage: '+m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1)+'</div>';
-    if(env) h+='<div class="qr-tag-detail">Env: '+U.esc(env.name)+'</div>';
+    if(env) h+='<div class="qr-tag-detail">Env: '+U.esc(U.place(m))+'</div>';
     if(m.dateAcquired) h+='<div class="qr-tag-detail">Since: '+new Date(m.dateAcquired+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div>';
     h+='<span class="health-badge badge-'+m.healthStatus+'" style="display:inline-block;margin-top:4px">'+m.healthStatus+'</span>';
     h+='<div class="qr-tag-footer">Tropical Roots Maui \u2022 Plant Manager</div>';
@@ -12377,9 +12513,9 @@ window.StrainReview=StrainReview;
    PLANT TIMELINE
    ═══════════════════════════════════════════════ */
 const PlantTimeline={
-  _colors:{feed:'var(--cyan)',photo:'var(--gold)',ipm:'var(--orange)',harvest:'var(--leaf)',health:'#e05c3a',dryback:'#9b6bb5',clone:'#2d6e35',task:'var(--text-secondary)',training:'#d4a017',trichome:'#b05ce0',breeding:'var(--gold)',expense:'#5ba3cf'},
-  _emoji:{feed:'&#127793;',photo:'&#128247;',ipm:'&#128027;',harvest:'&#127807;',health:'&#10084;',dryback:'&#9878;',clone:'&#127793;',task:'&#9745;',training:'&#9986;',trichome:'&#128300;',breeding:'&#129516;',expense:'&#128176;'},
-  _labels:{feed:'Feeding',photo:'Photo',ipm:'IPM',harvest:'Harvest',health:'Health',dryback:'Dry-back',clone:'Clone',task:'Task',training:'Training',trichome:'Trichome',breeding:'Breeding',expense:'Expense'},
+  _colors:{feed:'var(--cyan)',photo:'var(--gold)',ipm:'var(--orange)',harvest:'var(--leaf)',health:'#e05c3a',dryback:'#9b6bb5',clone:'#2d6e35',task:'var(--text-secondary)',move:'#6b8fd6',training:'#d4a017',trichome:'#b05ce0',breeding:'var(--gold)',expense:'#5ba3cf'},
+  _emoji:{feed:'&#127793;',photo:'&#128247;',ipm:'&#128027;',harvest:'&#127807;',health:'&#10084;',dryback:'&#9878;',clone:'&#127793;',task:'&#9745;',move:'&#8594;',training:'&#9986;',trichome:'&#128300;',breeding:'&#129516;',expense:'&#128176;'},
+  _labels:{feed:'Feeding',photo:'Photo',ipm:'IPM',harvest:'Harvest',health:'Health',dryback:'Dry-back',clone:'Clone',task:'Task',move:'Move',training:'Training',trichome:'Trichome',breeding:'Breeding',expense:'Expense'},
   _filters:{},_filteredEvents:[],_currentMid:null,
 
   openForPlant(mid){
@@ -12450,6 +12586,10 @@ const PlantTimeline={
       let lbl=b.type?(b.type.charAt(0).toUpperCase()+b.type.slice(1)).replace(/_/g,' '):'Breeding';
       if(b.strainName) lbl+=' — '+b.strainName;
       ev.push({type:'breeding',date:d,ts:b.timestamp||new Date(d).getTime(),raw:b,label:lbl});
+    });
+    const _pm=Store.getById('mothers',mid);
+    (_pm&&Array.isArray(_pm.moves)?_pm.moves:[]).forEach(x=>{
+      ev.push({type:'move',date:U.ymd(new Date(x.ts)),ts:x.ts,raw:x,label:'Moved '+(x.fromEnv?'from '+U.placeName(x.fromEnv,x.fromArea)+' ':'')+'to '+(U.placeName(x.toEnv,x.toArea)||'no environment')});
     });
     Store.expensesForMother(mid).forEach(e=>{
       ev.push({type:'expense',date:e.date,ts:new Date(e.date).getTime(),raw:e,label:(e.category||'Expense')+' — $'+(e.amount||0).toFixed(2)+(e.description?' — '+e.description:'')});
@@ -13370,7 +13510,8 @@ const CostTracker={
     harvests.forEach(h=>{
       const m=h.motherId?Store.getById('mothers',h.motherId):null;
       const strain=m?U.sn(m):'Unknown';
-      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0,k:m?U.ptKey(m):''};
+      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0};
+      if(Analytics._sc([h]).length) byStrain[strain].ok=1;
       byStrain[strain].yield+=parseFloat(h.dryWeight)||0;
     });
     const attributed={};
@@ -13384,8 +13525,8 @@ const CostTracker={
     });
     const unattr=expenses.filter(e=>!attributed[e.id]).reduce((s,e)=>s+e.amount,0);
     const totalYield=Object.values(byStrain).reduce((s,v)=>s+v.yield,0);
-    /* Costs split across the whole garden; a plant type filter only picks which rows show. */
-    const strains=Object.keys(byStrain).filter(s=>Analytics._ptype==='all'||byStrain[s].k===Analytics._ptype).sort();
+    /* Costs split across the whole garden; a plant type or area filter only picks which rows show. */
+    const strains=Object.keys(byStrain).filter(s=>Analytics._all()||byStrain[s].ok).sort();
     if(!strains.length) return '<div class="card chart-card"><div class="chart-title">&#128176; Cost per Gram by Strain</div><div class="chart-no-data">No harvests with dry weight</div></div>';
     const data=strains.map((s,i)=>{
       const share=totalYield>0?(byStrain[s].yield/totalYield)*unattr:0;
@@ -13478,7 +13619,8 @@ const CostTracker={
     harvests.forEach(hv=>{
       const m=hv.motherId?Store.getById('mothers',hv.motherId):null;
       const strain=m?U.sn(m):'Unknown';
-      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0,qualities:[],count:0,k:m?U.ptKey(m):''};
+      if(!byStrain[strain]) byStrain[strain]={yield:0,directCost:0,qualities:[],count:0};
+      if(Analytics._sc([hv]).length) byStrain[strain].ok=1;
       byStrain[strain].yield+=parseFloat(hv.dryWeight)||0;
       if(hv.quality) byStrain[strain].qualities.push(parseInt(hv.quality));
       byStrain[strain].count++;
@@ -13494,7 +13636,7 @@ const CostTracker={
     });
     const unattr=expenses.filter(e=>!attributed[e.id]).reduce((s,e)=>s+e.amount,0);
     const totalYield=Object.values(byStrain).reduce((s,v)=>s+v.yield,0);
-    const strains=Object.keys(byStrain).filter(s=>Analytics._ptype==='all'||byStrain[s].k===Analytics._ptype);
+    const strains=Object.keys(byStrain).filter(s=>Analytics._all()||byStrain[s].ok);
     if(strains.length<2) return '';
     let rows=strains.map(name=>{
       const s=byStrain[name];
@@ -14250,7 +14392,7 @@ const PlantCompare={
     const rate=Store.cloneSuccessRate(mid);
     const yield_=harvests.reduce((s,h)=>s+(parseFloat(h.dryWeight)||0),0);
     const avgH=hc.length?(hc.reduce((s,h)=>s+h.score,0)/hc.length).toFixed(1):null;
-    return{id:mid,strainName:m.strainName,strainType:m.strainType||'—',age:U.age(m.dateAcquired),stage:m.growthStage||'—',health:m.healthStatus||'—',env:env?env.name:'—',feedings:feeds.length,ipmIssues:ipm.length,cloneRate:rate!==null?rate+'%':'N/A',yield:yield_>0?yield_.toFixed(1)+'g':'N/A',avgHealth:avgH||'N/A',yieldNum:yield_,feedNum:feeds.length,healthNum:avgH?parseFloat(avgH):0};
+    return{id:mid,strainName:m.strainName,strainType:m.strainType||'—',age:U.age(m.dateAcquired),stage:m.growthStage||'—',health:m.healthStatus||'—',env:env?U.place(m):'—',feedings:feeds.length,ipmIssues:ipm.length,cloneRate:rate!==null?rate+'%':'N/A',yield:yield_>0?yield_.toFixed(1)+'g':'N/A',avgHealth:avgH||'N/A',yieldNum:yield_,feedNum:feeds.length,healthNum:avgH?parseFloat(avgH):0};
   },
   _renderComparison(stats){
     const rows=[
@@ -14331,7 +14473,7 @@ const Report={
     b+='<div class="rpt-stat-grid">';
     b+=this._stat(U.age(m.dateAcquired),'Age');
     b+=this._stat(m.growthStage||'—','Stage');
-    b+=this._stat(env?env.name:'—','Environment');
+    b+=this._stat(env?U.place(m):'—','Environment');
     b+=this._stat(feeds.length,'Feedings');
     b+=this._stat(ipm.length,'IPM Issues');
     b+=this._stat(rate!==null?rate+'%':'N/A','Rooting Rate');
@@ -14397,7 +14539,7 @@ const Report={
     b+='<table class="rpt-table"><thead><tr><th>Plant</th><th>Type</th><th>Stage</th><th>Health</th><th>Age</th><th>Environment</th></tr></thead><tbody>';
     mothers.forEach(m=>{
       const env=m.environmentId?Store.getById('environments',m.environmentId):null;
-      b+='<tr><td><strong>'+U.esc(m.strainName)+'</strong></td><td>'+U.esc(m.strainType||'—')+'</td><td>'+U.esc(m.growthStage||'—')+'</td><td>'+U.esc(m.healthStatus||'—')+'</td><td>'+U.age(m.dateAcquired)+'</td><td>'+U.esc(env?env.name:'—')+'</td></tr>';
+      b+='<tr><td><strong>'+U.esc(m.strainName)+'</strong></td><td>'+U.esc(m.strainType||'—')+'</td><td>'+U.esc(m.growthStage||'—')+'</td><td>'+U.esc(m.healthStatus||'—')+'</td><td>'+U.age(m.dateAcquired)+'</td><td>'+U.esc(env?U.place(m):'—')+'</td></tr>';
     });
     b+='</tbody></table>';
     if(envs.length){
@@ -16733,7 +16875,7 @@ const FleetView={
     if(!val){Toast.show('Select a value','error');return}
     this._selected.forEach(mid=>{
       const m=Store.getById('mothers',mid);
-      if(m){m[field]=val;Store.set('mothers',mid,m)}
+      if(m){if(field==='environmentId'&&m.environmentId!==val){const fe=m.environmentId,fa=m.areaId;m.areaId='';m[field]=val;Plants._logMove(m,fe,fa)}else m[field]=val;Store.set('mothers',mid,m)}
     });
     Store.notify();
     const n=this._selected.size;
@@ -16821,7 +16963,7 @@ const FleetView={
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(m.growthStage?m.growthStage.charAt(0).toUpperCase()+m.growthStage.slice(1):'—')+'</td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')"><span class="badge-'+m.healthStatus+'" style="font-size:.65rem;padding:1px 6px;border-radius:3px">'+m.healthStatus+'</span></td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+U.age(m.dateAcquired)+'</td>';
-      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(env?U.esc(env.name):'—')+'</td>';
+      h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+(env?U.esc(U.place(m)):'—')+'</td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+self._lastFed(m.id)+'</td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+self._daysSinceIpm(m.id)+'</td>';
       h+='<td onclick="Plants.openDetail(\''+m.id+'\')">'+self._yieldForMother(m.id)+'</td>';
@@ -16839,7 +16981,7 @@ const FleetView={
       case 'growthStage':return m.growthStage||'';
       case 'healthStatus':return m.healthStatus||'';
       case 'age':return m.dateAcquired?U.daysBetween(U.parseDate(m.dateAcquired),new Date()):0;
-      case 'env':var e=m.environmentId?Store.getById('environments',m.environmentId):null;return e?e.name:'';
+      case 'env':var e=m.environmentId?Store.getById('environments',m.environmentId):null;return e?U.place(m):'';
       case 'lastFed':var f=Store.feedingsForMother(m.id);return f.length?f[0].timestamp:0;
       case 'ipmDays':var ip=Store.ipmForMother(m.id);return ip.length?U.daysBetween(new Date(ip[0].timestamp),new Date()):999;
       case 'yield':return Store.harvestsForMother(m.id).reduce(function(s,h){return s+(parseFloat(h.dryWeight)||0)},0);
